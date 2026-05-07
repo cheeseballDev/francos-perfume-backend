@@ -1,9 +1,11 @@
 using InventorySystemBackend.Data;
+using InventorySystemBackend.Models.Entities;
 using InventorySystemBackend.Services;
 using InventorySystemBackend.Services.ArchivingServices;
 using InventorySystemBackend.Services.EmployeeServices;
 using InventorySystemBackend.Services.ProductServices;
 using InventorySystemBackend.Services.RequestServices;
+using InventorySystemBackend.Services.DeliveryServices;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -86,6 +88,8 @@ builder.Services.AddScoped<POSService>();
 builder.Services.AddScoped<ProductAddingService>();
 builder.Services.AddScoped<ProductUpdatingService>();
 builder.Services.AddScoped<CreateRequestService>();
+builder.Services.AddScoped<RequestApprovalService>();
+builder.Services.AddScoped<DeliveryService>();
 builder.Services.AddScoped<JwtService>();
 builder.Services.AddAuthentication();
 var app = builder.Build();
@@ -95,13 +99,13 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+app.UseHttpsRedirection();
+
+app.UseCors("AllowFrontend");
 
 app.UseAuthentication();
-app.UseHttpsRedirection();
 app.UseAuthorization();
 
 app.MapControllers();
-
-app.UseCors("AllowFrontend");
 
 app.Run();

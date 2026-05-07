@@ -72,74 +72,25 @@ namespace InventorySystemBackend.Services.RequestServices
 
                 var approvals = new List<RequestApprovals>();
 
-                bool isWarehouseRequest = request.from_branch_id == 1;
-
-                if (userRole == "STAFF")
+                approvals.Add(new RequestApprovals
+                {
+                    request_id = request.request_id,
+                    stage = "OWNER",
+                    approval_order = 2
+                });
+                if (claims.role.ToUpper() == "STAFF")
                 {
                     approvals.Add(new RequestApprovals
                     {
                         request_id = request.request_id,
-                        stage = "REQUESTER_MANAGER",
-                        status = "PENDING",
+                        stage = "MANAGER",
                         approval_order = 1
                     });
-
-                    if (isWarehouseRequest)
-                    {
-                        approvals.Add(new RequestApprovals
-                        {
-                            request_id = request.request_id,
-                            stage = "OWNER",
-                            status = "PENDING",
-                            approval_order = 2
-                        });
-
-                        request.request_status = "PENDING REQUESTER MANAGER";
-                    }
-                    else
-                    {
-                        approvals.Add(new RequestApprovals
-                        {
-                            request_id = request.request_id,
-                            stage = "FULFILLING_MANAGER",
-                            status = "PENDING",
-                            approval_order = 2
-                        });
-
-                        request.request_status = "PENDING REQUESTER MANAGER";
-                    }
+                    request.request_status = "PENDING MANAGER";
                 }
-                else if (userRole == "MANAGER")
+                else
                 {
-                    if (isWarehouseRequest)
-                    {
-                        approvals.Add(new RequestApprovals
-                        {
-                            request_id = request.request_id,
-                            stage = "OWNER",
-                            status = "PENDING",
-                            approval_order = 1
-                        });
-
-                        request.request_status = "PENDING OWNER";
-                    }
-                    else
-                    {
-                        approvals.Add(new RequestApprovals
-                        {
-                            request_id = request.request_id,
-                            stage = "FULFILLING_MANAGER",
-                            status = "PENDING",
-                            approval_order = 1
-                        });
-
-                        request.request_status = "PENDING FULFILLING MANAGER";
-                    }
-                }
-
-                else if (userRole == "OWNER")
-                {
-                    request.request_status = "APPROVED";
+                    request.request_status = "PENDING OWNER";
                 }
 
                 dbContext.RequestApprovals.AddRange(approvals);
