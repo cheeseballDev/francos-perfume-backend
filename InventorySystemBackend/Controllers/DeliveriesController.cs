@@ -13,14 +13,20 @@ namespace InventorySystemBackend.Controllers
     public class DeliveriesController : ControllerBase
     {
         private readonly DatabaseContext dbContext;
-        private readonly DeliveryService deliveryService;
+        private readonly CreateFromRequestService createFromRequestService;
+        private readonly ReceiveDeliveryService receiveDeliveryService;
+        private readonly CloseRequestService closeRequestService;
 
         public DeliveriesController(
             DatabaseContext dbContext,
-            DeliveryService deliveryService)
+            CreateFromRequestService createFromRequestService,
+            ReceiveDeliveryService receiveDeliveryService,
+            CloseRequestService closeRequestService)
         {
             this.dbContext = dbContext;
-            this.deliveryService = deliveryService;
+            this.createFromRequestService = createFromRequestService;
+            this.receiveDeliveryService = receiveDeliveryService;
+            this.closeRequestService = closeRequestService;
         }
 
         [HttpGet("displayAll")]
@@ -79,7 +85,7 @@ namespace InventorySystemBackend.Controllers
         {
             var claims = new ClaimsGetter(User);
 
-            var result = await deliveryService
+            var result = await createFromRequestService
                 .CreateFromRequestAsync(requestId, claims);
 
             if (!result.Success)
@@ -95,7 +101,7 @@ namespace InventorySystemBackend.Controllers
         {
             var claims = new ClaimsGetter(User);
 
-            var result = await deliveryService
+            var result = await receiveDeliveryService
                 .ReceiveDeliveryAsync(deliveryId, dto, claims);
 
             if (!result.Success)
@@ -107,7 +113,7 @@ namespace InventorySystemBackend.Controllers
         [HttpPatch("closeRequest/{requestId:int}")]
         public async Task<IActionResult> CloseRequest(int requestId)
         {
-            var result = await deliveryService
+            var result = await closeRequestService
                 .CloseRequestAsync(requestId);
 
             if (!result.Success)

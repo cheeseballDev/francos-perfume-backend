@@ -81,7 +81,7 @@ namespace InventorySystemBackend.Controllers
         }
 
         [HttpPost("add")]
-        public async Task<IActionResult> AddInventory(UpdateQuantityDTO dto)
+        public async Task<IActionResult> AddInventory(AddInventoryDTO dto)
         {
             using var transaction = await dbContext.Database.BeginTransactionAsync();
             try {
@@ -107,20 +107,18 @@ namespace InventorySystemBackend.Controllers
                 if (product.product_status != "active")
                     return BadRequest("Product is arhived.");
 
-                if(dto.product_quantity <= 0)
-                    return BadRequest("Product cannot be set to zero or negative.");
-
                 if (existingInventory != null)
                 {
-                    existingInventory.product_qty += dto.product_quantity;
+                    return BadRequest("Product already exists in branch inventory.");
                 }
+
                 else
                 {
                     dbContext.Inventories.Add(new Inventory
                     {
                         product_id = dto.product_id,
                         branch_id = branch_id,
-                        product_qty = dto.product_quantity
+                        product_qty = 0
                     });
                 }
 
@@ -233,13 +231,10 @@ namespace InventorySystemBackend.Controllers
                 {
                     b.batch_id,
                     b.batch_item_id,
-
                     b.product_id,
-                    product_name = b.Product.product_name,
-
-                    branch_id = b.InventoryBatch.branch_id,
-                    branch_name = b.InventoryBatch.Branch.branch_location,
-
+                    b.Product.product_name,
+                    b.InventoryBatch.branch_id,
+                    b.InventoryBatch.Branch.branch_location,
                     b.quantity,
                     b.expiry_date,
                     b.created_at
@@ -263,10 +258,8 @@ namespace InventorySystemBackend.Controllers
             return Ok(new
             {
                 product_id = productId,
-
                 inventory_total = inventoryTotal,
                 batch_total = totalFromBatches,
-
                 batches
             });
         }

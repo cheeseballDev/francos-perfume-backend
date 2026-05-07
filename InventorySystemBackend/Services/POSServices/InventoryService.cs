@@ -45,8 +45,39 @@ namespace InventorySystemBackend.Services
 
                 inventory.product_qty -= item.quantity;
 
-                var lineTotal = product.product_price * item.quantity;
-                total += lineTotal;
+                var remainingQty = item.quantity;
+
+                var batchItems = await dbContext.InventoryBatchItems
+                    .Include(b => b.InventoryBatch)
+                    .Where(b =>
+                        b.product_id == item.product_id &&
+                        b.InventoryBatch.branch_id == branchId &&
+                        b.quantity > 0)
+                    .OrderBy(b => b.expiry_date)
+                    .ThenBy(b => b.created_at)
+                    .ToListAsync();
+
+                var totalBatchQty = batchItems.Sum(b => b.quantity);
+
+                if (totalBatchQty < item.quantity)
+                    return (0, null, "Insufficient batch stock");
+
+                foreach (var batch in batchItems)
+                {
+                    if (remainingQty <= 0)
+                        break;
+
+                    if (batch.quantity <= remainingQty)
+                    {
+                        remainingQty -= batch.quantity;
+                        batch.quantity = 0;
+                    }
+                    else
+                    {
+                        batch.quantity -= remainingQty;
+                        remainingQty = 0;
+                    }
+                }
 
                 details.Add(new SalesOrderDetail
                 {
