@@ -13,6 +13,6 @@
         public string? request_status { get; set; }
         public string? requested_from { get; set; }
         public string? delivered_to { get; set; }
-        public string? delivery_type { get; set; }
+        public string? delivery_direction { get; set; }
     }
 }

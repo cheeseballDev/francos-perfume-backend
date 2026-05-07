@@ -40,5 +40,12 @@ namespace InventorySystemBackend.Data
         public DbSet<ArchivedProducts> ArchivedProducts { get; set; }
         public DbSet<Payment> Payments { get; set; }
         public DbSet<Discounts> Discounts { get; set; }
+        public DbSet<RequestItems> RequestItems { get; set; }
+        public DbSet<InventoryBatch> InventoryBatch{ get; set; }
+        public DbSet<InventoryBatchItems> InventoryBatchItems { get; set; }
+        public DbSet<RequestApprovals> RequestApprovals { get; set; }
+        public DbSet<Delivery> Deliveries { get; set; }
+        public DbSet<DeliveryItems> DeliveryItems { get; set; }
+
     }
 }

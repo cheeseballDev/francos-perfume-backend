@@ -13,6 +13,7 @@ namespace InventorySystemBackend.Models.Entities
         public required string branch_display_id { get; set; }
         public required string branch_location { get; set; }
         public required string branch_status { get; set; }
+        public bool is_warehouse { get; set; }
         //public ICollection<Branches> Branch { get; set; } = new List<Branches>();
     }
 }
