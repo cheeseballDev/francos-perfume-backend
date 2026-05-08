@@ -66,8 +66,8 @@ namespace InventorySystemBackend.Controllers
                         d.from_branch_id == branchId ? "OUTBOUND" : "INBOUND",
 
                     delivery_status = d.delivery_status,
-                    from_branch_name = d.from_branch_name,
-                    to_branch_name = d.to_branch_name,
+                    from_branch_name = d.from_branch,
+                    to_branch_name = d.to_branch,
                     created_at = d.created_at,
                     item_count = d.DeliveryItems.Count
                 })
@@ -163,8 +163,8 @@ namespace InventorySystemBackend.Controllers
                         ? "OUTBOUND"
                         : "INBOUND",
 
-                from_branch_name = delivery.from_branch_name,
-                to_branch_name = delivery.to_branch_name,
+                from_branch_name = delivery.from_branch,
+                to_branch_name = delivery.to_branch,
                 created_at = delivery.created_at,
 
                 items = delivery.DeliveryItems

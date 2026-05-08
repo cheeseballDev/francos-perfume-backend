@@ -92,6 +92,7 @@ builder.Services.AddScoped<RequestApprovalService>();
 builder.Services.AddScoped<CreateFromRequestService>();
 builder.Services.AddScoped<ReceiveDeliveryService>();
 builder.Services.AddScoped<DeliveryDispatchService>();
+builder.Services.AddScoped<DeliveryInventoryService>();
 builder.Services.AddScoped<CloseRequestService>();
 builder.Services.AddScoped<JwtService>();
 builder.Services.AddAuthentication();

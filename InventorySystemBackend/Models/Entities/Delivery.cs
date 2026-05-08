@@ -17,8 +17,8 @@ namespace InventorySystemBackend.Models.Entities
 
         public int from_branch_id { get; set; }
         public int to_branch_id { get; set; }
-        public string from_branch_name { get; set; }
-        public string to_branch_name { get; set; }  
+        public string from_branch { get; set; }
+        public string to_branch { get; set; }  
 
         public int quantity { get; set; }
 
