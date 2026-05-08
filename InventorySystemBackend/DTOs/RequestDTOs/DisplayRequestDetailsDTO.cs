@@ -17,8 +17,8 @@
 
         public DateTime request_date_submitted { get; set; }
 
-        public List<RequestItemDetailsDTO> items { get; set; }
+        public List<DisplayRequestItemDetailsDTO> items { get; set; }
 
-        public List<RequestApprovalDetailsDTO> approvals { get; set; }
+        public List<DisplayRequestApprovalDetailsDTO> approvals { get; set; }
     }
 }
