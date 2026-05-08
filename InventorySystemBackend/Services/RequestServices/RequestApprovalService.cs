@@ -47,7 +47,7 @@ namespace InventorySystemBackend.Services.RequestServices
                         return ServiceResult.Fail("Only owner can approve this stage");
                 }
 
-                else if (currentApproval.stage == "REQUESTER_MANAGER")
+                else if (currentApproval.stage == "MANAGER")
                 {
                     var isManager =
                         userRole == "MANAGER";
