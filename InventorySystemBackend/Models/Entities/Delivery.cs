@@ -28,7 +28,6 @@ namespace InventorySystemBackend.Models.Entities
 
         public int request_id { get; set; }
         public string batch_id { get; set; }
-        public string delivery_direction { get; set; }
         public string request_message { get; set; }
 
         [ForeignKey("product_id")]

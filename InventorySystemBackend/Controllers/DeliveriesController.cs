@@ -1,8 +1,10 @@
 ﻿using InventorySystemBackend.Data;
 using InventorySystemBackend.DTOs;
 using InventorySystemBackend.DTOs.DeliveryDTOs;
+using InventorySystemBackend.Models.Entities;
 using InventorySystemBackend.Services;
 using InventorySystemBackend.Services.DeliveryServices;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -53,30 +55,35 @@ namespace InventorySystemBackend.Controllers
 
             var total = await query.CountAsync();
 
-            var data = await query
+            var allDeliveries = await query
                 .OrderByDescending(d => d.created_at)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
-                .Select(d => new
+                .Select(d => new DisplayDeliveryDTO
                 {
-                    d.delivery_id,
-                    d.delivery_display_id,
-                    d.delivery_direction,
-                    d.delivery_status,
-                    d.from_branch_name,
-                    d.to_branch_name,
-                    d.created_at,
+                    delivery_display_id = d.delivery_display_id,
+                    direction =
+                        d.from_branch_id == branchId
+                            ? "OUTBOUND"
+                            : "INBOUND",
+
+                    delivery_status = d.delivery_status,
+                    from_branch_name = d.from_branch_name,
+                    to_branch_name = d.to_branch_name,
+                    created_at = d.created_at,
 
                     item_count = d.DeliveryItems.Count
                 })
                 .ToListAsync();
+
+
 
             return Ok(new
             {
                 total,
                 page,
                 pageSize,
-                data
+                data = allDeliveries
             });
         }
 
@@ -125,6 +132,10 @@ namespace InventorySystemBackend.Controllers
         [HttpGet("{deliveryId:int}")]
         public async Task<IActionResult> GetDelivery(int deliveryId)
         {
+            var claims = new ClaimsGetter(User);
+
+            var branchId = int.Parse(claims.branchId);
+
             var delivery = await dbContext.Deliveries
                 .Include(d => d.DeliveryItems)
                     .ThenInclude(i => i.Product)
@@ -135,27 +146,52 @@ namespace InventorySystemBackend.Controllers
             if (delivery == null)
                 return NotFound("Delivery not found");
 
-            return Ok(new
+            var result = new DisplayDeliveryDetailsDTO
             {
-                delivery.delivery_id,
-                delivery.delivery_display_id,
-                delivery.delivery_status,
-                delivery.delivery_direction,
+                delivery_id = delivery.delivery_id,
 
-                delivery.from_branch_name,
-                delivery.to_branch_name,
+                delivery_display_id =
+                    delivery.delivery_display_id,
 
-                delivery.created_at,
+                delivery_status =
+                    delivery.delivery_status,
 
-                items = delivery.DeliveryItems.Select(i => new
-                {
-                    i.delivery_item_id,
-                    i.product_id,
-                    i.Product.product_name,
-                    i.quantity,
-                    i.status
-                })
-            });
+                direction =
+                    delivery.from_branch_id == branchId
+                        ? "OUTBOUND"
+                        : "INBOUND",
+
+                from_branch_name =
+                    delivery.from_branch_name,
+
+                to_branch_name =
+                    delivery.to_branch_name,
+
+                created_at =
+                    delivery.created_at,
+
+                items = delivery.DeliveryItems
+                    .Select(i => new DeliveryItemDTO
+                    {
+                        delivery_item_id =
+                            i.delivery_item_id,
+
+                        product_id =
+                            i.product_id,
+
+                        product_name =
+                            i.Product.product_name,
+
+                        quantity =
+                            i.quantity,
+
+                        status =
+                            i.status
+                    })
+                    .ToList()
+            };
+
+            return Ok(result);
         }
     }
 }

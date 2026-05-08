@@ -23,25 +23,24 @@ namespace InventorySystemBackend.Services.RequestServices
             try
             {
                 var userId = int.Parse(claims.employeeId);
-                var userBranchId = int.Parse(claims.branchId);
                 var userRole = claims.role;
 
                 var fromBranch = await dbContext.Branches
-                    .FirstOrDefaultAsync(b => b.branch_id == userBranchId);
+                    .FirstOrDefaultAsync(b => b.branch_id == dto.from_branch);
 
                 if (fromBranch == null)
                     return ServiceResult.Fail("User branch not found");
 
                 var toBranch = await dbContext.Branches
-                    .FirstOrDefaultAsync(b => b.branch_id == dto.delivered_to_branch_id);
+                    .FirstOrDefaultAsync(b => b.branch_id == dto.to_branch);
 
                 if (toBranch == null)
                     return ServiceResult.Fail("Destination branch not found");
 
                 var request = new Requests
                 {
-                    from_branch_id = fromBranch.branch_id,
-                    to_branch_id = dto.delivered_to_branch_id,
+                    from_branch_id = dto.from_branch,
+                    to_branch_id = dto.to_branch,
                     employee_id = userId,
 
                     request_status = "PENDING",

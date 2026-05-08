@@ -45,17 +45,9 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     request_id = request.request_id,
                     from_branch_id = request.from_branch_id,
                     to_branch_id = request.to_branch_id,
-
                     from_branch_name = request.from_branch_name,
                     to_branch_name = request.to_branch_name,
-
                     request_message = request.request_message,
-
-                    delivery_direction =
-                        request.from_branch_id == currentBranchId
-                            ? "OUTBOUND"
-                            : "INBOUND",
-
                     delivery_status = "PENDING DISPATCH",
                     created_at = DateTime.UtcNow
                 };

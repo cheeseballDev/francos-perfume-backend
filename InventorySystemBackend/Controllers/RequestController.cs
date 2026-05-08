@@ -28,7 +28,6 @@ namespace InventorySystemBackend.Controllers
             this.requestApprovalService = requestApprovalService;
         }
 
-        [Authorize]
         [HttpGet("displayAll")]
         public async Task<IActionResult> DisplayRequests(
             int page = 1,
@@ -43,9 +42,7 @@ namespace InventorySystemBackend.Controllers
                 .Include(r => r.ToBranch)
                 .Include(r => r.Employee)
                 .Include(r => r.RequestItems)
-                    .ThenInclude(ri => ri.Product)
                 .AsQueryable();
-
 
             if (claims.role.ToUpper() != "OWNER")
             {
@@ -63,30 +60,31 @@ namespace InventorySystemBackend.Controllers
                 .OrderByDescending(r => r.request_date_submitted)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
+                .Select(r => new DisplayRequestDTO
+                {
+                    request_id = r.request_id,
+                    request_display_id = r.request_display_id,
+
+                    requested_from =
+                        r.FromBranch.branch_location,
+
+                    delivered_to =
+                        r.ToBranch.branch_location,
+
+                    employee_display_id =
+                        r.Employee.employee_display_id,
+
+                    request_status = r.request_status,
+                    request_message = r.request_message,
+                    request_comment = r.request_comment,
+
+                    request_date_submitted =
+                        r.request_date_submitted,
+
+                    item_count =
+                        r.RequestItems.Count
+                })
                 .ToListAsync();
-
-            var displayList = requests.Select(r => new
-            {
-                r.request_id,
-                r.request_display_id,
-
-                requested_from =
-                    r.FromBranch.branch_location,
-
-                delivered_to =
-                    r.ToBranch.branch_location,
-
-                employee_display_id =
-                    r.Employee.employee_display_id,
-
-                r.request_status,
-                r.request_message,
-                r.request_comment,
-                r.request_date_submitted,
-
-                item_count =
-                    r.RequestItems.Count
-            });
 
             return Ok(new
             {
@@ -94,11 +92,10 @@ namespace InventorySystemBackend.Controllers
                 totalPages,
                 page,
                 pageSize,
-                data = displayList
+                data = requests
             });
         }
 
-        [Authorize]
         [HttpGet("displayOne/{id:int}")]
         public async Task<IActionResult> RequestDetails(int id)
         {
@@ -124,43 +121,73 @@ namespace InventorySystemBackend.Controllers
                 });
             }
 
-            var result = new
+            var result = new DisplayRequestDetailsDTO
             {
-                request.request_id,
-                request.request_display_id,
-                requested_from = request.FromBranch.branch_location,
-                delivered_to = request.ToBranch.branch_location,
-                request.Employee.employee_display_id,
-                request.request_status,
-                request.request_message,
-                request.request_comment,
-                request.request_date_submitted,
+                request_id = request.request_id,
+                request_display_id = request.request_display_id,
 
-                items = request.RequestItems.Select(i => new
-                {
-                    i.request_item_id,
-                    i.Product.product_display_id,
-                    i.Product.product_name,
-                    i.requested_qty,
-                    i.received_qty,
-                    i.item_status,
-                    i.remarks
-                }),
+                requested_from =
+                    request.FromBranch.branch_location,
+
+                delivered_to =
+                    request.ToBranch.branch_location,
+
+                employee_display_id =
+                    request.Employee.employee_display_id,
+
+                request_status =
+                    request.request_status,
+
+                request_message =
+                    request.request_message,
+
+                request_comment =
+                    request.request_comment,
+
+                request_date_submitted =
+                    request.request_date_submitted,
+
+                items = request.RequestItems
+                    .Select(i => new DisplayRequestItemDetailsDTO
+                    {
+                        request_item_id =
+                            i.request_item_id,
+
+                        product_display_id =
+                            i.Product.product_display_id,
+
+                        product_name =
+                            i.Product.product_name,
+
+                        requested_qty =
+                            i.requested_qty,
+
+                        received_qty =
+                            i.received_qty,
+
+                        item_status =
+                            i.item_status,
+
+                        remarks =
+                            i.remarks
+                    })
+                    .ToList(),
 
                 approvals = request.RequestApprovals
                     .OrderBy(a => a.approval_id)
-                    .Select(a => new
+                    .Select(a => new DisplayRequestApprovalDetailsDTO
                     {
-                        a.stage,
-                        a.status,
-                        a.remarks,
-                        a.approved_at,
+                        stage = a.stage,
+                        status = a.status,
+                        remarks = a.remarks,
+                        approved_at = a.approved_at,
 
                         approver =
                             a.ApproverId != null
                                 ? a.ApproverId.employee_display_id
                                 : null
                     })
+                    .ToList()
             };
 
             return Ok(result);
