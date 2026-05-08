@@ -64,9 +64,9 @@ namespace InventorySystemBackend.Services.RequestServices
                     {
                         request_id = request.request_id,
 
-                        product_id = item.product_id,
+                        product_id = dto.product_id,
 
-                        requested_qty = item.requested_qty,
+                        requested_qty = dto.request_qty,
                         received_qty = 0,
 
                         item_status = "PENDING"
