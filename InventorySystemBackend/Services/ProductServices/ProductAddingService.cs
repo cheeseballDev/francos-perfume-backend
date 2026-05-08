@@ -29,7 +29,6 @@ namespace InventorySystemBackend.Services.ProductServices
                 {
                     product_name = dto.product_name,
                     product_type = dto.product_type,
-                    product_note = dto.product_note,
                     product_gender = dto.product_gender,
                     product_barcode = dto.product_barcode,
                     product_date_created = DateTime.UtcNow,

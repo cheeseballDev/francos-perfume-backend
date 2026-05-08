@@ -19,8 +19,6 @@ namespace InventorySystemBackend.Models.Entities
 
         public required string product_type { get; set; }
             
-        public required string product_note { get; set; }
-
         public required string product_gender { get; set; }
 
         public required string product_barcode { get; set; }

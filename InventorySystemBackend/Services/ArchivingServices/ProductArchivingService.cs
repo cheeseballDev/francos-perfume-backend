@@ -41,7 +41,6 @@ namespace InventorySystemBackend.Services.ArchivingServices
                     product_display_id = product.product_display_id,
                     product_name = product.product_name,
                     product_type = product.product_type,
-                    product_note = product.product_note,
                     product_gender = product.product_gender,
                     product_barcode = product.product_barcode,
                     archived_by = archivedBy,

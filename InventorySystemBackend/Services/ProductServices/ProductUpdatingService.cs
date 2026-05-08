@@ -30,7 +30,6 @@ namespace InventorySystemBackend.Services.ProductServices
 
                 products.product_name = dto.product_name;
                 products.product_type = dto.product_type;
-                products.product_note = dto.product_note;
                 products.product_gender = dto.product_gender;
                 products.product_barcode = dto.product_barcode;
                 products.product_description = dto.product_description;

@@ -10,7 +10,6 @@
 
         public string product_type { get; set; }
 
-        public string product_note { get; set; }
 
         public string product_gender { get; set; }
 

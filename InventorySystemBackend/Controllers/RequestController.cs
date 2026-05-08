@@ -194,8 +194,7 @@ namespace InventorySystemBackend.Controllers
             var result = await requestApprovalService
                 .ApproveRequestAsync(
                     requestId,
-                    int.Parse(claims.employeeId),
-                    claims.role,
+                    claims,
                     dto.remarks);
 
             if (!result.Success)
@@ -216,8 +215,7 @@ namespace InventorySystemBackend.Controllers
             var result = await requestApprovalService
                 .RejectRequestAsync(
                     requestId,
-                    int.Parse(claims.employeeId),
-                    claims.role,
+                    claims,
                     dto.remarks);
 
             if (!result.Success)
