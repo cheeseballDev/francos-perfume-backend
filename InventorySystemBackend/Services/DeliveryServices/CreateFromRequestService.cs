@@ -38,16 +38,17 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 if (existingDelivery)
                     return ServiceResult.Fail("Delivery already exists for this request");
 
-                var currentBranchId = int.Parse(claims.branchId);
-
                 var delivery = new Delivery
                 {
                     request_id = request.request_id,
                     from_branch_id = request.from_branch_id,
                     to_branch_id = request.to_branch_id,
+
                     from_branch_name = request.from_branch_name,
                     to_branch_name = request.to_branch_name,
+
                     request_message = request.request_message,
+
                     delivery_status = "PENDING DISPATCH",
                     created_at = DateTime.UtcNow
                 };
@@ -65,10 +66,10 @@ namespace InventorySystemBackend.Services.DeliveryServices
                         status = "PENDING"
                     });
 
-                    item.item_status = "IN TRANSIT";
+                    item.item_status = "ASSIGNED TO DELIVERY";
                 }
 
-                request.request_status = "FOR DISPATCH";
+                request.request_status = "PENDING DISPATCH";
 
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
@@ -94,6 +95,6 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 await transaction.RollbackAsync();
                 return ServiceResult.Fail(ex.Message);
             }
-        }      
+        }
     }
 }
