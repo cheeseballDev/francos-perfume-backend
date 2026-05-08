@@ -158,7 +158,8 @@ namespace InventorySystemBackend.Services.RequestServices
             catch (Exception ex)
             {
                 await transaction.RollbackAsync();
-                return ServiceResult.Fail(ex.Message);
+                var innerError = ex.InnerException != null ? ex.InnerException.Message : ex.Message;
+                return ServiceResult.Fail($"Database Error: {innerError}");
             }
         }
     }

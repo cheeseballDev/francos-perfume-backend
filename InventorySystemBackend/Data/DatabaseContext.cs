@@ -25,6 +25,22 @@ namespace InventorySystemBackend.Data
 
             modelBuilder.Entity<Inventory>()
                 .HasKey(i => new { i.product_id, i.branch_id });
+
+            modelBuilder.Entity<RequestApprovals>(entity =>
+            {
+                entity.ToTable("request_approval");
+                entity.HasKey(e => e.approval_id);
+            });
+
+            modelBuilder.Entity<Requests>(entity =>
+            {
+                entity.ToTable("request");
+            });
+
+            modelBuilder.Entity<RequestItems>(entity =>
+            {
+                entity.ToTable("request_items");
+            });
         }
 
         public DbSet<EmployeeProfiles> EmployeeProfiles { get; set; }
