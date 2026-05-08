@@ -2,6 +2,7 @@
 using InventorySystemBackend.DTOs.RequestDTOs;
 using InventorySystemBackend.Models.Entities;
 using Microsoft.EntityFrameworkCore;
+using System.Data;
 
 namespace InventorySystemBackend.Services.RequestServices
 {
@@ -30,6 +31,16 @@ namespace InventorySystemBackend.Services.RequestServices
 
                 if (fromBranch == null)
                     return ServiceResult.Fail("Source branch not found");
+
+                var fromBranchInventory = await dbContext.Inventories
+                    .FirstOrDefaultAsync(i => i.branch_id == dto.from_branch && i.product_id == dto.product_id);
+
+                if (fromBranchInventory == null)
+                    return ServiceResult.Fail("Product not available in the source branch");
+                
+                if(fromBranchInventory.product_qty < dto.request_qty)
+                    return ServiceResult.Fail("Insufficient product quantity in the source branch");
+
 
                 var toBranch = await dbContext.Branches
                     .FirstOrDefaultAsync(b => b.branch_id == dto.to_branch);
@@ -64,7 +75,7 @@ namespace InventorySystemBackend.Services.RequestServices
                     {
                         request_id = request.request_id,
 
-                        product_id = dto.product_id,
+                        product_id = item.product_id,
 
                         requested_qty = dto.request_qty,
                         received_qty = 0,
@@ -161,6 +172,6 @@ namespace InventorySystemBackend.Services.RequestServices
                 var innerError = ex.InnerException != null ? ex.InnerException.Message : ex.Message;
                 return ServiceResult.Fail($"Database Error: {innerError}");
             }
-        }
+        }  
     }
 }

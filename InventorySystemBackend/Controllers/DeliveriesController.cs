@@ -17,17 +17,20 @@ namespace InventorySystemBackend.Controllers
         private readonly CreateFromRequestService createFromRequestService;
         private readonly ReceiveDeliveryService receiveDeliveryService;
         private readonly CloseRequestService closeRequestService;
+        private readonly DeliveryDispatchService deliveryDispatchService;
 
         public DeliveriesController(
             DatabaseContext dbContext,
             CreateFromRequestService createFromRequestService,
             ReceiveDeliveryService receiveDeliveryService,
-            CloseRequestService closeRequestService)
+            CloseRequestService closeRequestService,
+            DeliveryDispatchService deliveryDispatchService)
         {
             this.dbContext = dbContext;
             this.createFromRequestService = createFromRequestService;
             this.receiveDeliveryService = receiveDeliveryService;
             this.closeRequestService = closeRequestService;
+            this.deliveryDispatchService = deliveryDispatchService;
         }
 
         [HttpGet("displayAll")]
@@ -98,47 +101,12 @@ namespace InventorySystemBackend.Controllers
         {
             var claims = new ClaimsGetter(User);
 
-            var delivery = await dbContext.Deliveries
-                .Include(d => d.DeliveryItems)
-                .FirstOrDefaultAsync(d => d.delivery_id == deliveryId);
+            var result = await deliveryDispatchService.DispatchAsync(deliveryId, claims);
 
-            if (delivery == null)
-                return NotFound("Delivery not found");
+            if (!result.Success)
+                return BadRequest(result.Message);
 
-            if (delivery.delivery_status != "FOR DISPATCH")
-                return BadRequest("Delivery is not ready for dispatch");
-
-            delivery.delivery_status = "IN TRANSIT";
-
-            foreach (var item in delivery.DeliveryItems)
-            {
-                item.status = "IN TRANSIT";
-            }
-
-            var request = await dbContext.Requests
-                .FirstOrDefaultAsync(r => r.request_id == delivery.request_id);
-
-            if (request != null)
-            {
-                request.request_status = "IN TRANSIT";
-            }
-
-            dbContext.AuditLogs.Add(new AuditLogs
-            {
-                employee_display_id = claims.employeeDisplayId,
-                branch_display_id = claims.branchDisplayId,
-                log_action = $"Dispatched Delivery {delivery.delivery_display_id}",
-                log_module = "Delivery",
-                log_timestamp = DateTime.UtcNow
-            });
-
-            await dbContext.SaveChangesAsync();
-
-            return Ok(new
-            {
-                delivery.delivery_id,
-                delivery.delivery_status
-            });
+            return Ok(result.Data);
         }
 
         [HttpPost("receive/{deliveryId:int}")]

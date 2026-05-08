@@ -1,47 +1,40 @@
 ﻿using InventorySystemBackend.Data;
-using InventorySystemBackend.DTOs.POSDTOs;
+using InventorySystemBackend.DTOs.DeliveryDTOs;
 using InventorySystemBackend.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace InventorySystemBackend.Services
+namespace InventorySystemBackend.Services.DeliveryServices
 {
-    public class InventoryService
+    public class DeliveryInventoryService
     {
         private readonly DatabaseContext dbContext;
 
-        public InventoryService(DatabaseContext dbContext)
+        public DeliveryInventoryService(DatabaseContext dbContext)
         {
             this.dbContext = dbContext;
         }
 
-        public async Task<(decimal, List<SalesOrderDetail>, string?)> ProcessItems(List<SalesOrderItemDTO> items, int branchId, int orderId)
+        public async Task<string?> ProcessDeliveryItems(
+            List<DeliveryItems> items,
+            int fromBranchId)
         {
             var productIds = items.Select(i => i.product_id).ToList();
 
-            var products = await dbContext.Products
-                .Where(p => productIds.Contains(p.product_id))
-                .ToDictionaryAsync(p => p.product_id);
-
             var inventories = await dbContext.Inventories
-                .Where(i => productIds.Contains(i.product_id) && i.branch_id == branchId)
+                .Where(i =>
+                    i.branch_id == fromBranchId &&
+                    productIds.Contains(i.product_id))
                 .ToDictionaryAsync(i => i.product_id);
-
-            decimal total = 0;
-            var details = new List<SalesOrderDetail>();
 
             foreach (var item in items)
             {
-                if (!products.ContainsKey(item.product_id))
-                    return (0, null, "Product does not exist");
-
                 if (!inventories.ContainsKey(item.product_id))
-                    return (0, null, "Item not in inventory");
+                    return "Item not in source inventory";
 
-                var product = products[item.product_id];
                 var inventory = inventories[item.product_id];
 
                 if (inventory.product_qty < item.quantity)
-                    return (0, null, "Insufficient stock");
+                    return "Insufficient stock in source branch";
 
                 inventory.product_qty -= item.quantity;
 
@@ -51,7 +44,7 @@ namespace InventorySystemBackend.Services
                     .Include(b => b.InventoryBatch)
                     .Where(b =>
                         b.product_id == item.product_id &&
-                        b.InventoryBatch.branch_id == branchId &&
+                        b.InventoryBatch.branch_id == fromBranchId &&
                         b.quantity > 0)
                     .OrderBy(b => b.expiry_date)
                     .ThenBy(b => b.created_at)
@@ -60,7 +53,7 @@ namespace InventorySystemBackend.Services
                 var totalBatchQty = batchItems.Sum(b => b.quantity);
 
                 if (totalBatchQty < item.quantity)
-                    return (0, null, "Insufficient batch stock");
+                    return "Insufficient batch stock";
 
                 foreach (var batch in batchItems)
                 {
@@ -78,17 +71,9 @@ namespace InventorySystemBackend.Services
                         remainingQty = 0;
                     }
                 }
-
-                details.Add(new SalesOrderDetail
-                {
-                    sales_order_id = orderId,
-                    product_id = item.product_id,
-                    quantity = item.quantity,
-                    unit_price = product.product_price
-                });
             }
 
-            return (total, details, null);
+            return null;
         }
     }
 }

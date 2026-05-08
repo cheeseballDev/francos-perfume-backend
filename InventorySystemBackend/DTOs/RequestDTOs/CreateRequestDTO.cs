@@ -6,6 +6,7 @@ namespace InventorySystemBackend.DTOs.RequestDTOs
     public class CreateRequestDTO
     {
         public int product_id { get; set; }
+        public int batch_id { get; set; }
         public int request_qty { get; set; }
 
         public string? request_message { get; set; }
