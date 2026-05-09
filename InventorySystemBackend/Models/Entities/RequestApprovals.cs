@@ -18,13 +18,13 @@ namespace InventorySystemBackend.Models.Entities
         public string status { get; set; }
 
         public int? approver_id { get; set; }
-        public string remarks { get; set; }
+        public string? remarks { get; set; }
         public DateTime? approved_at { get; set; }
         public int approval_order { get; set; }
 
         [ForeignKey("request_id")]
         public Requests Request { get; set; }
         [ForeignKey("approver_id")]
-        public virtual EmployeeProfiles ApproverId { get; set; }
+        public virtual EmployeeProfiles? ApproverId { get; set; }
     }
 }

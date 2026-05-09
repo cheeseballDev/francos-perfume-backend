@@ -29,8 +29,11 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 if (request == null)
                     return ServiceResult.Fail("Request not found");
 
-                if (request.request_status != "APPROVED")
-                    return ServiceResult.Fail("Request is not approved");
+                var hasPendingApprovals = await dbContext.RequestApprovals
+                    .AnyAsync(a => a.request_id == requestId && a.status == "PENDING");
+
+                if (hasPendingApprovals)
+                    return ServiceResult.Fail("Request still has pending approvals");
 
                 var existingDelivery = await dbContext.Deliveries
                     .AnyAsync(d => d.request_id == requestId);
@@ -69,7 +72,7 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     item.item_status = "ASSIGNED TO DELIVERY";
                 }
 
-                request.request_status = "PENDING DISPATCH";
+                request.request_status = "APPROVED FOR DISPATCH";
 
                 dbContext.AuditLogs.Add(new AuditLogs
                 {

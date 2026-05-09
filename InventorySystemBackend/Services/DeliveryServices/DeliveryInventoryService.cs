@@ -26,6 +26,20 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     productIds.Contains(i.product_id))
                 .ToDictionaryAsync(i => i.product_id);
 
+            var batchItems = await dbContext.InventoryBatchItems
+                .Include(b => b.InventoryBatch)
+                .Where(b =>
+                    productIds.Contains(b.product_id) &&
+                    b.InventoryBatch.branch_id == fromBranchId &&
+                    b.quantity > 0)
+                .OrderBy(b => b.expiry_date)
+                .ThenBy(b => b.created_at)
+                .ToListAsync();
+
+            var grouped = batchItems
+                .GroupBy(b => b.product_id)
+                .ToDictionary(g => g.Key, g => g.ToList());
+
             foreach (var item in items)
             {
                 if (!inventories.ContainsKey(item.product_id))
@@ -33,29 +47,19 @@ namespace InventorySystemBackend.Services.DeliveryServices
 
                 var inventory = inventories[item.product_id];
 
-                if (inventory.product_qty < item.quantity)
-                    return "Insufficient stock in source branch";
+                var productBatches = grouped.GetValueOrDefault(item.product_id);
 
-                inventory.product_qty -= item.quantity;
+                if (productBatches == null || !productBatches.Any())
+                    return "Item not in batch inventory";
 
-                var remainingQty = item.quantity;
-
-                var batchItems = await dbContext.InventoryBatchItems
-                    .Include(b => b.InventoryBatch)
-                    .Where(b =>
-                        b.product_id == item.product_id &&
-                        b.InventoryBatch.branch_id == fromBranchId &&
-                        b.quantity > 0)
-                    .OrderBy(b => b.expiry_date)
-                    .ThenBy(b => b.created_at)
-                    .ToListAsync();
-
-                var totalBatchQty = batchItems.Sum(b => b.quantity);
+                var totalBatchQty = productBatches.Sum(b => b.quantity);
 
                 if (totalBatchQty < item.quantity)
                     return "Insufficient batch stock";
 
-                foreach (var batch in batchItems)
+                var remainingQty = item.quantity;
+
+                foreach (var batch in productBatches)
                 {
                     if (remainingQty <= 0)
                         break;
