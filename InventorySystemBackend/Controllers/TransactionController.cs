@@ -25,7 +25,7 @@ public class TransactionController : ControllerBase
         var userBranchId = int.Parse(claims.branchId);
         var query = dbContext.SalesOrders.AsQueryable();
 
-        if (userRole != "ADMIN" && userRole != "OWNER")
+        if (userRole != "admin" && userRole != "owner")
         {
             query = query.Where(so => so.branch_id == userBranchId);
         }
@@ -71,7 +71,7 @@ public class TransactionController : ControllerBase
         var userBranchId = int.Parse(claims.branchId);
         var query = dbContext.SalesOrders.AsQueryable();
 
-        if (userRole != "ADMIN" && userRole != "OWNER")
+        if (userRole != "admin" && userRole != "owner")
         {
             query = query.Where(so => so.branch_id == userBranchId);
         }

@@ -5,11 +5,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace InventorySystemBackend.Services
 {
-    public class InventoryService
+    public class POSInventoryService
     {
         private readonly DatabaseContext dbContext;
 
-        public InventoryService(DatabaseContext dbContext)
+        public POSInventoryService(DatabaseContext dbContext)
         {
             this.dbContext = dbContext;
         }

@@ -13,6 +13,71 @@ namespace InventorySystemBackend.Services.RequestServices
             this.dbContext = dbContext;
         }
 
+        private void AdvanceRequestStatus(Requests request)
+        {
+            var nextApproval = request.RequestApprovals
+                .Where(a => a.status == "PENDING")
+                .OrderBy(a => a.approval_order)
+                .FirstOrDefault();
+
+            request.request_status = nextApproval == null
+                ? "APPROVED"
+                : $"PENDING {nextApproval.stage}";
+        }
+
+        public async Task AutoApproveStagesAsync(
+            Requests request,
+            ClaimsGetter claims)
+        {
+            var userId = int.Parse(claims.employeeId);
+            var role = claims.role;
+
+            if (role == "OWNER")
+            {
+                var ownerApproval = request.RequestApprovals
+                    .FirstOrDefault(a =>
+                        a.stage == "OWNER" &&
+                        a.status == "PENDING");
+
+                if (ownerApproval != null)
+                {
+                    ownerApproval.status = "APPROVED";
+                    ownerApproval.approver_id = userId;
+                    ownerApproval.approved_at = DateTime.UtcNow;
+                    ownerApproval.remarks = "Auto-approved by owner";
+                }
+            }
+
+            else if (role == "MANAGER")
+            {
+                var fulfillingManagerApproval = request.RequestApprovals
+                    .FirstOrDefault(a =>
+                        a.stage == "FULFILLING_MANAGER" &&
+                        a.status == "PENDING");
+
+                if (fulfillingManagerApproval != null)
+                {
+                    fulfillingManagerApproval.status = "APPROVED";
+                    fulfillingManagerApproval.approver_id = userId;
+                    fulfillingManagerApproval.approved_at = DateTime.UtcNow;
+                    fulfillingManagerApproval.remarks = "Auto-approved because requester is manager";
+                }
+            }
+
+            AdvanceRequestStatus(request);
+
+            dbContext.AuditLogs.Add(new AuditLogs
+            {
+                employee_display_id = claims.employeeDisplayId,
+                branch_display_id = claims.branchDisplayId,
+                log_action = $"Applied automatic approval rules for Request {request.request_display_id}",
+                log_module = "Request Approval",
+                log_timestamp = DateTime.UtcNow
+            });
+
+            await dbContext.SaveChangesAsync();
+        }
+
         public async Task<ServiceResult> ApproveRequestAsync(
             int requestId,
             ClaimsGetter claims,
@@ -58,7 +123,6 @@ namespace InventorySystemBackend.Services.RequestServices
                     if (!isManager || !sameBranch)
                         return ServiceResult.Fail("Only requesting branch manager can approve");
                 }
-
                 else if (currentApproval.stage == "FULFILLING_MANAGER")
                 {
                     var isManager =
@@ -76,21 +140,7 @@ namespace InventorySystemBackend.Services.RequestServices
                 currentApproval.approved_at = DateTime.UtcNow;
                 currentApproval.remarks = remarks;
 
-                var nextApproval = request.RequestApprovals
-                    .Where(a =>
-                        a.status == "PENDING" &&
-                        a.approval_order > currentApproval.approval_order)
-                    .OrderBy(a => a.approval_order)
-                    .FirstOrDefault();
-
-                if (nextApproval == null)
-                {
-                    request.request_status = "APPROVED";
-                }
-                else
-                {
-                    request.request_status = $"PENDING {nextApproval.stage}";
-                }
+                AdvanceRequestStatus(request);
 
                 dbContext.AuditLogs.Add(new AuditLogs
                 {

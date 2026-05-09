@@ -2,6 +2,7 @@
 using InventorySystemBackend.DTOs.RequestDTOs;
 using InventorySystemBackend.Models.Entities;
 using Microsoft.EntityFrameworkCore;
+using System.Data;
 
 namespace InventorySystemBackend.Services.RequestServices
 {
@@ -23,13 +24,34 @@ namespace InventorySystemBackend.Services.RequestServices
             try
             {
                 var userId = int.Parse(claims.employeeId);
-                var userRole = claims.role;
+                var userRole = claims.role.ToUpper();
 
                 var fromBranch = await dbContext.Branches
                     .FirstOrDefaultAsync(b => b.branch_id == dto.from_branch);
 
                 if (fromBranch == null)
-                    return ServiceResult.Fail("User branch not found");
+                    return ServiceResult.Fail("Source branch not found");
+
+                foreach (var item in dto.items)
+                {
+                    var fromBranchInventory = await dbContext.Inventories
+                        .FirstOrDefaultAsync(i =>
+                            i.branch_id == dto.from_branch &&
+                            i.product_id == item.product_id);
+
+                    if (fromBranchInventory == null)
+                    {
+                        return ServiceResult.Fail(
+                            $"Product ID {item.product_id} is not available in the source branch");
+                    }
+
+                    if (fromBranchInventory.product_qty < item.requested_qty)
+                    {
+                        return ServiceResult.Fail(
+                            $"Insufficient quantity for Product ID {item.product_id}");
+                    }
+                }
+
 
                 var toBranch = await dbContext.Branches
                     .FirstOrDefaultAsync(b => b.branch_id == dto.to_branch);
@@ -41,6 +63,7 @@ namespace InventorySystemBackend.Services.RequestServices
                 {
                     from_branch_id = dto.from_branch,
                     to_branch_id = dto.to_branch,
+
                     employee_id = userId,
 
                     request_status = "PENDING",
@@ -62,44 +85,85 @@ namespace InventorySystemBackend.Services.RequestServices
                     dbContext.RequestItems.Add(new RequestItems
                     {
                         request_id = request.request_id,
+
                         product_id = item.product_id,
+
                         requested_qty = item.requested_qty,
                         received_qty = 0,
+
                         item_status = "PENDING"
                     });
                 }
 
-                var approvals = new List<RequestApprovals>();
-
-                approvals.Add(new RequestApprovals
+                var approvals = new List<RequestApprovals>
                 {
-                    request_id = request.request_id,
-                    stage = "OWNER",
-                    approval_order = 2
-                });
-                if (claims.role.ToUpper() == "STAFF")
-                {
-                    approvals.Add(new RequestApprovals
+                    new RequestApprovals
                     {
                         request_id = request.request_id,
                         stage = "MANAGER",
-                        approval_order = 1
-                    });
-                    request.request_status = "PENDING MANAGER";
-                }
-                else
+                        approval_order = 1,
+                        status = "PENDING"
+                    },
+
+                    new RequestApprovals
+                    {
+                        request_id = request.request_id,
+                        stage = "OWNER",
+                        approval_order = 2,
+                        status = "PENDING"
+                    },
+
+                    new RequestApprovals
+                    {
+                        request_id = request.request_id,
+                        stage = "FULFILLING_MANAGER",
+                        approval_order = 3,
+                        status = "PENDING"
+                    }
+                };
+
+                if (userRole == "OWNER")
                 {
-                    request.request_status = "PENDING OWNER";
+                    var ownerApproval = approvals
+                        .First(a => a.stage == "OWNER");
+
+                    ownerApproval.status = "APPROVED";
+                    ownerApproval.approver_id = userId;
+                    ownerApproval.approved_at = DateTime.UtcNow;
+                    ownerApproval.remarks = "Auto-approved by owner";
                 }
 
+                else if (userRole == "MANAGER")
+                {
+                    var fulfillingApproval = approvals
+                        .First(a => a.stage == "FULFILLING_MANAGER");
+
+                    fulfillingApproval.status = "APPROVED";
+                    fulfillingApproval.approver_id = userId;
+                    fulfillingApproval.approved_at = DateTime.UtcNow;
+                    fulfillingApproval.remarks = "Auto-approved because requester is manager";
+                }
+
+                var nextPending = approvals
+                    .Where(a => a.status == "PENDING")
+                    .OrderBy(a => a.approval_order)
+                    .FirstOrDefault();
+
+                request.request_status = nextPending == null
+                    ? "APPROVED"
+                    : $"PENDING {nextPending.stage}";
+
                 dbContext.RequestApprovals.AddRange(approvals);
+
 
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
                     employee_display_id = claims.employeeDisplayId,
                     branch_display_id = claims.branchDisplayId,
+
                     log_action = $"Created Request ({request.request_display_id})",
                     log_module = "Request",
+
                     log_timestamp = DateTime.UtcNow
                 });
 
@@ -109,14 +173,16 @@ namespace InventorySystemBackend.Services.RequestServices
                 return ServiceResult.Ok(new
                 {
                     request.request_id,
-                    request.request_display_id
+                    request.request_display_id,
+                    request.request_status
                 });
             }
             catch (Exception ex)
             {
                 await transaction.RollbackAsync();
-                return ServiceResult.Fail(ex.Message);
+                var innerError = ex.InnerException != null ? ex.InnerException.Message : ex.Message;
+                return ServiceResult.Fail($"Database Error: {innerError}");
             }
-        }
+        }  
     }
 }
