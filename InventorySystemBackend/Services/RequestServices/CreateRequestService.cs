@@ -32,14 +32,25 @@ namespace InventorySystemBackend.Services.RequestServices
                 if (fromBranch == null)
                     return ServiceResult.Fail("Source branch not found");
 
-                var fromBranchInventory = await dbContext.Inventories
-                    .FirstOrDefaultAsync(i => i.branch_id == dto.from_branch && i.product_id == dto.product_id);
+                foreach (var item in dto.items)
+                {
+                    var fromBranchInventory = await dbContext.Inventories
+                        .FirstOrDefaultAsync(i =>
+                            i.branch_id == dto.from_branch &&
+                            i.product_id == item.product_id);
 
-                if (fromBranchInventory == null)
-                    return ServiceResult.Fail("Product not available in the source branch");
-                
-                if(fromBranchInventory.product_qty < dto.request_qty)
-                    return ServiceResult.Fail("Insufficient product quantity in the source branch");
+                    if (fromBranchInventory == null)
+                    {
+                        return ServiceResult.Fail(
+                            $"Product ID {item.product_id} is not available in the source branch");
+                    }
+
+                    if (fromBranchInventory.product_qty < item.requested_qty)
+                    {
+                        return ServiceResult.Fail(
+                            $"Insufficient quantity for Product ID {item.product_id}");
+                    }
+                }
 
 
                 var toBranch = await dbContext.Branches
@@ -77,7 +88,7 @@ namespace InventorySystemBackend.Services.RequestServices
 
                         product_id = item.product_id,
 
-                        requested_qty = dto.request_qty,
+                        requested_qty = item.requested_qty,
                         received_qty = 0,
 
                         item_status = "PENDING"
