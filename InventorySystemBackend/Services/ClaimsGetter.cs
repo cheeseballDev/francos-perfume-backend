@@ -32,10 +32,10 @@ namespace InventorySystemBackend.Services
             get
             {
                 if (role == "admin")
-                    return "ADMIN";
+                    return "admin";
 
                 if(role == "owner")
-                    return "OWNER";
+                    return "owner";
 
                 return user.FindFirst("branch_display_id")?.Value
                     ?? throw new UnauthorizedAccessException("Branch display ID missing");
