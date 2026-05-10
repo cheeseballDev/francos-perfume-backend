@@ -12,7 +12,7 @@ namespace InventorySystemBackend.Services
         }
 
         public string role =>
-            user.FindFirst(ClaimTypes.Role)?.Value
+            user.FindFirst(ClaimTypes.Role)?.Value.ToLower()
             ?? throw new UnauthorizedAccessException("Role claim missing");
 
         public string employeeId =>
