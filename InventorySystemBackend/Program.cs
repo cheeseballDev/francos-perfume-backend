@@ -2,11 +2,12 @@ using InventorySystemBackend.Data;
 using InventorySystemBackend.Models.Entities;
 using InventorySystemBackend.Services;
 using InventorySystemBackend.Services.ArchivingServices;
+using InventorySystemBackend.Services.DeliveryServices;
 using InventorySystemBackend.Services.EmployeeServices;
 using InventorySystemBackend.Services.ProductServices;
 using InventorySystemBackend.Services.RequestServices;
-using InventorySystemBackend.Services.DeliveryServices;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
@@ -23,6 +24,7 @@ builder.Services.AddCors(options =>
             .AllowAnyMethod();
     });
 });
+
 
 // Add services
 builder.Services.AddControllers();
@@ -76,6 +78,14 @@ builder.Services.AddAuthentication(options =>
         ValidateIssuerSigningKey = true
     };
 });
+
+builder.Services.AddAuthorization(options =>
+{
+    options.FallbackPolicy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build();
+});
+
 builder.Services.AddScoped<AccountArchivingService>();
 builder.Services.AddScoped<ProductArchivingService>();
 builder.Services.AddScoped<EmployeeCreationService>();
@@ -96,7 +106,10 @@ builder.Services.AddScoped<DeliveryInventoryService>();
 builder.Services.AddScoped<CloseRequestService>();
 builder.Services.AddScoped<JwtService>();
 builder.Services.AddAuthentication();
+builder.Services.AddAuthorization();
 var app = builder.Build();
+
+
 // Configure pipeline
 if (app.Environment.IsDevelopment())
 {

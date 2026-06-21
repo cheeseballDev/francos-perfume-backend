@@ -40,6 +40,7 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 {
                     delivery_id = delivery.delivery_id,
                     branch_id = branchId,
+                    expiry_date = DateTime.Now.AddMonths(1),
                     created_at = DateTime.UtcNow
                 };
 
@@ -84,20 +85,15 @@ namespace InventorySystemBackend.Services.DeliveryServices
                         {
                             product_id = requestItem.product_id,
                             branch_id = branchId,
-                            product_qty = item.received_qty
                         });
                     }
                     else
-                    {
-                        inventory.product_qty += item.received_qty;
-                    }
 
                     dbContext.InventoryBatchItems.Add(new InventoryBatchItems
                     {
                         batch_id = batch.batch_id,
                         product_id = requestItem.product_id,
-                        quantity = item.received_qty,
-                        expiry_date = DateTime.Now.AddMonths(1),
+                        quantity = item.received_qty,                   
                         created_at = DateTime.UtcNow
                     });
                 }

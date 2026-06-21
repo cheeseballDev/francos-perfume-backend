@@ -16,8 +16,6 @@ namespace InventorySystemBackend.Services.DeliveryServices
 
         public async Task<ServiceResult> CreateFromRequestAsync(int requestId, ClaimsGetter claims)
         {
-            using var transaction = await dbContext.Database.BeginTransactionAsync();
-
             try
             {
                 var request = await dbContext.Requests
@@ -29,11 +27,12 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 if (request == null)
                     return ServiceResult.Fail("Request not found");
 
-                var hasPendingApprovals = await dbContext.RequestApprovals
-                    .AnyAsync(a => a.request_id == requestId && a.status == "PENDING");
+                var allApproved = await dbContext.RequestApprovals
+                    .Where(a => a.request_id == requestId)
+                    .AllAsync(a => a.status == "APPROVED");
 
-                if (hasPendingApprovals)
-                    return ServiceResult.Fail("Request still has pending approvals");
+                if (!allApproved)
+                    return ServiceResult.Fail("Request is not fully approved");
 
                 var existingDelivery = await dbContext.Deliveries
                     .AnyAsync(d => d.request_id == requestId);
@@ -46,12 +45,9 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     request_id = request.request_id,
                     from_branch_id = request.from_branch_id,
                     to_branch_id = request.to_branch_id,
-
                     from_branch = request.from_branch_name,
                     to_branch = request.to_branch_name,
-
                     request_message = request.request_message,
-
                     delivery_status = "PENDING DISPATCH",
                     created_at = DateTime.UtcNow
                 };
@@ -84,7 +80,6 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 });
 
                 await dbContext.SaveChangesAsync();
-                await transaction.CommitAsync();
 
                 return ServiceResult.Ok(new
                 {
@@ -95,7 +90,6 @@ namespace InventorySystemBackend.Services.DeliveryServices
             }
             catch (Exception ex)
             {
-                await transaction.RollbackAsync();
                 return ServiceResult.Fail(ex.Message);
             }
         }

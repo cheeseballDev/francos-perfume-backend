@@ -32,7 +32,7 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     productIds.Contains(b.product_id) &&
                     b.InventoryBatch.branch_id == fromBranchId &&
                     b.quantity > 0)
-                .OrderBy(b => b.expiry_date)
+                .OrderBy(b => b.InventoryBatch.expiry_date)
                 .ThenBy(b => b.created_at)
                 .ToListAsync();
 

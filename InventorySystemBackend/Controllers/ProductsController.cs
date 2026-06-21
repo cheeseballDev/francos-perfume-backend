@@ -1,15 +1,17 @@
 ﻿using InventorySystemBackend.Data;
 using InventorySystemBackend.DTOs;
-using InventorySystemBackend.DTOs.InventoryDTOs;
+using InventorySystemBackend.DTOs.FilterDTOs;
 using InventorySystemBackend.DTOs.ProductDTOs;
 using InventorySystemBackend.Models.Entities;
 using InventorySystemBackend.Services;
+using InventorySystemBackend.Services.DisplayAndFilteringServices;
 using InventorySystemBackend.Services.EmployeeServices;
 using InventorySystemBackend.Services.ProductServices;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
+using static System.Net.WebRequestMethods;
 
 namespace InventorySystemBackend.Controllers
 {
@@ -20,46 +22,29 @@ namespace InventorySystemBackend.Controllers
         private readonly DatabaseContext dbContext;
         private readonly ProductAddingService productAddingService;
         private readonly ProductUpdatingService productUpdatingService;
+        private readonly ProductListDisplayService productListDisplayService;
 
-        public ProductsController(DatabaseContext dbContext, ProductAddingService productAddingService, ProductUpdatingService productUpdatingService)
+        public ProductsController(DatabaseContext dbContext, 
+            ProductAddingService productAddingService, 
+            ProductUpdatingService productUpdatingService,
+            ProductListDisplayService productListDisplayService)
         {
             this.dbContext = dbContext;
             this.productAddingService = productAddingService;
             this.productUpdatingService = productUpdatingService;
+            this.productListDisplayService = productListDisplayService;
         }
 
         [HttpGet("displayAll")]
-        public async Task<IActionResult> DisplayProducts(int page = 1, int pageSize = 20)
+        public async Task<IActionResult> DisplayProducts([FromQuery] ProductFilterDTO filter)
         {
-            var totalProducts = await dbContext.Products.CountAsync();
-            var totalProductsPages = (int)Math.Ceiling(totalProducts / (double)pageSize);
-            var allProducts = await dbContext.Products
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .ToListAsync();
+            var claims = new ClaimsGetter(User);
+            var branchId = int.Parse(claims.branchId);
+            var role = claims.role;
 
+            var result = await productListDisplayService.DisplayProducts(filter);
 
-            var displayList = allProducts.Select(allProducts => new DisplayProductDTO
-            {
-                product_display_id = allProducts.product_display_id,
-                product_name = allProducts.product_name,
-                product_type = allProducts.product_type,
-                product_gender = allProducts.product_gender,
-                product_barcode = allProducts.product_barcode,
-                product_date_created = allProducts.product_date_created,
-                product_description = allProducts.product_description,
-                product_price = allProducts.product_price,
-                product_image_url = allProducts.product_image_url
-            }).ToList();
-
-            return Ok(new
-            {
-                totalProducts,
-                totalProductsPages,
-                page,
-                pageSize,
-                data = displayList
-            });
+            return Ok(result.Data);
         }
 
         [HttpGet("displayOne/{id}")]
@@ -99,13 +84,14 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpPut("displayOneProduct/{id:int}")]
+        [HttpGet("displayOneProduct/{id:int}")]
         public async Task<IActionResult> ProductDetails(int id)
         {
             var displayProduct = dbContext.Products
                 .Where(i => i.product_id == id)
                 .Select(i => new DisplayProductDTO
                 {
+                    product_id = i.product_id,
                     product_display_id = i.product_display_id,
                     product_name = i.product_name,
                     product_type = i.product_type,

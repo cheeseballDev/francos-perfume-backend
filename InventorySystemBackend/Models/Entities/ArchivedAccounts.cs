@@ -13,7 +13,9 @@ namespace InventorySystemBackend.Models.Entities
 
         public string? account_archive_display_id { get; set; }
 
+        public int employee_id { get; set; }
         public required string employee_display_id { get; set; }
+        public required string employee_name { get; set; }
 
         public required string email { get; set; }
 

@@ -1,12 +1,15 @@
 ﻿using InventorySystemBackend.Data;
 using InventorySystemBackend.DTOs;
 using InventorySystemBackend.DTOs.DiscountDTOs;
+using InventorySystemBackend.DTOs.FilterDTOs;
 using InventorySystemBackend.Models.Entities;
 using InventorySystemBackend.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using InventorySystemBackend.Services.DisplayAndFilteringServices;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
+using static System.Net.WebRequestMethods;
 
 namespace InventorySystemBackend.Controllers
 {
@@ -15,40 +18,19 @@ namespace InventorySystemBackend.Controllers
     public class DiscountController : ControllerBase
     {
         private readonly DatabaseContext dbContext;
+        private readonly DiscountListDisplayService discountListDisplayService;
 
-        public DiscountController(DatabaseContext dbContext)
+        public DiscountController(DatabaseContext dbContext, DiscountListDisplayService discountListDisplayService)
         {
             this.dbContext = dbContext;
+            this.discountListDisplayService = discountListDisplayService;
         }
 
         [HttpGet("displayAllDiscounts")]
-        public async Task<IActionResult> GetDiscounts(int page = 1, int pageSize = 20)
+        public async Task<IActionResult> GetDiscounts([FromBody] DiscountFilterDTO filter)
         {
-            var totalDiscounts = await dbContext.Discounts.CountAsync();
-            var totalInventoriesPages = (int)Math.Ceiling(totalDiscounts / (double)pageSize);
-            var allDiscounts = await dbContext.Discounts
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .ToListAsync();
-
-
-            var displayList = allDiscounts.Select(allDiscounts => new AddDiscountDTO
-            {
-                discount_name = allDiscounts.discount_name,
-                discount_percent = allDiscounts.discount_percent,
-                discount_amount = allDiscounts.discount_amount,
-                discount_status = allDiscounts.discount_status,
-                discount_prefix = allDiscounts.discount_prefix
-            }).ToList();
-
-            return Ok(new
-            {
-                totalDiscounts,
-                totalInventoriesPages,
-                page,
-                pageSize,
-                data = displayList
-            });
+            var result = await discountListDisplayService.DisplayDiscounts(filter);
+            return Ok(result.Data);
         }
 
         [HttpPost("add")]
@@ -68,6 +50,8 @@ namespace InventorySystemBackend.Controllers
 
                 if(dto.discount_percent > 100)
                     return BadRequest("Discount percent cannot be greater than 100.");
+
+
 
                 var percent = dto.discount_percent / 100;
                 var discount = new Discounts
@@ -111,6 +95,7 @@ namespace InventorySystemBackend.Controllers
                 .Where(i => i.discount_id == id)
                 .Select(i => new DisplayDiscountDTO
                 {
+                    discount_id = i.discount_id,
                     discount_name = i.discount_name,
                     discount_amount = i.discount_amount,
                     discount_percent = i.discount_percent,

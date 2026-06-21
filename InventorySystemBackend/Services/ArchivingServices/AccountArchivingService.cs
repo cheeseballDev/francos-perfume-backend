@@ -22,7 +22,7 @@ namespace InventorySystemBackend.Services.ArchivingServices
 
             try
             {
-                var employeeId = Convert.ToInt32(claims.employeeDisplayId);
+                var employeeId = Convert.ToInt32(claims.employeeId);
                 var profile = dbContext.EmployeeProfiles.FirstOrDefault(x => x.employee_id == employeeId);
 
                 var auth = await dbContext.EmployeeAuths
@@ -39,7 +39,9 @@ namespace InventorySystemBackend.Services.ArchivingServices
 
                 var archive = new ArchivedAccounts
                 {
+                    employee_id = auth.Employee.employee_id,
                     employee_display_id = auth.Employee.employee_display_id,
+                    employee_name = auth.Employee.employee_full_name,
                     email = auth.email,
                     employee_role = auth.employee_role,
                     branch_id = auth.Employee.branch_id,

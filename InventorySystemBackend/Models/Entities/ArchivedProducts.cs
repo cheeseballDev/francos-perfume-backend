@@ -13,6 +13,7 @@ namespace InventorySystemBackend.Models.Entities
 
         public string? product_archive_display_id { get; set; }
 
+        public int product_id { get; set; }
         public required string product_display_id { get; set; }
 
         public required string product_name { get; set; }

@@ -1,8 +1,8 @@
 ﻿using InventorySystemBackend.Data;
-using InventorySystemBackend.DTOs;
+using InventorySystemBackend.DTOs.FilterDTOs;
 using InventorySystemBackend.DTOs.AuditLogDTOs;
 using InventorySystemBackend.Models.Entities;
-using InventorySystemBackend.Services;
+using InventorySystemBackend.Services.ArchivingServices;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -11,6 +11,8 @@ using Microsoft.EntityFrameworkCore;
 using System.Data;
 using System.Security.Claims;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
+using static System.Net.WebRequestMethods;
+using InventorySystemBackend.Services.DisplayAndFilteringServices;
 
 namespace InventorySystemBackend.Controllers
 {
@@ -19,51 +21,18 @@ namespace InventorySystemBackend.Controllers
     public class AuditLogController : ControllerBase
     {
         private readonly DatabaseContext dbContext;
-        public AuditLogController(DatabaseContext dbContext)
+        private readonly AuditLogListDisplayService auditLogDisplayService;
+        public AuditLogController(DatabaseContext dbContext, AuditLogListDisplayService auditLogDisplayService)
         {
             this.dbContext = dbContext;
+            this.auditLogDisplayService = auditLogDisplayService;
         }
 
         [HttpGet("displayAll")]
-        public async Task<IActionResult> DisplayAuditLogs(int page = 1, int pageSize = 20)
+        public async Task<IActionResult> DisplayAuditLogs([FromQuery] AuditLogFilterDTO filter)
         {
-            var claims = new ClaimsGetter(User);
-            var role = claims.role;
-            var branchDisplayId = claims.branchDisplayId;
-
-            var query = dbContext.AuditLogs.AsQueryable();
-
-            if (role != "admin" && role != "owner")
-            {
-                query = query.Where(i => i.branch_display_id == branchDisplayId);
-            }
-
-            var totalAuditLogs = await query.CountAsync();
-            var totalAuditLogsPages = (int)Math.Ceiling(totalAuditLogs / (double)pageSize);
-            var allAuditLogs = await query
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .ToListAsync();
-
-
-            var displayList = allAuditLogs.Select(allAuditLogs => new AuditLogDisplayDTO
-            {
-                log_display_id = allAuditLogs.log_display_id,
-                employee_display_id = allAuditLogs.employee_display_id,
-                branch_display_id = allAuditLogs.branch_display_id,
-                log_action = allAuditLogs.log_action,
-                log_module = allAuditLogs.log_module,
-                log_timestamp = allAuditLogs.log_timestamp
-            }).ToList();
-
-            return Ok(new
-            {
-                totalAuditLogs,
-                totalAuditLogsPages,
-                page,
-                pageSize,
-                data = displayList
-            });
+            var result = await auditLogDisplayService.DisplayAuditLog(filter);
+            return Ok(result.Data);
         }
 
         [HttpGet("displayOneAuditLog")]
@@ -73,6 +42,7 @@ namespace InventorySystemBackend.Controllers
                 .Where(i => i.log_id == id)
                 .Select(i => new AuditLogDisplayDTO
                 {
+                    log_id = i.log_id,
                     log_display_id = i.log_display_id,
                     employee_display_id = i.employee_display_id,
                     branch_display_id = i.branch_display_id,

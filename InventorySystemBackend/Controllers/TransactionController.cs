@@ -1,116 +1,96 @@
 ﻿using InventorySystemBackend.Data;
 using InventorySystemBackend.DTOs.TransactionDTOs;
-using InventorySystemBackend.Models.Entities;
+using InventorySystemBackend.DTOs.FilterDTOs;
 using InventorySystemBackend.Services;
+using InventorySystemBackend.Services.ArchivingServices;
+using InventorySystemBackend.Services.DisplayAndFilteringServices;
 using InventorySystemBackend.Services.TransactionServices;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using QuestPDF.Fluent;
-using QuestPDF.Helpers;
+using System;
+using System.Linq;
+using System.Threading.Tasks;
 
-public class TransactionController : ControllerBase
+namespace InventorySystemBackend.Controllers
 {
-    private readonly DatabaseContext dbContext;
-    public TransactionController(DatabaseContext dbContext)
+    [Authorize]
+    [ApiController]
+    [Route("api/Transaction")]
+    public class TransactionController : ControllerBase
     {
-        this.dbContext = dbContext;
-    }
+        private readonly DatabaseContext dbContext;
+        private readonly TransactionListDisplayService transactionDisplayService;
 
-    [HttpGet("displayTransactions")]
-    public async Task<IActionResult> DisplayTransactions(int page = 1, int pageSize = 20)
-    {
-        var claims = new ClaimsGetter(User);
-        var userRole = claims.role;
-        var userBranchId = int.Parse(claims.branchId);
-        var query = dbContext.SalesOrders.AsQueryable();
-
-        if (userRole != "admin" && userRole != "owner")
+        public TransactionController(DatabaseContext dbContext, TransactionListDisplayService transactionDisplayService)
         {
-            query = query.Where(so => so.branch_id == userBranchId);
+            this.dbContext = dbContext;
+            this.transactionDisplayService = transactionDisplayService;
         }
 
-        var transactionList = await query
-            .OrderByDescending(so => so.sales_timestamp)
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
-            .Select(so => new
+        [HttpGet("displayTransactions")]
+        public async Task<IActionResult> DisplayTransactions([FromQuery] TransactionFilterDTO filter)
+        {
+            var claims = new ClaimsGetter(User);
+
+            var result = await transactionDisplayService.DisplayTransactions(filter, claims);
+
+            if (!result.Success)
+                return BadRequest(result.Message);
+
+            return Ok(result.Data);
+        }
+
+        [HttpGet("generatePDF")]
+        public async Task<IActionResult> GenerateTransactionPDF([FromQuery] TransactionFilterDTO filter)
+        {
+            var claims = new ClaimsGetter(User);
+            var userRole = claims.role;
+            var userBranchId = int.Parse(claims.branchId);
+            var query = dbContext.SalesOrders.AsQueryable();
+
+            if (userRole != "ADMIN" && userRole != "OWNER")
             {
-                so.sales_order_display_id,
-                so.sales_timestamp,
-                employee = so.Employee.employee_full_name,
-                amount = so.Payments.Select(p => p.amount_paid).FirstOrDefault(),
-                items = so.Items.Select(i => new
+                query = query.Where(so => so.branch_id == userBranchId);
+            }
+
+            var transactionList = await query
+                .OrderByDescending(so => so.sales_timestamp)
+                .Skip((filter.page - 1) * filter.pageSize)
+                .Take(filter.pageSize)
+                .Select(so => new
                 {
-                    name = i.Products.product_name,
-                    qty = i.quantity
+                    so.sales_order_display_id,
+                    so.sales_timestamp,
+                    amount = so.total_amount,
+                    employee = so.Employee != null ? so.Employee.employee_full_name : "Unknown Staff",
+                    items = so.Items.Select(i => new
+                    {
+                        name = i.Products.product_name,
+                        qty = i.quantity
+                    }).ToList()
+                })
+                .ToListAsync();
+
+            var transactionRow = transactionList.Select(x => new DisplayTransactionDTO
+            {
+                sales_order_id = x.sales_order_display_id ?? "UNKNOWN",
+                processed_by = x.employee ?? "Unknown",
+                transaction_date = x.sales_timestamp,
+                amount = x.amount,
+                product_list = x.items.Select(i => new TransactionItemDTO
+                {
+                    product_name = i.name ?? "Unknown Item",
+                    qty = i.qty
                 }).ToList()
-            })
-            .ToListAsync();
+            }).ToList();
 
-        var transactionRow = transactionList.Select(x => new DisplayTransactionDTO
-        {
-            sales_order_id = x.sales_order_display_id,
-            processed_by = x.employee,
-            transaction_date = x.sales_timestamp,
-            amount = x.amount,
-            product_list = x.items.Select(i => new TransactionItemDTO
-            {
-                product_name = i.name,
-                qty = i.qty
-            }).ToList()
-        }).ToList();
-        return Ok(transactionRow);
-    }
+            var currentDate = DateTime.Now.ToString("yyyy-MM-dd");
+            var document = new TransactionsDocument(transactionRow);
+            var pdfBytes = document.GeneratePdf();
 
-    [HttpGet("generatePDF")]
-    public async Task<IActionResult> GenerateTransactionPDF(int page = 1, int pageSize = 20)
-    {
-        var claims = new ClaimsGetter(User);
-        var userRole = claims.role;
-        var userBranchId = int.Parse(claims.branchId);
-        var query = dbContext.SalesOrders.AsQueryable();
-
-        if (userRole != "admin" && userRole != "owner")
-        {
-            query = query.Where(so => so.branch_id == userBranchId);
+            return File(pdfBytes, "application/pdf", $"transaction list {currentDate}.pdf");
         }
-
-        var transactionList = await query
-        .OrderByDescending(so => so.sales_timestamp)
-        .Skip((page - 1) * pageSize)
-        .Take(pageSize)
-        .Select(so => new
-        {
-            so.sales_order_display_id,
-            so.sales_timestamp,
-            employee = so.Employee.employee_full_name,
-            amount = so.Payments.Select(p => p.amount_paid).FirstOrDefault(),
-            items = so.Items.Select(i => new
-            {
-                name = i.Products.product_name,
-                qty = i.quantity
-            }).ToList()
-        })
-        .ToListAsync();
-
-        var transactionRow = transactionList.Select(x => new DisplayTransactionDTO
-        {
-            sales_order_id = x.sales_order_display_id,
-            processed_by = x.employee,
-            transaction_date = x.sales_timestamp,
-            amount = x.amount,
-            product_list = x.items.Select(i => new TransactionItemDTO
-            {
-                product_name = i.name,
-                qty = i.qty
-            }).ToList()
-        }).ToList();
-
-        var currentDate = DateTime.Now.ToString("yyyy-MM-dd");
-        var document = new TransactionsDocument(transactionRow);
-        var pdfBytes = document.GeneratePdf();
-        return File(pdfBytes, "application/pdf", $"transaction list {currentDate}.pdf");
     }
 }
-

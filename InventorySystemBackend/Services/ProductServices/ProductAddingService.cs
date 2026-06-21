@@ -40,11 +40,12 @@ namespace InventorySystemBackend.Services.ProductServices
 
                 dbContext.Products.Add(products);
                 await dbContext.SaveChangesAsync();
+
+                //pending for removal
                 var addInventory = new Inventory
                 {
                     product_id = products.product_id,
                     branch_id = int.Parse(userBranch),
-                    product_qty = 0
                 };
                
                 dbContext.Inventories.Add(addInventory);

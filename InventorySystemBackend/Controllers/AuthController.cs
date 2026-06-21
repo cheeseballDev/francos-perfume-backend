@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using InventorySystemBackend.Data;
 using InventorySystemBackend.DTOs;
 using InventorySystemBackend.Services;
+using Microsoft.AspNetCore.Authorization;
 
 namespace InventorySystemBackend.Controllers
 {
@@ -19,6 +20,7 @@ namespace InventorySystemBackend.Controllers
             this.dbContext = dbContext;
         }
 
+        [AllowAnonymous]
         [HttpPost("login")]
         public async Task<IActionResult> Login(LoginDTO dto)
         {

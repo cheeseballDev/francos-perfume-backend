@@ -2,6 +2,7 @@
 {
     public class DisplayArchivedProductsDTO
     {
+        public int product_archive_id { get; set; }
         public string product_archive_display_id { get; set; }
 
         public string product_display_id { get; set; }

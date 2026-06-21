@@ -41,6 +41,15 @@ namespace InventorySystemBackend.Data
             {
                 entity.ToTable("request_items");
             });
+
+            modelBuilder.Entity<InventoryBatch>().ToTable("inventory_batch");
+
+            modelBuilder.Entity<InventoryBatchItems>().ToTable("inventory_batch_items");
+
+            modelBuilder.Entity<EmployeeProfiles>()
+                .HasOne(e => e.EmployeeAuths)
+                .WithOne(ea => ea.Employee)
+                .HasForeignKey<EmployeeAuths>(ea => ea.employee_id);
         }
 
         public DbSet<EmployeeProfiles> EmployeeProfiles { get; set; }

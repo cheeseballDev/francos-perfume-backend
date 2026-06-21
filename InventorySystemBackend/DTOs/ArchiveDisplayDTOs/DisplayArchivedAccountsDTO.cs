@@ -2,6 +2,7 @@
 {
     public class DisplayArchivedAccountsDTO
     {
+        public int account_archive_id { get; set; }
         public string account_archive_display_id { get; set; }
         public string employee_display_id { get; set; }
         public int branch_id { get; set; }

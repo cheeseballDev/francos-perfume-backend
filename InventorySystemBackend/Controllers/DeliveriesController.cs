@@ -1,11 +1,14 @@
 ﻿using InventorySystemBackend.Data;
 using InventorySystemBackend.DTOs;
 using InventorySystemBackend.DTOs.DeliveryDTOs;
+using InventorySystemBackend.DTOs.FilterDTOs;
 using InventorySystemBackend.Models.Entities;
 using InventorySystemBackend.Services;
 using InventorySystemBackend.Services.DeliveryServices;
+using InventorySystemBackend.Services.DisplayAndFilteringServices;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using static System.Net.WebRequestMethods;
 
 namespace InventorySystemBackend.Controllers
 {
@@ -18,68 +21,34 @@ namespace InventorySystemBackend.Controllers
         private readonly ReceiveDeliveryService receiveDeliveryService;
         private readonly CloseRequestService closeRequestService;
         private readonly DeliveryDispatchService deliveryDispatchService;
+        private readonly DeliveryListDisplayService deliveryListDisplayService;
 
         public DeliveriesController(
             DatabaseContext dbContext,
             CreateFromRequestService createFromRequestService,
             ReceiveDeliveryService receiveDeliveryService,
             CloseRequestService closeRequestService,
-            DeliveryDispatchService deliveryDispatchService)
+            DeliveryDispatchService deliveryDispatchService,
+            DeliveryListDisplayService deliveryListDisplayService)
         {
             this.dbContext = dbContext;
             this.createFromRequestService = createFromRequestService;
             this.receiveDeliveryService = receiveDeliveryService;
             this.closeRequestService = closeRequestService;
             this.deliveryDispatchService = deliveryDispatchService;
+            this.deliveryListDisplayService = deliveryListDisplayService;
         }
 
         [HttpGet("displayAll")]
-        public async Task<IActionResult> DisplayDeliveries(int page = 1, int pageSize = 20)
+        public async Task<IActionResult> DisplayDeliveries([FromQuery] DeliveryFilterDTO filter)
         {
             var claims = new ClaimsGetter(User);
 
             var branchId = int.Parse(claims.branchId);
             var role = claims.role;
 
-            var query = dbContext.Deliveries
-                .Include(d => d.DeliveryItems)
-                .AsQueryable();
-
-            if (role != "OWNER")
-            {
-                query = query.Where(d =>
-                    d.from_branch_id == branchId ||
-                    d.to_branch_id == branchId);
-            }
-
-            var total = await query.CountAsync();
-
-            var data = await query
-                .OrderByDescending(d => d.created_at)
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .Select(d => new DisplayDeliveryDTO
-                {
-                    delivery_display_id = d.delivery_display_id,
-
-                    direction =
-                        d.from_branch_id == branchId ? "OUTBOUND" : "INBOUND",
-
-                    delivery_status = d.delivery_status,
-                    from_branch_name = d.from_branch,
-                    to_branch_name = d.to_branch,
-                    created_at = d.created_at,
-                    item_count = d.DeliveryItems.Count
-                })
-                .ToListAsync();
-
-            return Ok(new
-            {
-                total,
-                page,
-                pageSize,
-                data
-            });
+            var result = await deliveryListDisplayService.DisplayDeliveries(filter, branchId, role);
+            return Ok(result.Data);
         }
 
         [HttpPost("createFromRequest/{requestId:int}")]
@@ -138,7 +107,7 @@ namespace InventorySystemBackend.Controllers
         }
 
         [HttpGet("{deliveryId:int}")]
-        public async Task<IActionResult> GetDelivery(int deliveryId)
+        public async Task<IActionResult> GetDeliveryDetails(int deliveryId)
         {
             var claims = new ClaimsGetter(User);
             var branchId = int.Parse(claims.branchId);

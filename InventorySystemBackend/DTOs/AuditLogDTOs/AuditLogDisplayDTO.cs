@@ -5,6 +5,7 @@ namespace InventorySystemBackend.DTOs.AuditLogDTOs
 {
     public class AuditLogDisplayDTO
     {
+        public int log_id { get; set; }
         public string? log_display_id { get; set; }
 
         public string? employee_display_id { get; set; }

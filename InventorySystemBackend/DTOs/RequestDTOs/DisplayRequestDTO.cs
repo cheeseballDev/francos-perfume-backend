@@ -4,7 +4,8 @@
     {
         public int request_id { get; set; }
         public string request_display_id { get; set; }
-
+        public int from_branch_id { get; set; }
+        public int to_branch_id { get; set; }
         public string requested_from { get; set; }
         public string delivered_to { get; set; }
 

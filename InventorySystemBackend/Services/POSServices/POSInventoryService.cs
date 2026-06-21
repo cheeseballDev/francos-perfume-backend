@@ -38,12 +38,6 @@ namespace InventorySystemBackend.Services
                     return (0, null, "Item not in inventory");
 
                 var product = products[item.product_id];
-                var inventory = inventories[item.product_id];
-
-                if (inventory.product_qty < item.quantity)
-                    return (0, null, "Insufficient stock");
-
-                inventory.product_qty -= item.quantity;
 
                 var remainingQty = item.quantity;
 
@@ -53,8 +47,7 @@ namespace InventorySystemBackend.Services
                         b.product_id == item.product_id &&
                         b.InventoryBatch.branch_id == branchId &&
                         b.quantity > 0)
-                    .OrderBy(b => b.expiry_date)
-                    .ThenBy(b => b.created_at)
+                    .OrderBy(b => b.created_at)
                     .ToListAsync();
 
                 var totalBatchQty = batchItems.Sum(b => b.quantity);

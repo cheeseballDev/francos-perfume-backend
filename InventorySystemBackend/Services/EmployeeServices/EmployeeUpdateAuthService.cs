@@ -9,9 +9,11 @@ namespace InventorySystemBackend.Services.EmployeeServices
     public class EmployeeUpdateAuthService
     {
         private readonly DatabaseContext dbContext;
-        public EmployeeUpdateAuthService(DatabaseContext dbContext)
+        private readonly IConfiguration configuration;
+        public EmployeeUpdateAuthService(DatabaseContext dbContext, IConfiguration configuration)
         {
             this.dbContext = dbContext;
+            this.configuration = configuration;
         }
 
         public async Task<ServiceResult> UpdateEmployeeAuthAsync(int id, UpdateEmployeeAuthDTO dto, ClaimsGetter claims)
@@ -27,14 +29,14 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 var employeeAuth = await dbContext.EmployeeAuths.FindAsync(id);
 
                 if (employeeAuth == null)
-                    return ServiceResult.Fail("Employee auth not found");
+                    return ServiceResult.Fail("Employee not found");
 
                 var auth = await dbContext.EmployeeAuths
                     .Include(a => a.Employee)
                     .FirstOrDefaultAsync(x => x.employee_id == id);
 
                 if (auth == null)
-                    return ServiceResult.Fail("Auth record not found");
+                    return ServiceResult.Fail("Account not found");
 
                 auth.email = dto.email;
                 auth.employee_role = dto.employee_role;
@@ -61,6 +63,83 @@ namespace InventorySystemBackend.Services.EmployeeServices
                     auth.employee_role,
                     auth.password_status
                 });
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                return ServiceResult.Fail(ex.ToString());
+            }
+        }
+
+        public async Task<ServiceResult> ResetPasswordAsync(int id, ClaimsGetter claims)
+        {
+            using var transaction = await dbContext.Database.BeginTransactionAsync();
+            try
+            {
+                var role = claims.role;
+                var user = claims.employeeDisplayId;
+                var userBranch = claims.branchDisplayId;
+                var auth = await dbContext.EmployeeAuths
+                    .Include(a => a.Employee)
+                    .FirstOrDefaultAsync(x => x.employee_id == id);
+                if (auth == null)
+                    return ServiceResult.Fail("Account not found");
+
+                var tempPassword = configuration["DefaultPassword:Password"];
+                var hasher = new PasswordHasher<object>();
+                var hashedPassword = hasher.HashPassword(null, tempPassword);
+                auth.password_hash = hashedPassword;
+
+                auth.password_status = "temporary";
+                await dbContext.SaveChangesAsync();
+                await transaction.CommitAsync();
+                var audit = new AuditLogs
+                {
+                    employee_display_id = user,
+                    branch_display_id = userBranch,
+                    log_action = $"Reset password for ({auth.Employee.employee_display_id})",
+                    log_module = "Employee Management",
+                    log_timestamp = DateTime.UtcNow
+                };
+                dbContext.AuditLogs.Add(audit);
+                await dbContext.SaveChangesAsync();
+                return ServiceResult.Ok(new { message = "Password reset successfully", tempPassword });
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                return ServiceResult.Fail(ex.ToString());
+            }
+        }
+
+        public async Task<ServiceResult> DeactivateAccount(int id, ClaimsGetter claims)
+        {
+            using var transaction = await dbContext.Database.BeginTransactionAsync();
+            try
+            {
+                var role = claims.role;
+                var user = claims.employeeDisplayId;
+                var userBranch = claims.branchDisplayId;
+                var auth = await dbContext.EmployeeAuths
+                    .Include(a => a.Employee)
+                    .FirstOrDefaultAsync(x => x.employee_id == id);
+                if (auth == null)
+                    return ServiceResult.Fail("Auth record not found");
+
+                auth.account_status = "deactivated";
+                await dbContext.SaveChangesAsync();
+                await transaction.CommitAsync();
+                var audit = new AuditLogs
+                {
+                    employee_display_id = user,
+                    branch_display_id = userBranch,
+                    log_action = $"Deactivated account ({auth.Employee.employee_display_id})",
+                    log_module = "Employee Management",
+                    log_timestamp = DateTime.UtcNow
+                };
+                dbContext.AuditLogs.Add(audit);
+                await dbContext.SaveChangesAsync();
+                return ServiceResult.Ok(new { message = "Account deactivated successfully" });
             }
             catch (Exception ex)
             {

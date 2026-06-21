@@ -2,6 +2,7 @@
 {
     public class DisplayDeliveryDTO
     {
+        public int delivery_id { get; set; }
         public string delivery_display_id { get; set; }
         public int quantity { get; set; }
         public string direction { get; set; }
