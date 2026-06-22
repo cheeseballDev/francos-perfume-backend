@@ -18,11 +18,10 @@ namespace InventorySystemBackend.Models.Entities
         public required string auth_provider { get; set; } = "local";
         public string? provider_id { get; set; }
 
-        public DateTime created_at { get; set; } = DateTime.UtcNow;
-
-        [ForeignKey("employee_id")]
-        public EmployeeProfiles Employee { get; set; }
+        public DateTime created_at { get; set; } = DateTime.UtcNow;    
         public required string password_status { get; set; }
         public required string account_status { get; set; }
+        [ForeignKey("employee_id")]
+        public EmployeeProfiles Employee { get; set; }
     }
 }

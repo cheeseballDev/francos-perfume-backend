@@ -13,6 +13,6 @@
         public required string last_name { get; set; }
         public required string employee_role { get; set; }
         public required string employee_shift { get; set; }
-        public required string employee_profile_picture { get; set;}
+        public required string employee_image_url { get; set;}
     }
 }

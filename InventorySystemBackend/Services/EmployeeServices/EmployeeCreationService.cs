@@ -41,13 +41,12 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 var employee = new EmployeeProfiles
                 {
                     branch_id = dto.branch_id,
-                    branch_display_id = branch.branch_display_id,
                     employee_full_name = (dto.first_name + " " + dto.middle_name + " " + dto.last_name),
                     contact_number = dto.contact_number,
                     address = dto.address,
                     employee_shift = dto.employee_shift,
                     account_created = DateTime.UtcNow,
-                    employee_profile_picture = dto.employee_profile_picture
+                    employee_image_url = dto.employee_image_url
                 };
 
                 dbContext.EmployeeProfiles.Add(employee);

@@ -64,6 +64,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 processed_by = i.Employee?.employee_full_name ?? "Unknown",
                 transaction_date = i.sales_timestamp,
                 amount = i.total_amount,
+                discount_name = i.Payments.FirstOrDefault()?.discount_name ?? "N/A",
                 product_list = i.Items.Select(item => new TransactionItemDTO
                 {
                     product_name = item.Products?.product_name ?? "Unknown",

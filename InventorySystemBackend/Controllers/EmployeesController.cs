@@ -6,6 +6,7 @@ using InventorySystemBackend.Models.Entities;
 using InventorySystemBackend.Services;
 using InventorySystemBackend.Services.DisplayAndFilteringServices;
 using InventorySystemBackend.Services.EmployeeServices;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -56,13 +57,13 @@ namespace InventorySystemBackend.Controllers
                     employee_id = i.employee_id,
                     employee_display_id = i.employee_display_id,
                     branch_id = i.branch_id,
-                    branch_display_id = i.branch_display_id,
+                    branch_display_id = i.Branch.branch_display_id,
                     employee_full_name = i.employee_full_name,
                     contact_number = i.contact_number,
                     address = i.address,
                     employee_shift = i.employee_shift,
                     account_created = i.account_created,
-                    employee_profile_picture = i.employee_profile_picture
+                    employee_image_url = i.employee_image_url
                 })
                 .FirstOrDefault();
 
@@ -86,13 +87,13 @@ namespace InventorySystemBackend.Controllers
                     employee_id = i.employee_id,
                     employee_display_id = i.employee_display_id,
                     branch_id = i.branch_id,
-                    branch_display_id = i.branch_display_id,
+                    branch_display_id = i.Branch.branch_display_id,
                     employee_full_name = i.employee_full_name,
                     contact_number = i.contact_number,
                     address = i.address,
                     employee_shift = i.employee_shift,
                     account_created = i.account_created,
-                    employee_profile_picture = i.employee_profile_picture
+                    employee_image_url = i.employee_image_url
                 })
                 .FirstOrDefault();
 
@@ -104,7 +105,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(displayProfile);
         }
 
-
+        [AllowAnonymous] //remove this tag when deployed
         [HttpPost("add")]
         public async Task<IActionResult> AddEmployee(AddEmployeeDTO dto)
         {

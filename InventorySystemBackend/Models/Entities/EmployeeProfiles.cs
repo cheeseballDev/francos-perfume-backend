@@ -14,8 +14,6 @@ namespace InventorySystemBackend.Models.Entities
         public string? employee_display_id { get; set; }
 
         public int branch_id { get; set; }
-        public string? branch_display_id { get; set; }
-
         public required string employee_full_name { get; set; }
 
         public required string contact_number { get; set; }
@@ -24,7 +22,7 @@ namespace InventorySystemBackend.Models.Entities
         public required string employee_shift { get; set; }
 
         public DateTime account_created { get; set; } = DateTime.UtcNow;
-        public required string employee_profile_picture {  get; set; }
+        public required string employee_image_url {  get; set; }
         [ForeignKey("branch_id")]
         public virtual Branches Branch{ get; set; }
         public EmployeeAuths EmployeeAuths { get; set; }

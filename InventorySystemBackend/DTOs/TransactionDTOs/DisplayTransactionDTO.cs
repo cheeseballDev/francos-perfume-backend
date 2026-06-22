@@ -7,5 +7,6 @@
         public string processed_by { get; set; }
         public decimal amount { get; set; }
         public DateTime transaction_date { get; set; }
+        public string? discount_name {  get; set; }
     }
 }

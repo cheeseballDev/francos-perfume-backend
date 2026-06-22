@@ -79,6 +79,7 @@ namespace InventorySystemBackend.Controllers
                 processed_by = x.employee ?? "Unknown",
                 transaction_date = x.sales_timestamp,
                 amount = x.amount,
+                discount_name = i.Payments.FirstOrDefault()?.discount_name ?? "N/A",
                 product_list = x.items.Select(i => new TransactionItemDTO
                 {
                     product_name = i.name ?? "Unknown Item",

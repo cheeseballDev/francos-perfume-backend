@@ -11,6 +11,6 @@
         public string address { get; set; }
         public string employee_shift { get; set; }
         public DateTime account_created { get; set; }
-        public string employee_profile_picture { get; set; }
+        public string employee_image_url { get; set; }
     }
 }

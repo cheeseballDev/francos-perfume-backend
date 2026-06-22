@@ -68,13 +68,13 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 employee_id = e.employee_id,
                 employee_display_id = e.employee_display_id,
                 branch_id = e.branch_id,
-                branch_display_id = e.branch_display_id,
+                branch_display_id = e.Branch.branch_display_id,
                 employee_full_name = e.employee_full_name,
                 contact_number = e.contact_number,
                 address = e.address,
                 employee_shift = e.employee_shift,
                 account_created = e.account_created,
-                employee_profile_picture = e.employee_profile_picture
+                employee_image_url = e.employee_image_url
             }).ToList();
             return ServiceResult.Ok(new
             {
