@@ -31,12 +31,12 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 }
 
                 employee.branch_id = dto.branch_id;
-                employee.branch_display_id = branch.branch_display_id;
+                employee.Branch.branch_display_id = branch.branch_display_id;
                 employee.contact_number = dto.contact_number;
                 employee.address = dto.address;
                 employee.employee_full_name = (dto.first_name + " " + dto.middle_name + " " + dto.last_name);
                 employee.employee_shift = dto.employee_shift;
-                employee.employee_profile_picture = dto.employee_profile_picture;
+                employee.employee_image_url = dto.employee_image_url;
 
                 await dbContext.SaveChangesAsync();
                 await transaction.CommitAsync();

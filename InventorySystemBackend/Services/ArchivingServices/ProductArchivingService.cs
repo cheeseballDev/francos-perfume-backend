@@ -61,7 +61,7 @@ namespace InventorySystemBackend.Services.ArchivingServices
                 var audit = new AuditLogs
                 {
                     employee_display_id = profile.employee_display_id,
-                    branch_display_id = profile.branch_display_id,
+                    branch_display_id = profile.Branch.branch_display_id,
                     log_action = $"Archived product ({product.product_display_id})",
                     log_module = "Product Management",
                     log_timestamp = DateTime.UtcNow

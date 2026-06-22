@@ -48,47 +48,39 @@ namespace InventorySystemBackend.Controllers
             var claims = new ClaimsGetter(User);
             var userRole = claims.role;
             var userBranchId = int.Parse(claims.branchId);
-            var query = dbContext.SalesOrders.AsQueryable();
+            var query = dbContext.SalesOrders
+                .Include(i => i.Employee)
+                .Include(i => i.Items)
+                    .ThenInclude(i => i.Products)
+                .AsQueryable();
 
             if (userRole != "ADMIN" && userRole != "OWNER")
             {
                 query = query.Where(so => so.branch_id == userBranchId);
             }
 
-            var transactionList = await query
-                .OrderByDescending(so => so.sales_timestamp)
+            var transactions = await query
+                .OrderByDescending(i => i.sales_timestamp)
                 .Skip((filter.page - 1) * filter.pageSize)
                 .Take(filter.pageSize)
-                .Select(so => new
-                {
-                    so.sales_order_display_id,
-                    so.sales_timestamp,
-                    amount = so.total_amount,
-                    employee = so.Employee != null ? so.Employee.employee_full_name : "Unknown Staff",
-                    items = so.Items.Select(i => new
-                    {
-                        name = i.Products.product_name,
-                        qty = i.quantity
-                    }).ToList()
-                })
                 .ToListAsync();
 
-            var transactionRow = transactionList.Select(x => new DisplayTransactionDTO
+            var data = transactions.Select(i => new DisplayTransactionDTO
             {
-                sales_order_id = x.sales_order_display_id ?? "UNKNOWN",
-                processed_by = x.employee ?? "Unknown",
-                transaction_date = x.sales_timestamp,
-                amount = x.amount,
+                sales_order_id = i.sales_order_display_id ?? "Unknown",
+                processed_by = i.Employee?.employee_full_name ?? "Unknown",
+                transaction_date = i.sales_timestamp,
+                amount = i.total_amount,
                 discount_name = i.Payments.FirstOrDefault()?.discount_name ?? "N/A",
-                product_list = x.items.Select(i => new TransactionItemDTO
+                product_list = i.Items.Select(item => new TransactionItemDTO
                 {
-                    product_name = i.name ?? "Unknown Item",
-                    qty = i.qty
+                    product_name = item.Products?.product_name ?? "Unknown",
+                    qty = item.quantity
                 }).ToList()
             }).ToList();
 
             var currentDate = DateTime.Now.ToString("yyyy-MM-dd");
-            var document = new TransactionsDocument(transactionRow);
+            var document = new TransactionsDocument(data);
             var pdfBytes = document.GeneratePdf();
 
             return File(pdfBytes, "application/pdf", $"transaction list {currentDate}.pdf");

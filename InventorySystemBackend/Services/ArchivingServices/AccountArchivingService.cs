@@ -55,7 +55,7 @@ namespace InventorySystemBackend.Services.ArchivingServices
                 var audit = new AuditLogs
                 {
                     employee_display_id = profile.employee_display_id,
-                    branch_display_id = profile.branch_display_id,
+                    branch_display_id = profile.Branch.branch_display_id,
                     log_action = $"Archived account ({auth.Employee.employee_display_id})",
                     log_module = "Employee Management",
                     log_timestamp = DateTime.UtcNow
