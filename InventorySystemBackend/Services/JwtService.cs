@@ -41,6 +41,7 @@ namespace InventorySystemBackend.Services
                 return null;
 
             var employee = await dbContext.EmployeeProfiles
+                .Include(e => e.Branch)
                 .FirstOrDefaultAsync(e => e.employee_id == account.employee_id);
 
             if (employee == null)

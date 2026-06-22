@@ -22,7 +22,7 @@ namespace InventorySystemBackend.Models.Entities
         public required string employee_shift { get; set; }
 
         public DateTime account_created { get; set; } = DateTime.UtcNow;
-        public required string employee_image_url {  get; set; }
+        public string? employee_image_url {  get; set; }
         [ForeignKey("branch_id")]
         public virtual Branches Branch{ get; set; }
         public EmployeeAuths EmployeeAuths { get; set; }
