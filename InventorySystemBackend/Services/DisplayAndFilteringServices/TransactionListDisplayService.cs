@@ -44,9 +44,9 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 query = query.Where(i => i.sales_timestamp <= filter.toDate.Value);
             }
 
-            if (!string.IsNullOrEmpty(filter.processedBy))
+            if (filter.processedBy.HasValue)
             {
-                query = query.Where(i => i.Employee.employee_full_name.Contains(filter.processedBy));
+                query = query.Where(i => i.Employee.employee_id == filter.processedBy.Value);
             }
 
             var totalTransactions = await query.CountAsync();
