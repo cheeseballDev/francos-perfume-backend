@@ -43,11 +43,7 @@ namespace InventorySystemBackend.Controllers
         public async Task<IActionResult> DisplayDeliveries([FromQuery] DeliveryFilterDTO filter)
         {
             var claims = new ClaimsGetter(User);
-
-            var branchId = int.Parse(claims.branchId);
-            var role = claims.role;
-
-            var result = await deliveryListDisplayService.DisplayDeliveries(filter, branchId, role);
+            var result = await deliveryListDisplayService.DisplayDeliveries(filter, claims);
             return Ok(result.Data);
         }
 

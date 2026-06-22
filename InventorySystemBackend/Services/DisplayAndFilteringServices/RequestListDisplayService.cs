@@ -15,7 +15,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             this.dbContext = dbContext;
         }
 
-        public async Task<ServiceResult> DisplayRequests(RequestFilterDTO filter, int branchId, string role)
+        public async Task<ServiceResult> DisplayRequests(RequestFilterDTO filter, ClaimsGetter claims)
         {
             var query = dbContext.Requests
                 .Include(r => r.FromBranch)
@@ -24,11 +24,11 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .Include(r => r.RequestItems)
                 .AsQueryable();
 
-            if (role != "OWNER")
+            if (claims.role != "OWNER")
             {
                 query = query.Where(r =>
-                    r.from_branch_id == branchId ||
-                    r.to_branch_id == branchId);
+                    r.from_branch_id == Convert.ToInt32(claims.branchId) ||
+                    r.to_branch_id == Convert.ToInt32(claims.branchId));
             }
 
             if (!string.IsNullOrWhiteSpace(filter.search))
@@ -62,11 +62,11 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             {
                 if (filter.direction == "INBOUND")
                 {
-                    query = query.Where(r => r.to_branch_id == branchId);
+                    query = query.Where(r => r.to_branch_id == Convert.ToInt32(claims.branchId));
                 }
                 else if (filter.direction == "OUTBOUND")
                 {
-                    query = query.Where(r => r.from_branch_id == branchId);
+                    query = query.Where(r => r.from_branch_id == Convert.ToInt32(claims.branchId));
                 }
             }
 

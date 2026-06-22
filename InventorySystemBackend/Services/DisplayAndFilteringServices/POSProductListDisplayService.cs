@@ -15,7 +15,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             this.dbContext = dbContext;
         }
 
-        public async Task<ServiceResult> DisplayProductsPOS(ProductFilterDTO filter, int branchId)
+        public async Task<ServiceResult> DisplayProductsPOS(ProductFilterDTO filter, ClaimsGetter claims)
         {
             var query =
                 from inv in dbContext.Inventories
@@ -23,8 +23,8 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     on inv.product_id equals batchItem.product_id
                 join batch in dbContext.InventoryBatch
                     on batchItem.batch_id equals batch.batch_id
-                where inv.branch_id == branchId
-                      && batch.branch_id == branchId
+                where inv.branch_id == Convert.ToInt32(claims.branchId)
+                      && batch.branch_id == Convert.ToInt32(claims.branchId)
                       && inv.Products.product_status != "ARCHIVED"
                 group batchItem by new
                 {

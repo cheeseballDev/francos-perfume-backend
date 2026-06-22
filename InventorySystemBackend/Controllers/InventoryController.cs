@@ -37,11 +37,7 @@ namespace InventorySystemBackend.Controllers
         public async Task<IActionResult> DisplayInventory([FromQuery] ProductFilterDTO filter)
         {
             var claims = new ClaimsGetter(User);
-            var branchId = int.Parse(claims.branchId);
-            var role = claims.role;
-
-            var result = await productListDisplayService.DisplayInventory(filter, branchId, role);
-
+            var result = await productListDisplayService.DisplayInventory(filter, claims);
             return Ok(result.Data);
         }
 

@@ -12,14 +12,14 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             this.dbContext = dbContext;
         }
 
-        public async Task<ServiceResult> DisplayDeliveries(DeliveryFilterDTO filter, int branchId, string role)
+        public async Task<ServiceResult> DisplayDeliveries(DeliveryFilterDTO filter, ClaimsGetter claims)
         {
             var query = dbContext.Deliveries.AsQueryable();
-            if (role != "owner")
+            if (claims.role != "owner")
             {
                 query = query.Where(d =>
-                    d.from_branch_id == branchId ||
-                    d.to_branch_id == branchId);
+                    d.from_branch_id == Convert.ToInt32(claims.branchId) ||
+                    d.to_branch_id == Convert.ToInt32(claims.branchId));
             }
             if (!string.IsNullOrWhiteSpace(filter.search))
             {
@@ -54,11 +54,11 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             {
                 if (filter.direction == "INBOUND")
                 {
-                    query = query.Where(d => d.to_branch_id == branchId);
+                    query = query.Where(d => d.to_branch_id == Convert.ToInt32(claims.branchId));
                 }
                 else if (filter.direction == "OUTBOUND")
                 {
-                    query = query.Where(d => d.from_branch_id == branchId);
+                    query = query.Where(d => d.from_branch_id == Convert.ToInt32(claims.branchId));
                 }
             }
 
@@ -73,7 +73,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 {
                     delivery_id = d.delivery_id,
                     delivery_display_id = d.delivery_display_id,
-                    direction = d.from_branch_id == branchId ? "OUTBOUND" : "INBOUND",
+                    direction = d.from_branch_id == Convert.ToInt32(claims.branchId) ? "OUTBOUND" : "INBOUND",
                     delivery_status = d.delivery_status,
                     from_branch_name = d.from_branch,
                     to_branch_name = d.to_branch,
