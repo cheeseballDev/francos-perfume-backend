@@ -113,6 +113,7 @@ builder.Services.AddScoped<DiscountListDisplayService>();
 builder.Services.AddScoped<EmployeeListDisplayService>();
 builder.Services.AddScoped<InventoryListDisplayService>();
 builder.Services.AddScoped<InventoryMutationService>();
+builder.Services.AddScoped<InventoryBatchService>();
 builder.Services.AddScoped<POSProductListDisplayService>();
 builder.Services.AddScoped<ProductListDisplayService>();
 builder.Services.AddScoped<RequestListDisplayService>();
