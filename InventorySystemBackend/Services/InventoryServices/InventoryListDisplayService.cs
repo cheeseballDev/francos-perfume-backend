@@ -1,10 +1,9 @@
 ﻿using InventorySystemBackend.Data;
 using InventorySystemBackend.DTOs.FilterDTOs;
 using InventorySystemBackend.DTOs.InventoryDTOs;
-using InventorySystemBackend.DTOs.ProductDTOs;
 using Microsoft.EntityFrameworkCore;
 
-namespace InventorySystemBackend.Services.DisplayAndFilteringServices
+namespace InventorySystemBackend.Services.InventoryServices
 {
     public class InventoryListDisplayService
     {
@@ -15,7 +14,47 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             this.dbContext = dbContext;
         }
 
-        public async Task<ServiceResult> DisplayInventory(ProductFilterDTO filter, ClaimsGetter claims)
+        public async Task<ServiceResult> DisplayInventoryItemDetails(int id, ClaimsGetter claims)
+        {
+            var branchId = int.Parse(claims.branchId);
+            var role = claims.role;
+
+            var query = dbContext.Inventories
+                .Include(i => i.Branch)
+                .Include(i => i.Products)
+                .Where(i => i.product_id == id);
+
+            if (role != "OWNER")
+            {
+                query = query.Where(i => i.branch_id == branchId);
+            }
+
+            var displayInventory = await query.Select(i => new DisplayInventoryDTO
+            {
+                product_id = i.product_id,
+                branch_display_id = i.Branch.branch_display_id,
+                branch_name = i.Branch.branch_location,
+                product_qty = dbContext.InventoryBatchItems
+                    .Where(b => b.product_id == i.product_id && b.InventoryBatch.branch_id == i.branch_id)
+                    .Sum(b => (int?)b.quantity) ?? 0,
+                product_display_id = i.Products.product_display_id,
+                product_name = i.Products.product_name,
+                product_type = i.Products.product_type,
+                product_gender = i.Products.product_gender,
+                product_barcode = i.Products.product_barcode,
+                product_status = i.Products.product_status,
+                product_price = i.Products.product_price,
+                product_image_url = i.Products.product_image_url,
+                product_date_created = i.Products.product_date_created
+            }).FirstOrDefaultAsync();
+
+            if (displayInventory == null)
+                return ServiceResult.Fail("Inventory not found");
+
+            return ServiceResult.Ok(displayInventory);
+        }
+
+        public async Task<ServiceResult> DisplayAllInventory(ProductFilterDTO filter, ClaimsGetter claims)
         {
             var query = dbContext.Inventories
                 .Include(i => i.Branch)
@@ -104,6 +143,9 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 product_image_url = i.Products.product_image_url,
                 product_date_created = i.Products.product_date_created
             }).ToList();
+
+            if (data.Count > 0)
+                return ServiceResult.Fail("No results found for the given filter criteria.");
 
             return ServiceResult.Ok(new
             {

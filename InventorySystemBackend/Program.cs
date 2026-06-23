@@ -13,6 +13,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using System.Text;
+using InventorySystemBackend.Services.InventoryServices;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -111,6 +112,8 @@ builder.Services.AddScoped<DeliveryListDisplayService>();
 builder.Services.AddScoped<DiscountListDisplayService>();
 builder.Services.AddScoped<EmployeeListDisplayService>();
 builder.Services.AddScoped<InventoryListDisplayService>();
+builder.Services.AddScoped<InventoryMutationService>();
+builder.Services.AddScoped<InventoryBatchService>();
 builder.Services.AddScoped<POSProductListDisplayService>();
 builder.Services.AddScoped<ProductListDisplayService>();
 builder.Services.AddScoped<RequestListDisplayService>();
@@ -136,4 +139,4 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-app.Run();
+app.Run("http://localhost:5000");
