@@ -42,7 +42,7 @@ namespace InventorySystemBackend.Services.InventoryServices
                 .ToListAsync();
 
             if (!batches.Any())
-                return ServiceResult.Fail("No batches found for this product")
+                return ServiceResult.Fail("No batches found for this product");
 
             var batch_total = batches.Sum(b => b.quantity);
 
