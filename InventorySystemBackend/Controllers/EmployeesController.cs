@@ -44,65 +44,34 @@ namespace InventorySystemBackend.Controllers
         {
             var claims = new ClaimsGetter(User);
             var result = await employeeListDisplayService.DisplayEmployees(filter, claims);
+            if (!result.Success)
+                return NotFound(new { message = result.Message });
+
             return Ok(result.Data);
         }
 
         [HttpGet("displayOne/{id}")]
-        public IActionResult DisplayEmployeeByID(int id)
+        public async Task<IActionResult> DisplayEmployeeByID(int id)
         {
-            var displayProfile = dbContext.EmployeeProfiles
-                .Where(i => i.employee_id == id)
-                .Select(i => new DisplayEmployeeProfileDTO
-                {
-                    employee_id = i.employee_id,
-                    employee_display_id = i.employee_display_id,
-                    branch_id = i.branch_id,
-                    branch_display_id = i.Branch.branch_display_id,
-                    employee_full_name = i.employee_full_name,
-                    contact_number = i.contact_number,
-                    address = i.address,
-                    employee_shift = i.employee_shift,
-                    account_created = i.account_created,
-                    employee_image_url = i.employee_image_url
-                })
-                .FirstOrDefault();
+            var result = await employeeListDisplayService.DisplayEmployeeById(id);
 
-            if (displayProfile == null)
-            {
-                return NotFound(new { message = "Profile not found" });
-            }
+            if (!result.Success)
+                return NotFound(new { message = result.Message });
 
-            return Ok(displayProfile);
+            return Ok(result.Data);
         }
 
         [HttpGet("profile")]
-        public IActionResult GetProfile()
+        public async Task<IActionResult> GetProfile()
         {
             var claims = new ClaimsGetter(User);
-            var employeeId = Convert.ToInt32(claims.employeeId);
-            var displayProfile = dbContext.EmployeeProfiles
-                .Where(i => i.employee_id == employeeId)
-                .Select(i => new DisplayEmployeeProfileDTO
-                {
-                    employee_id = i.employee_id,
-                    employee_display_id = i.employee_display_id,
-                    branch_id = i.branch_id,
-                    branch_display_id = i.Branch.branch_display_id,
-                    employee_full_name = i.employee_full_name,
-                    contact_number = i.contact_number,
-                    address = i.address,
-                    employee_shift = i.employee_shift,
-                    account_created = i.account_created,
-                    employee_image_url = i.employee_image_url
-                })
-                .FirstOrDefault();
 
-            if (displayProfile == null)
-            {
-                return NotFound(new { message = "Profile not found" });
-            }
+            var result = await employeeListDisplayService.GetProfile(claims);
 
-            return Ok(displayProfile);
+            if (!result.Success)
+                return NotFound(new { message = result.Message });
+
+            return Ok(result.Data);
         }
 
         [AllowAnonymous] //remove this tag when deployed

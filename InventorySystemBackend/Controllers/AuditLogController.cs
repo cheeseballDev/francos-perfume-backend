@@ -1,8 +1,11 @@
 ﻿using InventorySystemBackend.Data;
-using InventorySystemBackend.DTOs.FilterDTOs;
 using InventorySystemBackend.DTOs.AuditLogDTOs;
+using InventorySystemBackend.DTOs.FilterDTOs;
 using InventorySystemBackend.Models.Entities;
+using InventorySystemBackend.Services;
 using InventorySystemBackend.Services.ArchivingServices;
+using InventorySystemBackend.Services.DisplayAndFilteringServices;
+using InventorySystemBackend.Services.InventoryServices;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -12,7 +15,6 @@ using System.Data;
 using System.Security.Claims;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 using static System.Net.WebRequestMethods;
-using InventorySystemBackend.Services.DisplayAndFilteringServices;
 
 namespace InventorySystemBackend.Controllers
 {
@@ -35,27 +37,15 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpGet("displayOneAuditLog")]
+        [HttpGet("displayAuditLogDetails/{id:int}")]
         public async Task<IActionResult> AuditLogDetails(int id)
         {
-            var displayAuditLog = await dbContext.AuditLogs
-                .Where(i => i.log_id == id)
-                .Select(i => new AuditLogDisplayDTO
-                {
-                    log_id = i.log_id,
-                    log_display_id = i.log_display_id,
-                    employee_display_id = i.employee_display_id,
-                    branch_display_id = i.branch_display_id,
-                    log_action = i.log_action,
-                    log_module = i.log_module,
-                    log_timestamp = i.log_timestamp
-                })
-                .FirstOrDefaultAsync();
-            if (displayAuditLog == null)
-            {
-                return NotFound(new { message = "Audit Log not found" });
-            }
-            return Ok(displayAuditLog);
+            var claims = new ClaimsGetter(User);
+            var result = await auditLogDisplayService.AuditLogDetails(id);
+
+            if (!result.Success)
+                return BadRequest(new { message = result.Message });
+            return Ok(new { message = result.Message });
         }
     }
 }

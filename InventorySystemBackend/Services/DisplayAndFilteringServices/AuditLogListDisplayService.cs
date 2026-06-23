@@ -74,5 +74,27 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 data
             });
         }
+
+        public async Task<ServiceResult> AuditLogDetails(int id)
+        {
+            var auditLog = await dbContext.AuditLogs
+                .Where(a => a.log_id == id)
+                .Select(a => new AuditLogDisplayDTO
+                {
+                    log_id = a.log_id,
+                    log_display_id = a.log_display_id,
+                    employee_display_id = a.employee_display_id,
+                    branch_display_id = a.branch_display_id,
+                    log_action = a.log_action,
+                    log_module = a.log_module,
+                    log_timestamp = a.log_timestamp
+                })
+                .FirstOrDefaultAsync();
+            if (auditLog == null)
+            {
+                return ServiceResult.Fail("Audit log not found.");
+            }
+            return ServiceResult.Ok(auditLog);
+        }
     }
 }

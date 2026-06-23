@@ -100,5 +100,30 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 data
             });
         }
+
+        public async Task<ServiceResult> DisplayProductDetails(int id)
+        {
+            var displayProduct = await dbContext.Products
+                .Where(i => i.product_id == id)
+                .Select(i => new DisplayProductDTO
+                {
+                    product_id = i.product_id,
+                    product_display_id = i.product_display_id,
+                    product_name = i.product_name,
+                    product_type = i.product_type,
+                    product_gender = i.product_gender,
+                    product_barcode = i.product_barcode,
+                    product_date_created = i.product_date_created,
+                    product_description = i.product_description,
+                    product_price = i.product_price,
+                    product_image_url = i.product_image_url
+                })
+                .FirstOrDefaultAsync();
+
+            if (displayProduct == null)
+                return ServiceResult.Fail("Product not found");
+
+            return ServiceResult.Ok(displayProduct);
+        }
     }
 }

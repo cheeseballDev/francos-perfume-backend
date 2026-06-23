@@ -23,5 +23,6 @@ namespace InventorySystemBackend.Models.Entities
 
         [ForeignKey("product_id")]
         public virtual Products Product { get; set; }
+        public virtual ICollection<DeliveryBatchItems> DeliveryBatchItems { get; set; } = new List<DeliveryBatchItems>();
     }
 }

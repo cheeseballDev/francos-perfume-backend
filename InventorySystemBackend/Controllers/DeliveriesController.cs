@@ -102,49 +102,16 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpGet("{deliveryId:int}")]
+        [HttpGet("displayDeliveryDetails/{deliveryId:int}")]
         public async Task<IActionResult> GetDeliveryDetails(int deliveryId)
         {
             var claims = new ClaimsGetter(User);
             var branchId = int.Parse(claims.branchId);
+            var result = await deliveryListDisplayService.DisplayDeliveryDetails(deliveryId, claims);
 
-            var delivery = await dbContext.Deliveries
-                .Include(d => d.DeliveryItems)
-                    .ThenInclude(i => i.Product)
-                .FirstOrDefaultAsync(d => d.delivery_id == deliveryId);
-
-            if (delivery == null)
-                return NotFound("Delivery not found");
-
-            var result = new DisplayDeliveryDetailsDTO
-            {
-                delivery_id = delivery.delivery_id,
-                delivery_display_id = delivery.delivery_display_id,
-
-                delivery_status = delivery.delivery_status,
-
-                direction =
-                    delivery.from_branch_id == branchId
-                        ? "OUTBOUND"
-                        : "INBOUND",
-
-                from_branch_name = delivery.from_branch,
-                to_branch_name = delivery.to_branch,
-                created_at = delivery.created_at,
-
-                items = delivery.DeliveryItems
-                    .Select(i => new DeliveryItemDTO
-                    {
-                        delivery_item_id = i.delivery_item_id,
-                        product_id = i.product_id,
-                        product_name = i.Product.product_name,
-                        quantity = i.quantity,
-                        status = i.status
-                    })
-                    .ToList()
-            };
-
-            return Ok(result);
+            if (!result.Success)
+                return NotFound(new { message = result.Message });
+            return Ok(result.Data);
         }
     }
 }

@@ -147,5 +147,52 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 data
             });
         }
+        public async Task<ServiceResult> DisplayArchiveAccountDetails(int id)
+        {
+            var archivedAccount = await dbContext.ArchivedAccounts
+                .Where(i => i.account_archive_id == id)
+                .Select(i => new DisplayArchivedAccountsDTO
+                {
+                    account_archive_id = i.account_archive_id,
+                    account_archive_display_id = i.account_archive_display_id,
+                    employee_display_id = i.employee_display_id,
+                    branch_id = i.branch_id,
+                    email = i.email,
+                    role = i.employee_role,
+                    archived_by = i.archived_by,
+                    date_archived = i.date_archived
+                })
+                .FirstOrDefaultAsync();
+            if (archivedAccount == null)
+            {
+                return ServiceResult.Fail("Account not found");
+            }
+            return ServiceResult.Ok(archivedAccount);
+        }
+        public async Task<ServiceResult> DisplayArchiveProductDetails(int id)
+        {
+            var archivedProduct = await dbContext.ArchivedProducts
+                .Where(i => i.product_archive_id == id)
+                .Select(i => new DisplayArchivedProductsDTO
+                {
+                    product_archive_id = i.product_archive_id,
+                    product_archive_display_id = i.product_archive_display_id,
+                    product_display_id = i.product_display_id,
+                    product_name = i.product_name,
+                    product_type = i.product_type,
+                    product_gender = i.product_gender,
+                    product_barcode = i.product_barcode,
+                    archived_by = i.archived_by,
+                    date_archived = i.date_archived
+                })
+                .FirstOrDefaultAsync();
+
+            if (archivedProduct == null)
+            {
+                return ServiceResult.Fail("Product not found");
+            }
+
+            return ServiceResult.Ok(archivedProduct);
+        }
     }
 }

@@ -85,5 +85,57 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 data
             });
         }
+
+        public async Task<ServiceResult> DisplayEmployeeById(int id)
+        {
+            var displayProfile = await dbContext.EmployeeProfiles
+                .Where(i => i.employee_id == id)
+                .Select(i => new DisplayEmployeeProfileDTO
+                {
+                    employee_id = i.employee_id,
+                    employee_display_id = i.employee_display_id,
+                    branch_id = i.branch_id,
+                    branch_display_id = i.Branch.branch_display_id,
+                    employee_full_name = i.employee_full_name,
+                    contact_number = i.contact_number,
+                    address = i.address,
+                    employee_shift = i.employee_shift,
+                    account_created = i.account_created,
+                    employee_image_url = i.employee_image_url
+                })
+                .FirstOrDefaultAsync();
+
+            if (displayProfile == null)
+                return ServiceResult.Fail("Profile not found");
+
+            return ServiceResult.Ok(displayProfile);
+        }
+
+        public async Task<ServiceResult> GetProfile(ClaimsGetter claims)
+        {
+            var employeeId = Convert.ToInt32(claims.employeeId);
+
+            var displayProfile = await dbContext.EmployeeProfiles
+                .Where(i => i.employee_id == employeeId)
+                .Select(i => new DisplayEmployeeProfileDTO
+                {
+                    employee_id = i.employee_id,
+                    employee_display_id = i.employee_display_id,
+                    branch_id = i.branch_id,
+                    branch_display_id = i.Branch.branch_display_id,
+                    employee_full_name = i.employee_full_name,
+                    contact_number = i.contact_number,
+                    address = i.address,
+                    employee_shift = i.employee_shift,
+                    account_created = i.account_created,
+                    employee_image_url = i.employee_image_url
+                })
+                .FirstOrDefaultAsync();
+
+            if (displayProfile == null)
+                return ServiceResult.Fail("Profile not found");
+
+            return ServiceResult.Ok(displayProfile);
+        }
     }
 }

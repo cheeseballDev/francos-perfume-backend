@@ -14,6 +14,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using System.Text;
 using InventorySystemBackend.Services.InventoryServices;
+using InventorySystemBackend.Services.DiscountServices;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -106,6 +107,7 @@ builder.Services.AddScoped<ReceiveDeliveryService>();
 builder.Services.AddScoped<DeliveryDispatchService>();
 builder.Services.AddScoped<DeliveryInventoryService>();
 builder.Services.AddScoped<CloseRequestService>();
+builder.Services.AddScoped<DiscountCreationService>();
 builder.Services.AddScoped<ArchiveListDisplayService>();
 builder.Services.AddScoped<AuditLogListDisplayService>();
 builder.Services.AddScoped<DeliveryListDisplayService>();

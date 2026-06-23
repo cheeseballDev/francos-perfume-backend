@@ -45,6 +45,9 @@ namespace InventorySystemBackend.Controllers
         {
             var claims = new ClaimsGetter(User);
             var result = await POSProductListDisplayService.DisplayProductsPOS(filter, claims);
+            if (!result.Success)
+                return BadRequest(result.Message);
+
             return Ok(result.Data);
         }
     }

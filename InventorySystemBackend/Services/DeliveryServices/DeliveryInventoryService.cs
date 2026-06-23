@@ -64,19 +64,30 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     if (remainingQty <= 0)
                         break;
 
+                    int qtyTaken;
+
                     if (batch.quantity <= remainingQty)
                     {
+                        qtyTaken = batch.quantity;
                         remainingQty -= batch.quantity;
                         batch.quantity = 0;
                     }
                     else
                     {
+                        qtyTaken = remainingQty;
                         batch.quantity -= remainingQty;
                         remainingQty = 0;
                     }
+
+                    dbContext.DeliveryBatchItems.Add(
+                        new DeliveryBatchItems
+                        {
+                            delivery_item_id = item.delivery_item_id,
+                            batch_item_id = batch.batch_item_id,
+                            quantity = qtyTaken
+                        });
                 }
             }
-
             return null;
         }
     }

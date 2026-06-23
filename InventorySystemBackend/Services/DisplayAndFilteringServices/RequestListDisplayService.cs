@@ -103,5 +103,70 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 data
             });
         }
+
+        public async Task<ServiceResult> RequestDetails(int id)
+        {
+            try
+            {
+                var request = await dbContext.Requests
+                    .Include(r => r.FromBranch)
+                    .Include(r => r.ToBranch)
+                    .Include(r => r.Employee)
+                    .Include(r => r.RequestItems)
+                        .ThenInclude(ri => ri.Product)
+                    .Include(r => r.RequestApprovals)
+                        .ThenInclude(a => a.ApproverId)
+                    .FirstOrDefaultAsync(r => r.request_id == id);
+
+                if (request == null)
+                    return ServiceResult.Fail("Request not found");
+
+                var result = new DisplayRequestDetailsDTO
+                {
+                    request_id = request.request_id,
+                    request_display_id = request.request_display_id,
+                    from_branch_id = request.from_branch_id,
+                    to_branch_id = request.to_branch_id,
+                    requested_from = request.FromBranch != null ? request.FromBranch.branch_location : "Unknown",
+                    delivered_to = request.ToBranch != null ? request.ToBranch.branch_location : "Unknown",
+                    employee_display_id = request.Employee != null ? request.Employee.employee_display_id : "Unknown",
+                    request_status = request.request_status,
+                    request_message = request.request_message,
+                    request_comment = request.request_comment,
+                    request_date_submitted = request.request_date_submitted,
+
+                    items = request.RequestItems
+                        .Select(i => new DisplayRequestItemDetailsDTO
+                        {
+                            request_item_id = i.request_item_id,
+                            product_display_id = i.Product != null ? i.Product.product_display_id : "Unknown",
+                            product_name = i.Product != null ? i.Product.product_name : "Unknown",
+                            requested_qty = i.requested_qty,
+                            received_qty = i.received_qty,
+                            item_status = i.item_status,
+                            remarks = i.remarks
+                        })
+                        .ToList(),
+
+                    approvals = request.RequestApprovals
+                        .OrderBy(a => a.approval_order)
+                        .Select(a => new DisplayRequestApprovalDetailsDTO
+                        {
+                            stage = a.stage,
+                            status = a.status,
+                            remarks = a.remarks,
+                            approved_at = a.approved_at,
+                            approver = a.ApproverId != null ? a.ApproverId.employee_display_id : null
+                        })
+                        .ToList()
+                };
+
+                return ServiceResult.Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return ServiceResult.Fail($"Error loading request details: {ex.Message}");
+            }
+        }
     }
 }

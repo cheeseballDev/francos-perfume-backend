@@ -65,5 +65,27 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 data
             });
         }
+
+        public async Task<ServiceResult> DisplayDiscountDetails(int id)
+        {
+            var displayDiscount = await dbContext.Discounts
+                .Where(i => i.discount_id == id)
+                .Select(i => new DisplayDiscountDTO
+                {
+                    discount_id = i.discount_id,
+                    discount_name = i.discount_name,
+                    discount_amount = i.discount_amount,
+                    discount_percent = i.discount_percent,
+                    discount_status = i.discount_status,
+                    discount_created = i.discount_created,
+                    discount_prefix = i.discount_prefix
+                })
+                .FirstOrDefaultAsync();
+
+            if (displayDiscount == null)
+                return ServiceResult.Fail("Discount not found");
+
+            return ServiceResult.Ok(displayDiscount);
+        }
     }
 }

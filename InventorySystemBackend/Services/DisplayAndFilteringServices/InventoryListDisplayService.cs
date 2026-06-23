@@ -3,7 +3,7 @@ using InventorySystemBackend.DTOs.FilterDTOs;
 using InventorySystemBackend.DTOs.InventoryDTOs;
 using Microsoft.EntityFrameworkCore;
 
-namespace InventorySystemBackend.Services.InventoryServices
+namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 {
     public class InventoryListDisplayService
     {

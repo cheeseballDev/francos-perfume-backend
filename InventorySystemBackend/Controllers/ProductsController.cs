@@ -47,17 +47,6 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpGet("displayOne/{id}")]
-        public IActionResult DisplayProductByID(int id)
-        {
-            var product = dbContext.Products.FirstOrDefault(p => p.product_id == id);
-
-            if (product == null)
-                return NotFound();
-
-            return Ok(product);
-        }
-
         [HttpPost("add")]
         public async Task<IActionResult> AddProducts(AddProductDTO dto)
         {
@@ -87,29 +76,12 @@ namespace InventorySystemBackend.Controllers
         [HttpGet("displayOneProduct/{id:int}")]
         public async Task<IActionResult> ProductDetails(int id)
         {
-            var displayProduct = dbContext.Products
-                .Where(i => i.product_id == id)
-                .Select(i => new DisplayProductDTO
-                {
-                    product_id = i.product_id,
-                    product_display_id = i.product_display_id,
-                    product_name = i.product_name,
-                    product_type = i.product_type,
-                    product_gender = i.product_gender,
-                    product_barcode = i.product_barcode,
-                    product_date_created = i.product_date_created,
-                    product_description = i.product_description,
-                    product_price = i.product_price,
-                    product_image_url = i.product_image_url
-                })
-                .FirstOrDefault();
+            var result = await productListDisplayService.DisplayProductDetails(id);
 
-            if (displayProduct == null)
-            {
-                return NotFound(new { message = "Product not found" });
-            }
+            if (!result.Success)
+                return NotFound(new { message = result.Message });
 
-            return Ok(displayProduct);
+            return Ok(result.Data);
         }
     }
 }
