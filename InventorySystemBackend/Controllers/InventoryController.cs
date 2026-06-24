@@ -38,8 +38,7 @@ namespace InventorySystemBackend.Controllers
             this.inventoryBatchService = inventoryBatchService;
         }
 
-
-        [HttpGet("displayAllInventory")]
+        [HttpGet("")]
         public async Task<IActionResult> DisplayAllInventory([FromQuery] ProductFilterDTO filter)
         {
             var claims = new ClaimsGetter(User);
@@ -50,30 +49,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-
-        [HttpPost("addInventory")]
-        public async Task<IActionResult> AddInventory(AddInventoryDTO dto)
-        {
-            var claims = new ClaimsGetter(User);
-            var result = await inventoryMutationService.AddInventory(dto, claims);
-
-            if(!result.Success)
-                return BadRequest(new { message = result.Message });
-            return Ok(result.Message);
-        }
-
-        [HttpPatch("updateQuantity/{productId:int}")]
-        public async Task<IActionResult> UpdateQuantity(int productId, int inserted_qty)
-        {
-            var claims = new ClaimsGetter(User);
-            var result = await inventoryMutationService.UpdateQuantity(productId, inserted_qty, claims);
-
-            if(!result.Success)
-                return BadRequest(new { message = result.Message });
-            return Ok(new { message = result.Message });
-        }
-
-        [HttpGet("displayInventoryItemDetails/{id:int}")]
+        [HttpGet("{id:int}")]
         public async Task<IActionResult> DisplayInventoryItemDetails(int id)
         {
             var claims = new ClaimsGetter(User);
@@ -94,6 +70,29 @@ namespace InventorySystemBackend.Controllers
                 return NotFound(new { message = result.Message });
 
             return Ok(result.Data);
+        }
+
+        [HttpPatch("{productId:int}")]
+        public async Task<IActionResult> UpdateQuantity(int productId, int inserted_qty)
+        {
+            var claims = new ClaimsGetter(User);
+            var result = await inventoryMutationService.UpdateQuantity(productId, inserted_qty, claims);
+
+            if (!result.Success)
+                return BadRequest(new { message = result.Message });
+            return Ok(new { message = result.Message });
+        }
+
+
+        [HttpPost("")]
+        public async Task<IActionResult> AddInventory(AddInventoryDTO dto)
+        {
+            var claims = new ClaimsGetter(User);
+            var result = await inventoryMutationService.AddInventory(dto, claims);
+
+            if (!result.Success)
+                return BadRequest(new { message = result.Message });
+            return Ok(new { message = result.Message } );
         }
     }
 }

@@ -1,14 +1,9 @@
 ﻿using InventorySystemBackend.Data;
 using InventorySystemBackend.DTOs.POSDTOs;
 using InventorySystemBackend.DTOs.FilterDTOs;
-using InventorySystemBackend.Models.Entities;
 using InventorySystemBackend.Services;
 using InventorySystemBackend.Services.DisplayAndFilteringServices;
-using Microsoft.AspNetCore.Cors.Infrastructure;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using static System.Net.WebRequestMethods;
 
 namespace InventorySystemBackend.Controllers
 {
@@ -27,7 +22,7 @@ namespace InventorySystemBackend.Controllers
             this.POSProductListDisplayService = POSProductListDisplayService;
         }
 
-        [HttpPost("checkout")]
+        [HttpPost("")]
         public async Task<IActionResult> Checkout(POSDTO posdto)
         {
             var claims = new ClaimsGetter(User);
@@ -40,7 +35,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpGet("displayProductsPOS")]
+        [HttpGet("")]
         public async Task<IActionResult> DisplayProductsPOS([FromQuery] ProductFilterDTO filter)
         {
             var claims = new ClaimsGetter(User);
