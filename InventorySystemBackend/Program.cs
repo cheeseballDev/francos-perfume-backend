@@ -15,6 +15,7 @@ using Microsoft.OpenApi;
 using System.Text;
 using InventorySystemBackend.Services.InventoryServices;
 using InventorySystemBackend.Services.DiscountServices;
+using InventorySystemBackend.Services.LoginServices;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -120,7 +121,10 @@ builder.Services.AddScoped<POSProductListDisplayService>();
 builder.Services.AddScoped<ProductListDisplayService>();
 builder.Services.AddScoped<RequestListDisplayService>();
 builder.Services.AddScoped<TransactionListDisplayService>();
-builder.Services.AddScoped<JwtService>();
+builder.Services.AddScoped<LoginService>();
+builder.Services.AddScoped<JWTGenerationService>();
+builder.Services.AddScoped<OTPService>();
+builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddAuthentication();
 builder.Services.AddAuthorization();
 var app = builder.Build();
@@ -141,4 +145,4 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-app.Run("http://localhost:5000");
+app.Run();

@@ -72,5 +72,6 @@ namespace InventorySystemBackend.Data
         public DbSet<Delivery> Deliveries { get; set; }
         public DbSet<DeliveryItems> DeliveryItems { get; set; }
         public DbSet<DeliveryBatchItems> DeliveryBatchItems { get; set; }
+        public DbSet<OTP> OTP { get; set; }
     }
 }
