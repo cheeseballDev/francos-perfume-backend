@@ -16,12 +16,16 @@ namespace InventorySystemBackend.Services.LoginServices
         private readonly DatabaseContext dbContext;
         private readonly IConfiguration configuration;
         private readonly IEmailService emailService;
+        //JWTGenerationService is here temporarily
+        private readonly JWTGenerationService jwtGenerationService;
 
-        public LoginService(DatabaseContext dbContext, IConfiguration configuration, IEmailService emailService)
+        
+        public LoginService(DatabaseContext dbContext, IConfiguration configuration, IEmailService emailService, JWTGenerationService jwtGenerationService)
         {
             this.dbContext = dbContext;
             this.configuration = configuration;
             this.emailService = emailService;
+            this.jwtGenerationService = jwtGenerationService;
         }
 
         public async Task<LoginResponseModel?> Login(LoginDTO login)
@@ -76,6 +80,10 @@ namespace InventorySystemBackend.Services.LoginServices
                 await dbContext.SaveChangesAsync();
             }
 
+            var token = jwtGenerationService.GenerateJWT(account, employee);
+
+            //Currently disabled so that login immediately returns a token without requiring OTP verification
+            /*
             var oldOtps = await dbContext.OTP
                 .Where(x => x.employee_id == employee.employee_id && !x.is_used)
                 .ToListAsync();
@@ -100,14 +108,16 @@ namespace InventorySystemBackend.Services.LoginServices
                 account.email,
                 employee.employee_full_name,
                 code);
-
+            */
             return new LoginResponseModel
             {
+                accessToken = token,
                 email = account.email,
-                requiresOTP = true,
+                role = account.employee_role,
+                //requiresOTP = true,
                 requiresPasswordChange = false,
-                message = "OTP sent to your email."
-            };
+                //message = "OTP sent to your email."
+            };            
         }
     }
 }

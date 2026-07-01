@@ -32,6 +32,8 @@ namespace InventorySystemBackend.Controllers
             return Ok(result);
         }
 
+        //Currently disabled so that we don't have to constantly login with OTP
+        /*
         [AllowAnonymous]
         [HttpPost("OTP")]
         public async Task<IActionResult> OTP(OTPDTO dto)
@@ -43,5 +45,6 @@ namespace InventorySystemBackend.Controllers
 
             return Ok(result);
         }
+        */
     }
 }
