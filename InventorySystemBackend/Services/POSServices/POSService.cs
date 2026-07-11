@@ -54,6 +54,7 @@ public class POSService
 
             total = await discountService.ApplyDiscount(posdto.discount_id, total);
 
+            // can remove soon if you want to handle this in the frontend, but for now, let's keep it here
             if (posdto.amount_paid < total)
                 return ServiceResult.Fail("Amount paid is less than total.");
 

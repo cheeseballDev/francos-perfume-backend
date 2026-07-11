@@ -16,51 +16,56 @@ namespace InventorySystemBackend.Services.InventoryServices
             this.dbContext = dbContext;
         }
 
-        public async Task<ServiceResult> UpdateQuantity(int productId, [FromQuery] int inserted_qty, ClaimsGetter claims)
+        public async Task<ServiceResult> UpdateBatch(int batchId, EditBatchDTO dto, ClaimsGetter claims)
         {
-            var exists = await dbContext.Products.AnyAsync(p => p.product_id == productId);
-            if (!exists)
-                return ServiceResult.Fail("Product not found");
-
-            if (inserted_qty >= 0)
-                return ServiceResult.Fail("Quantity must be a negative number for stock deduction");
-
-            var deduct = Math.Abs(inserted_qty);
-
-            var batches = await dbContext.InventoryBatchItems
-                .Include(b => b.InventoryBatch)
-                .Where(b => b.product_id == productId)
-                .OrderBy(b => b.created_at)
-                .ToListAsync();
-
-            foreach (var batch in batches)
+            using var transaction = await dbContext.Database.BeginTransactionAsync();
+            try
             {
-                if (deduct <= 0)
-                    break;
+                var batch = await dbContext.InventoryBatch
+                .FirstOrDefaultAsync(b => b.batch_id == batchId);
 
-                if (batch.quantity <= 0)
-                    continue;
+                if (batch == null)
+                {
+                    return ServiceResult.Fail("Batch item not found.");
+                }
 
-                if (batch.quantity >= deduct)
+                var batchItems = await dbContext.InventoryBatchItems
+                    .FirstOrDefaultAsync(b =>
+                        b.batch_id == batchId
+                        &&
+                        b.product_id == dto.product_id);
+
+                if (batchItems == null)
                 {
-                    batch.quantity -= deduct;
-                    deduct = 0;
+                    return ServiceResult.Fail("Batch item not found.");
                 }
-                else
+
+
+                batch.expiry_date = dto.expiry_date;
+                batchItems.quantity = dto.quantity;
+
+                dbContext.AuditLogs.Add(new AuditLogs
                 {
-                    deduct -= batch.quantity;
-                    batch.quantity = 0;
-                }
+                    employee_display_id = claims.employeeDisplayId,
+                    branch_display_id = claims.branchDisplayId,
+                    log_action = $"Updated batch ({batchId} for product ({dto.product_id}) - Reason: {dto.reason}",
+                    log_module = "Inventory Management",
+                    log_timestamp = DateTime.UtcNow
+                });
+
+                await dbContext.SaveChangesAsync();
+                await transaction.CommitAsync();
+
+                return ServiceResult.Ok("Batch updated.");
+
+            } catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                return ServiceResult.Fail(ex.ToString());
             }
-
-            if (deduct > 0)
-                return ServiceResult.Fail("Insufficient batch stock");
-
-            await dbContext.SaveChangesAsync();
-
-            return ServiceResult.Ok($"Deducted {Math.Abs(inserted_qty)} from {productId}");
         }
-
+        // CURRENTLY NOT USED
+        /*
         public async Task<ServiceResult> AddInventory(AddInventoryDTO dto, ClaimsGetter claims)
         {
             using var transaction = await dbContext.Database.BeginTransactionAsync();
@@ -115,5 +120,6 @@ namespace InventorySystemBackend.Services.InventoryServices
                 return ServiceResult.Fail(ex.ToString());
             }
         }
+        */
     }
 }

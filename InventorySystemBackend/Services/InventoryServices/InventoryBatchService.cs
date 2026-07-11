@@ -1,4 +1,6 @@
 ﻿using InventorySystemBackend.Data;
+using InventorySystemBackend.DTOs.InventoryDTOs;
+using InventorySystemBackend.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace InventorySystemBackend.Services.InventoryServices
@@ -12,18 +14,20 @@ namespace InventorySystemBackend.Services.InventoryServices
             this.dbContext = dbContext;
         }
 
-        public async Task<ServiceResult> DisplayInventoryBatches(int productId, ClaimsGetter claims)
+        public async Task<ServiceResult> DisplayInventoryBatches(int productId, int? branch, ClaimsGetter claims)
         {
-            var branchId = int.Parse(claims.branchId);
             var role = claims.role;
 
             var batchQuery = dbContext.InventoryBatchItems
                 .Include(b => b.InventoryBatch)
                 .Where(b => b.product_id == productId);
 
-            if (role != "OWNER")
+            if (!role.Equals("OWNER", StringComparison.OrdinalIgnoreCase))
             {
-                batchQuery = batchQuery.Where(b => b.InventoryBatch.branch_id == branchId);
+                batchQuery = batchQuery.Where(b => b.InventoryBatch.branch_id == branch);
+            } else
+            {
+                batchQuery = batchQuery.Where(b => b.InventoryBatch.branch_id == int.Parse(claims.branchId));
             }
 
             var batches = await batchQuery
@@ -48,12 +52,12 @@ namespace InventorySystemBackend.Services.InventoryServices
 
             var inventory_total = await dbContext.InventoryBatchItems
                 .Where(b => b.product_id == productId &&
-                            (role == "OWNER" || b.InventoryBatch.branch_id == branchId))
+                            (role == "OWNER" || b.InventoryBatch.branch_id == branch))
                 .SumAsync(b => (int?)b.quantity) ?? 0;
 
             return ServiceResult.Ok(new
             {
-                product_id = productId,
+                productId,
                 inventory_total,
                 batch_total,
                 batches
