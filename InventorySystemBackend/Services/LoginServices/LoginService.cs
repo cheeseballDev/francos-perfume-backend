@@ -30,6 +30,7 @@ namespace InventorySystemBackend.Services.LoginServices
 
         public async Task<LoginResponseModel?> Login(LoginDTO login)
         {
+            //These lines with Console.WriteLine are for testing
             Console.WriteLine("\n--- LOGIN DIAGNOSTIC START ---");
             Console.WriteLine($"Email received from React: '{login.email}'");
             Console.WriteLine($"Password received from React: '{login.password}'");
@@ -40,7 +41,6 @@ namespace InventorySystemBackend.Services.LoginServices
                 return null;
             }
 
-            // Standardize the email to prevent PostgreSQL case-sensitivity and trailing space errors
             var normalizedEmail = login.email.Trim().ToLower();
 
             var account = await dbContext.EmployeeAuths
