@@ -1,5 +1,6 @@
 ﻿public class LoginResponseModel
 {
+    public int employee_id { get; set; } 
     public required string email { get; set; }
     public string accessToken { get; set; }
     public string? role { get; set; }

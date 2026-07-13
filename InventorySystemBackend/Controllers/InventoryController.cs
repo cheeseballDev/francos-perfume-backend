@@ -44,16 +44,17 @@ namespace InventorySystemBackend.Controllers
             var claims = new ClaimsGetter(User);
             var result = await inventoryListDisplayService.DisplayAllInventory(filter, claims);
 
-            if(!result.Success)
-               return NotFound(new { message = result.Message });
+            if (!result.Success)
+                return Ok(new { totalInventories = 0, totalInventoriesPages = 0, page = filter.page, pageSize = filter.pageSize, data = new List<object>() });
             return Ok(result.Data);
         }
 
-        [HttpGet("{id:int}")]
-        public async Task<IActionResult> DisplayInventoryItemDetails(int id)
+        // can be used for item details? but then what is product information for?
+        [HttpGet("{productId:int}")]
+        public async Task<IActionResult> DisplayInventoryItemDetails(int productId)
         {
             var claims = new ClaimsGetter(User);
-            var result = await inventoryListDisplayService.DisplayInventoryItemDetails(id, claims);
+            var result = await inventoryListDisplayService.DisplayInventoryItemDetails(productId, claims);
             
             if(!result.Success)
                 return NotFound(new { message = result.Message });
@@ -66,24 +67,25 @@ namespace InventorySystemBackend.Controllers
             var claims = new ClaimsGetter(User);
             var result = await inventoryBatchService.DisplayInventoryBatches(dto, claims);
 
-            if(!result.Success)
+            if (!result.Success)
                 return NotFound(new { message = result.Message });
 
             return Ok(result.Data);
         }
 
-        [HttpPatch("{productId:int}")]
-        public async Task<IActionResult> UpdateQuantity(int productId, int inserted_qty)
+        [HttpPatch("{batchId:int}")]
+        public async Task<IActionResult> UpdateBatch(int batchId, [FromBody] EditBatchDTO dto)
         {
             var claims = new ClaimsGetter(User);
-            var result = await inventoryMutationService.UpdateQuantity(productId, inserted_qty, claims);
+            var result = await inventoryMutationService.UpdateBatch(batchId, dto, claims);
 
             if (!result.Success)
                 return BadRequest(new { message = result.Message });
             return Ok(new { message = result.Message });
         }
 
-
+        // THIS IS NOT USED CURRENTLY
+        /* 
         [HttpPost("")]
         public async Task<IActionResult> AddInventory(AddInventoryDTO dto)
         {
@@ -94,5 +96,6 @@ namespace InventorySystemBackend.Controllers
                 return BadRequest(new { message = result.Message });
             return Ok(new { message = result.Message } );
         }
+        */
     }
 }

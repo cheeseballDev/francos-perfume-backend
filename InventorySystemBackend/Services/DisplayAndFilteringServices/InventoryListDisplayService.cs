@@ -37,6 +37,9 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 product_qty = dbContext.InventoryBatchItems
                     .Where(b => b.product_id == i.product_id && b.InventoryBatch.branch_id == i.branch_id)
                     .Sum(b => (int?)b.quantity) ?? 0,
+                product_batch_count = dbContext.InventoryBatchItems
+                    .Where(b => b.product_id == i.product_id && b.InventoryBatch.branch_id == i.branch_id)
+                    .Count(),
                 product_display_id = i.Products.product_display_id,
                 product_name = i.Products.product_name,
                 product_type = i.Products.product_type,
@@ -130,9 +133,13 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             var data = pageData.Select(i => new DisplayInventoryDTO
             {
                 product_id = i.product_id,
+                branch_id = i.branch_id,
                 branch_display_id = i.Branch.branch_display_id,
                 branch_name = i.Branch.branch_location,
                 product_qty = totalStock.GetValueOrDefault((i.product_id, i.branch_id), 0),
+                product_batch_count = dbContext.InventoryBatchItems
+                    .Where(b => b.product_id == i.product_id && b.InventoryBatch.branch_id == i.branch_id)
+                    .Count(),
                 product_display_id = i.Products.product_display_id,
                 product_name = i.Products.product_name,
                 product_type = i.Products.product_type,
@@ -144,7 +151,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 product_date_created = i.Products.product_date_created
             }).ToList();
 
-            if (data.Count > 0)
+            if (data.Count == 0)
                 return ServiceResult.Fail("No results found for the given filter criteria.");
 
             return ServiceResult.Ok(new

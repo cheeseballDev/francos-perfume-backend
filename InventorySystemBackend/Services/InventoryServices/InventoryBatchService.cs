@@ -21,7 +21,10 @@ namespace InventorySystemBackend.Services.InventoryServices
                 .Include(b => b.InventoryBatch)
                 .Where(b => b.product_id == dto.product_id);
 
-            if (role != "OWNER")
+            if (!role.Equals("OWNER", StringComparison.OrdinalIgnoreCase))
+            {
+                batchQuery = batchQuery.Where(b => b.InventoryBatch.branch_id == branch);
+            } else
             {
                 batchQuery = batchQuery.Where(b => b.InventoryBatch.branch_id == dto.branch_id);
             }

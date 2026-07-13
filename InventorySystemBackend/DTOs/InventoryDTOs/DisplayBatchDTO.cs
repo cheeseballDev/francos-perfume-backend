@@ -1,6 +1,6 @@
 ﻿namespace InventorySystemBackend.DTOs.InventoryDTOs
 {
-    public class BatchItemDTO
+    public class DisplayBatchDTO
     {
         public int batch_item_id { get; set; }
         public int batch_id { get; set; }
