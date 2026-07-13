@@ -23,7 +23,7 @@ namespace InventorySystemBackend.Services.InventoryServices
 
             if (!role.Equals("OWNER", StringComparison.OrdinalIgnoreCase))
             {
-                batchQuery = batchQuery.Where(b => b.InventoryBatch.branch_id == branch);
+                batchQuery = batchQuery.Where(b => b.InventoryBatch.branch_id == Convert.ToInt32(claims.branchId));
             } else
             {
                 batchQuery = batchQuery.Where(b => b.InventoryBatch.branch_id == dto.branch_id);

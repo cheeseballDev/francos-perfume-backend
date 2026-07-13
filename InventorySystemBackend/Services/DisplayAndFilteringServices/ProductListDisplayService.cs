@@ -18,7 +18,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
         {
             var query = dbContext.Products
                 .Where(p =>
-                    p.product_status != "archived" ||
+                    p.product_status.ToLower() != "archived" ||
                     p.product_status == null)
                 .AsQueryable();
 
@@ -33,13 +33,13 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             if (!string.IsNullOrWhiteSpace(filter.product_type))
             {
                 query = query.Where(p =>
-                    p.product_type == filter.product_type);
+                    p.product_type.ToLower() == filter.product_type.ToLower());
             }
 
             if (!string.IsNullOrWhiteSpace(filter.product_gender))
             {
                 query = query.Where(p =>
-                    p.product_gender == filter.product_gender);
+                    p.product_gender.ToLower() == filter.product_gender.ToLower());
             }
 
             if (filter.fromDate.HasValue)
