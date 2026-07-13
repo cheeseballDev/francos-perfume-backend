@@ -1,4 +1,6 @@
-﻿namespace InventorySystemBackend.DTOs.EmployeeDTOs
+﻿using System;
+
+namespace InventorySystemBackend.DTOs.EmployeeDTOs
 {
     public class DisplayEmployeeProfileDTO
     {
@@ -11,6 +13,15 @@
         public string address { get; set; }
         public string employee_shift { get; set; }
         public DateTime account_created { get; set; }
-        public string employee_image_url { get; set; }
+        public string? employee_image_url { get; set; }
+
+        // --- NEW COLUMNS ADDED HERE ---
+        public string? first_name { get; set; }
+        public string? last_name { get; set; }
+        public string? middle_name { get; set; }
+
+        // Data pulled from the joined Auth table
+        public string? email { get; set; }
+        public string? employee_role { get; set; }
     }
 }

@@ -9,8 +9,13 @@ namespace InventorySystemBackend.Models.Entities
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int employee_id { get; set; }
-        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
 
+        public string? first_name { get; set; }
+        public string? last_name { get; set; }
+        public string? middle_name { get; set; }
+        public string? branch_display_id { get; set; }
+
+        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
         public string? employee_display_id { get; set; }
 
         public int branch_id { get; set; }
@@ -22,9 +27,10 @@ namespace InventorySystemBackend.Models.Entities
         public required string employee_shift { get; set; }
 
         public DateTime account_created { get; set; } = DateTime.UtcNow;
-        public string? employee_image_url {  get; set; }
+        public string? employee_image_url { get; set; }
+
         [ForeignKey("branch_id")]
-        public virtual Branches Branch{ get; set; }
+        public virtual Branches Branch { get; set; }
         public EmployeeAuths EmployeeAuths { get; set; }
     }
 }

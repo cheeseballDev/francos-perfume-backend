@@ -30,94 +30,88 @@ namespace InventorySystemBackend.Services.LoginServices
 
         public async Task<LoginResponseModel?> Login(LoginDTO login)
         {
-            if (string.IsNullOrWhiteSpace(login.email) ||
-                string.IsNullOrWhiteSpace(login.password))
+            Console.WriteLine("\n--- LOGIN DIAGNOSTIC START ---");
+            Console.WriteLine($"Email received from React: '{login.email}'");
+            Console.WriteLine($"Password received from React: '{login.password}'");
+
+            if (string.IsNullOrWhiteSpace(login.email) || string.IsNullOrWhiteSpace(login.password))
+            {
+                Console.WriteLine("REJECTED: The frontend sent a blank email or password.");
                 return null;
+            }
+
+            // Standardize the email to prevent PostgreSQL case-sensitivity and trailing space errors
+            var normalizedEmail = login.email.Trim().ToLower();
 
             var account = await dbContext.EmployeeAuths
-                .FirstOrDefaultAsync(x => x.email == login.email);
+                .FirstOrDefaultAsync(x => x.email.ToLower() == normalizedEmail);
 
             if (account == null)
+            {
+                Console.WriteLine($"REJECTED: Could not find any account in the database with the email '{normalizedEmail}'.");
                 return null;
+            }
 
             if (account.account_status == "archived")
+            {
+                Console.WriteLine("REJECTED: Account is archived.");
                 return null;
+            }
 
             var hasher = new PasswordHasher<object>();
-
-            var result = hasher.VerifyHashedPassword(
-                null,
-                account.password_hash,
-                login.password);
+            var result = hasher.VerifyHashedPassword(null, account.password_hash, login.password);
 
             if (result == PasswordVerificationResult.Failed)
+            {
+                Console.WriteLine("REJECTED: The email was found, but the password hash in the database does not match the password provided.");
                 return null;
+            }
 
             var employee = await dbContext.EmployeeProfiles
                 .Include(x => x.Branch)
-                .FirstOrDefaultAsync(x =>
-                    x.employee_id == account.employee_id);
+                .FirstOrDefaultAsync(x => x.employee_id == account.employee_id);
 
             if (employee == null)
+            {
+                Console.WriteLine("REJECTED: Auth record exists, but the Employee Profile is missing.");
                 return null;
+            }
+
+            Console.WriteLine("SUCCESS: Credentials verified. Processing login...");
 
             if (account.password_status == "temporary")
             {
-                if (string.IsNullOrWhiteSpace(login.newPassword))
+                if (!string.IsNullOrWhiteSpace(login.newPassword))
                 {
-                    return new LoginResponseModel
-                    {
-                        email = account.email,
-                        requiresPasswordChange = true
-                    };
+                    account.password_hash = hasher.HashPassword(null, login.newPassword);
+                    account.password_status = "active";
+                    await dbContext.SaveChangesAsync();
                 }
 
-                account.password_hash =
-                    hasher.HashPassword(null, login.newPassword);
-
-                account.password_status = "active";
-
-                await dbContext.SaveChangesAsync();
+                // TEMPORARILY DISABLED: Allow bypass for testing
+                // if (string.IsNullOrWhiteSpace(login.newPassword))
+                // {
+                //     return new LoginResponseModel
+                //     {
+                //         email = account.email,
+                //         requiresPasswordChange = true
+                //     };
+                // }
             }
 
             var token = jwtGenerationService.GenerateJWT(account, employee);
 
-            //Currently disabled so that login immediately returns a token without requiring OTP verification
-            /*
-            var oldOtps = await dbContext.OTP
-                .Where(x => x.employee_id == employee.employee_id && !x.is_used)
-                .ToListAsync();
+            Console.WriteLine("--- LOGIN DIAGNOSTIC END ---\n");
 
-            dbContext.OTP.RemoveRange(oldOtps);
-
-            var code = Random.Shared.Next(100000, 999999).ToString();
-
-            dbContext.OTP.Add(new OTP
-            {
-                employee_id = employee.employee_id,
-                otp_code = code,
-                expiry = DateTime.UtcNow.AddMinutes(5),
-                is_used = false
-            });
-
-            await dbContext.SaveChangesAsync();
-
-            await dbContext.SaveChangesAsync();
-
-            await emailService.SendOTPAsync(
-                account.email,
-                employee.employee_full_name,
-                code);
-            */
             return new LoginResponseModel
             {
+                employee_id = employee.employee_id,
                 accessToken = token,
                 email = account.email,
                 role = account.employee_role,
-                //requiresOTP = true,
+                branch_id = employee.branch_id,
                 requiresPasswordChange = false,
-                //message = "OTP sent to your email."
-            };            
+            };
         }
     }
 }
