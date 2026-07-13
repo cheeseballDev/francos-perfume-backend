@@ -24,7 +24,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .Include(i => i.Products)
                 .Where(i => i.product_id == id);
 
-            if (role != "OWNER")
+            if (role.ToUpper() != "OWNER")
             {
                 query = query.Where(i => i.branch_id == branchId);
             }
@@ -62,7 +62,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .Where(i => i.Products.product_status != "archived" || i.Products.product_status == null)
                 .AsQueryable();
 
-            if (claims.role != "OWNER")
+            if (claims.role != "OWNER" || claims.role != "manager")
             {
                 query = query.Where(i => i.branch_id == Convert.ToInt32(claims.branchId));
             }

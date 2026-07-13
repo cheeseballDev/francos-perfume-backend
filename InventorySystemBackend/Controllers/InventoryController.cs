@@ -38,7 +38,7 @@ namespace InventorySystemBackend.Controllers
             this.inventoryBatchService = inventoryBatchService;
         }
 
-        [HttpGet("")]
+        [HttpGet("displayAllInventory")]
         public async Task<IActionResult> DisplayAllInventory([FromQuery] ProductFilterDTO filter)
         {
             var claims = new ClaimsGetter(User);
@@ -60,11 +60,11 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpGet("displayInventoryBatches/{productId:int}")]
-        public async Task<IActionResult> DisplayInventoryBatches(int productId)
+        [HttpGet("displayInventoryBatches")]
+        public async Task<IActionResult> DisplayInventoryBatches([FromQuery] DisplayInventoryBatchDTO dto)
         {
             var claims = new ClaimsGetter(User);
-            var result = await inventoryBatchService.DisplayInventoryBatches(productId, claims);
+            var result = await inventoryBatchService.DisplayInventoryBatches(dto, claims);
 
             if(!result.Success)
                 return NotFound(new { message = result.Message });

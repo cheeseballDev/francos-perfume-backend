@@ -6,8 +6,8 @@
         public int pageSize { get; set; } = 20;
         public string? search { get; set; }
         //dates for inventory and product endpoints only
-        public DateTime? fromDate { get; set; }
-        public DateTime? toDate { get; set; }
+        public DateTime? fromDate { get; set; } = DateTime.UtcNow;
+        public DateTime? toDate { get; set; } = DateTime.UtcNow;
         public string? product_type { get; set; }
         public string? product_gender { get; set; }
         //for inventory endpoint only

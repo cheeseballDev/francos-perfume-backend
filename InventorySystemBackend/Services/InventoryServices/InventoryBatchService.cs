@@ -1,4 +1,5 @@
 ﻿using InventorySystemBackend.Data;
+using InventorySystemBackend.DTOs.InventoryDTOs;
 using Microsoft.EntityFrameworkCore;
 
 namespace InventorySystemBackend.Services.InventoryServices
@@ -12,18 +13,17 @@ namespace InventorySystemBackend.Services.InventoryServices
             this.dbContext = dbContext;
         }
 
-        public async Task<ServiceResult> DisplayInventoryBatches(int productId, ClaimsGetter claims)
+        public async Task<ServiceResult> DisplayInventoryBatches(DisplayInventoryBatchDTO dto, ClaimsGetter claims)
         {
-            var branchId = int.Parse(claims.branchId);
             var role = claims.role;
 
             var batchQuery = dbContext.InventoryBatchItems
                 .Include(b => b.InventoryBatch)
-                .Where(b => b.product_id == productId);
+                .Where(b => b.product_id == dto.product_id);
 
             if (role != "OWNER")
             {
-                batchQuery = batchQuery.Where(b => b.InventoryBatch.branch_id == branchId);
+                batchQuery = batchQuery.Where(b => b.InventoryBatch.branch_id == dto.branch_id);
             }
 
             var batches = await batchQuery
@@ -47,13 +47,13 @@ namespace InventorySystemBackend.Services.InventoryServices
             var batch_total = batches.Sum(b => b.quantity);
 
             var inventory_total = await dbContext.InventoryBatchItems
-                .Where(b => b.product_id == productId &&
-                            (role == "OWNER" || b.InventoryBatch.branch_id == branchId))
+                .Where(b => b.product_id == dto.product_id &&
+                            (role == "OWNER" || b.InventoryBatch.branch_id == dto.branch_id))
                 .SumAsync(b => (int?)b.quantity) ?? 0;
 
             return ServiceResult.Ok(new
             {
-                product_id = productId,
+                dto.product_id,
                 inventory_total,
                 batch_total,
                 batches
