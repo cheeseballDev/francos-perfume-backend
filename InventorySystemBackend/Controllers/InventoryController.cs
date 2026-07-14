@@ -84,8 +84,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(new { message = result.Message });
         }
 
-        // THIS IS NOT USED CURRENTLY
-        /* 
+
         [HttpPost("")]
         public async Task<IActionResult> AddInventory(AddInventoryDTO dto)
         {
@@ -96,6 +95,5 @@ namespace InventorySystemBackend.Controllers
                 return BadRequest(new { message = result.Message });
             return Ok(new { message = result.Message } );
         }
-        */
     }
 }

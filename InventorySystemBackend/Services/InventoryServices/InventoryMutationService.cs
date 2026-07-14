@@ -64,8 +64,6 @@ namespace InventorySystemBackend.Services.InventoryServices
                 return ServiceResult.Fail(ex.ToString());
             }
         }
-        // CURRENTLY NOT USED
-        /*
         public async Task<ServiceResult> AddInventory(AddInventoryDTO dto, ClaimsGetter claims)
         {
             using var transaction = await dbContext.Database.BeginTransactionAsync();
@@ -86,7 +84,7 @@ namespace InventorySystemBackend.Services.InventoryServices
                 if (product == null)
                     return ServiceResult.Fail("Product not found.");
 
-                if (product.product_status != "active")
+                if (product.product_status.ToLower() != "active")
                     return ServiceResult.Fail("Product is archived.");
 
                 if (existingInventory != null)
@@ -120,6 +118,5 @@ namespace InventorySystemBackend.Services.InventoryServices
                 return ServiceResult.Fail(ex.ToString());
             }
         }
-        */
     }
 }
