@@ -19,47 +19,47 @@ namespace InventorySystemBackend.Services.InventoryServices
 
             var batchQuery = dbContext.InventoryBatchItems
                 .Include(b => b.InventoryBatch)
-                .Where(b => b.product_id == dto.product_id);
+                .Where(b => b.product_id == dto.ProductId);
 
-            if (!role.Equals("OWNER", StringComparison.OrdinalIgnoreCase))
+            if (claims.role.ToUpper() != "OWNER" && claims.role.ToUpper() != "MANAGER")
             {
                 batchQuery = batchQuery.Where(b => b.InventoryBatch.branch_id == Convert.ToInt32(claims.branchId));
             } else
             {
-                batchQuery = batchQuery.Where(b => b.InventoryBatch.branch_id == dto.branch_id);
+                batchQuery = batchQuery.Where(b => b.InventoryBatch.branch_id == dto.BranchId);
             }
 
             var batches = await batchQuery
                 .OrderByDescending(b => b.created_at)
                 .Select(b => new
                 {
-                    b.batch_id,
-                    b.batch_item_id,
-                    b.product_id,
-                    b.Product.product_name,
-                    b.InventoryBatch.branch_id,
-                    b.InventoryBatch.Branch.branch_location,
-                    b.quantity,
-                    b.created_at
+                    // currently not being used in frontend: batchitemid, productid, productname, branchlocation,
+                    BatchId = b.batch_id,
+                    BatchDisplayId = b.InventoryBatch.batch_display_id,
+                    BatchItemId = b.batch_item_id,
+                    ProductId = b.product_id,
+                    ProductName = b.Product.product_name,
+                    BranchId = b.InventoryBatch.branch_id,
+                    BranchLocation = b.InventoryBatch.Branch.branch_location,
+                    Quantity = b.quantity,
+                    CreatedAt = b.created_at,
+                    ExpiryDate = b.InventoryBatch.expiry_date
                 })
                 .ToListAsync();
 
-            if (!batches.Any())
-                return ServiceResult.Fail("No batches found for this product");
+            var batchTotal = batches.Sum(b => b.Quantity);
 
-            var batch_total = batches.Sum(b => b.quantity);
-
-            var inventory_total = await dbContext.InventoryBatchItems
-                .Where(b => b.product_id == dto.product_id &&
-                            (role == "OWNER" || b.InventoryBatch.branch_id == dto.branch_id))
+            var inventoryTotal = await dbContext.InventoryBatchItems
+                .Where(b => b.product_id == dto.ProductId &&
+                            (role == "OWNER" || b.InventoryBatch.branch_id == dto.BranchId))
                 .SumAsync(b => (int?)b.quantity) ?? 0;
 
             return ServiceResult.Ok(new
             {
-                dto.product_id,
-                inventory_total,
-                batch_total,
-                batches
+                dto.ProductId,
+                InventoryTotal = inventoryTotal,
+                BatchTotal = batchTotal,
+                Batches = batches
             });
             }
         }

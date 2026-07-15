@@ -2,12 +2,12 @@
 {
     public class DisplayBatchDTO
     {
-        public int batch_item_id { get; set; }
-        public int batch_id { get; set; }
-        public string? batch_display_id { get; set; }
-        public string? branch_name { get; set; }
-        public int quantity { get; set; }
-        public DateTime date_received { get; set; }
-        public DateTime? target_date { get; set; }
+        public int BatchItemId { get; set; }
+        public int BatchId { get; set; }
+        public string? BatchDisplayId { get; set; }
+        public string? BranchName { get; set; }
+        public int Quantity { get; set; }
+        public DateTime DateReceived { get; set; }
+        public DateTime? TargetDate { get; set; }
     }
 }

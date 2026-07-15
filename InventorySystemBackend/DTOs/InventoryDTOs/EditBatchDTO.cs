@@ -2,11 +2,11 @@
 {
     public class EditBatchDTO
     {
-        public int product_id { get; set; }
-        public int quantity { get; set; }
-        public DateTime? expiry_date { get; set;  }
+        public int ProductId { get; set; }
+        public int Quantity { get; set; }
+        public DateTime? ExpiryDate { get; set;  }
 
         // reason must be placed in logs
-        public required string reason { get; set; }
+        public required string Reason { get; set; }
     }
 }

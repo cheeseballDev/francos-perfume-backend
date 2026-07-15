@@ -2,7 +2,7 @@
 {
     public class DisplayInventoryBatchDTO
     {
-        public int product_id { get; set; }
-        public int? branch_id { get; set; }
+        public int ProductId { get; set; }
+        public int? BranchId { get; set; }
     }
 }

@@ -30,9 +30,12 @@ builder.Services.AddCors(options =>
     });
 });
 
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+    });
 
-// Add services
-builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -144,14 +147,14 @@ builder.Services.AddAuthentication();
 builder.Services.AddAuthorization();
 var app = builder.Build();
 
-
-// Configure pipeline
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 //app.UseHttpsRedirection();
+
+app.UseRouting();
 
 app.UseCors("AllowFrontend");
 

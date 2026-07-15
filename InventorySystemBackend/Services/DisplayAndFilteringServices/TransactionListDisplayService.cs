@@ -18,7 +18,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
         public async Task<byte[]> GenerateTransactionPDF (TransactionFilterDTO filter, ClaimsGetter claims)
         {
-            var userRole = claims.role;
+            var role = claims.role;
             var userBranchId = int.Parse(claims.branchId);
             var query = dbContext.SalesOrders
                 .Include(i => i.Employee)
@@ -26,15 +26,15 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     .ThenInclude(i => i.Products)
                 .AsQueryable();
 
-            if (userRole != "ADMIN" && userRole != "OWNER")
+            if (role.ToLower() != "admin" && role.ToLower() != "owner")
             {
                 query = query.Where(so => so.branch_id == userBranchId);
             }
 
             var transactions = await query
                 .OrderByDescending(i => i.sales_timestamp)
-                .Skip((filter.page - 1) * filter.pageSize)
-                .Take(filter.pageSize)
+                .Skip((filter.PageCount - 1) * filter.PageSize)
+                .Take(filter.PageSize)
                 .ToListAsync();
 
             var data = transactions.Select(i => new DisplayTransactionDTO
@@ -68,35 +68,35 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 query = query.Where(i => i.branch_id == Convert.ToInt32(claims.branchId));
             }
 
-            if (!string.IsNullOrEmpty(filter.search))
+            if (!string.IsNullOrEmpty(filter.Search))
             {
                 query = query.Where(i =>
-                    EF.Functions.Like(i.sales_order_display_id, $"%{filter.search}%") ||
-                    EF.Functions.Like(i.Employee.employee_full_name, $"%{filter.search}%"));
+                    EF.Functions.Like(i.sales_order_display_id, $"%{filter.Search}%") ||
+                    EF.Functions.Like(i.Employee.employee_full_name, $"%{filter.Search}%"));
             }
 
-            if (filter.fromDate.HasValue)
+            if (filter.FromDate.HasValue)
             {
-                query = query.Where(i => i.sales_timestamp >= filter.fromDate.Value);
+                query = query.Where(i => i.sales_timestamp >= filter.FromDate.Value);
             }
 
-            if (filter.toDate.HasValue)
+            if (filter.ToDate.HasValue)
             {
-                query = query.Where(i => i.sales_timestamp <= filter.toDate.Value);
+                query = query.Where(i => i.sales_timestamp <= filter.ToDate.Value);
             }
 
-            if (filter.processedBy.HasValue)
+            if (filter.ProcessedBy.HasValue)
             {
-                query = query.Where(i => i.Employee.employee_id == filter.processedBy.Value);
+                query = query.Where(i => i.Employee.employee_id == filter.ProcessedBy.Value);
             }
 
             var totalTransactions = await query.CountAsync();
-            var totalTransactionPages = (int)Math.Ceiling(totalTransactions / (double)filter.pageSize);
+            var totalTransactionPages = (int)Math.Ceiling(totalTransactions / (double)filter.PageSize);
 
             var transactions = await query
                 .OrderByDescending(i => i.sales_timestamp)
-                .Skip((filter.page - 1) * filter.pageSize)
-                .Take(filter.pageSize)
+                .Skip((filter.PageCount - 1) * filter.PageSize)
+                .Take(filter.PageSize)
                 .ToListAsync();
 
             var data = transactions.Select(i => new DisplayTransactionDTO
@@ -117,8 +117,8 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             {
                 totalTransactions,
                 totalTransactionPages,
-                filter.page,
-                filter.pageSize,
+                filter.PageCount,
+                filter.PageSize,
                 data
             });
         }
