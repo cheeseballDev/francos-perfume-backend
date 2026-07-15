@@ -33,7 +33,7 @@ namespace InventorySystemBackend.Services.InventoryServices
                     .FirstOrDefaultAsync(b =>
                         b.batch_id == batchId
                         &&
-                        b.product_id == dto.product_id);
+                        b.product_id == dto.ProductId);
 
                 if (batchItems == null)
                 {
@@ -41,14 +41,14 @@ namespace InventorySystemBackend.Services.InventoryServices
                 }
 
 
-                batch.expiry_date = dto.expiry_date;
-                batchItems.quantity = dto.quantity;
+                batch.expiry_date = dto.ExpiryDate;
+                batchItems.quantity = dto.Quantity;
 
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
                     employee_display_id = claims.employeeDisplayId,
                     branch_display_id = claims.branchDisplayId,
-                    log_action = $"Updated batch ({batchId} for product ({dto.product_id}) - Reason: {dto.reason}",
+                    log_action = $"Updated batch ({batchId} for product ({dto.ProductId}) - Reason: {dto.Reason}",
                     log_module = "Inventory Management",
                     log_timestamp = DateTime.UtcNow
                 });
@@ -90,7 +90,7 @@ namespace InventorySystemBackend.Services.InventoryServices
                     return ServiceResult.Fail("Product is archived.");
 
                 if (existingInventory != null)
-                    return ServiceResult.Fail("Product already exists in branch inventory.");
+                    return ServiceResult.Fail("Product already exists in Branch inventory.");
 
                 dbContext.Inventories.Add(new Inventory
                 {

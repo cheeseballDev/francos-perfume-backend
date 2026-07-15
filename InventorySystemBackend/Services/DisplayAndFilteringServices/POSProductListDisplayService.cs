@@ -52,41 +52,41 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             query = query.Where(x => x.product_qty > 0);
 
-            if (!string.IsNullOrWhiteSpace(filter.search))
+            if (!string.IsNullOrWhiteSpace(filter.Search))
             {
                 query = query.Where(x =>
-                    EF.Functions.Like(x.product_name, $"%{filter.search}%"));
+                    EF.Functions.Like(x.product_name, $"%{filter.Search}%"));
             }
 
-            if (!string.IsNullOrWhiteSpace(filter.product_type))
+            if (!string.IsNullOrWhiteSpace(filter.ProductType))
             {
                 query = query.Where(x =>
-                    x.product_type == filter.product_type);
+                    x.product_type == filter.ProductType);
             }
 
-            if (!string.IsNullOrWhiteSpace(filter.product_gender))
+            if (!string.IsNullOrWhiteSpace(filter.ProductGender))
             {
                 query = query.Where(x =>
-                    x.product_gender == filter.product_gender);
+                    x.product_gender == filter.ProductGender);
             }
 
             var totalProducts = await query.CountAsync();
 
             var totalProductsPages = (int)Math.Ceiling(
-                totalProducts / (double)filter.pageSize);
+                totalProducts / (double)filter.PageSize);
 
             var data = await query
                 .OrderBy(x => x.product_id)
-                .Skip((filter.page - 1) * filter.pageSize)
-                .Take(filter.pageSize)
+                .Skip((filter.PageCount - 1) * filter.PageSize)
+                .Take(filter.PageSize)
                 .ToListAsync();
 
             return ServiceResult.Ok(new
             {
                 totalProducts,
                 totalProductsPages,
-                filter.page,
-                filter.pageSize,
+                filter.PageCount,
+                filter.PageSize,
                 data
             });
         }

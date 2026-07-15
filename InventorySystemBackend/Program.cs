@@ -1,21 +1,22 @@
 using InventorySystemBackend.Data;
 using InventorySystemBackend.Services;
 using InventorySystemBackend.Services.ArchivingServices;
+using InventorySystemBackend.Services.DatabaseServices;
 using InventorySystemBackend.Services.DeliveryServices;
+using InventorySystemBackend.Services.DiscountServices;
+using InventorySystemBackend.Services.DisplayAndFilteringServices;
 using InventorySystemBackend.Services.EmployeeServices;
+using InventorySystemBackend.Services.InventoryServices;
+using InventorySystemBackend.Services.LoginServices;
 using InventorySystemBackend.Services.ProductServices;
 using InventorySystemBackend.Services.RequestServices;
-using InventorySystemBackend.Services.DisplayAndFilteringServices;
-using InventorySystemBackend.Services.DatabaseServices;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using System.Text;
-using InventorySystemBackend.Services.InventoryServices;
-using InventorySystemBackend.Services.DiscountServices;
-using InventorySystemBackend.Services.LoginServices;
+using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,9 +30,12 @@ builder.Services.AddCors(options =>
     });
 });
 
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+    });
 
-// Add services
-builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -127,18 +131,16 @@ builder.Services.AddScoped<OTPService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<DatabaseImportService>();
 builder.Services.AddScoped<DatabaseExportService>();
-builder.Services.AddAuthentication();
-builder.Services.AddAuthorization();
 var app = builder.Build();
 
-
-// Configure pipeline
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 app.UseHttpsRedirection();
+
+app.UseRouting();
 
 app.UseCors("AllowFrontend");
 
@@ -147,4 +149,4 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-app.Run();
+app.Run("http://localhost:5000");

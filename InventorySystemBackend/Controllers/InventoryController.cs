@@ -1,21 +1,11 @@
 ﻿using InventorySystemBackend.Data;
-using InventorySystemBackend.DTOs;
-using InventorySystemBackend.DTOs.ArchiveDisplayDTOs;
-using InventorySystemBackend.DTOs.DeliveryDTOs;
 using InventorySystemBackend.DTOs.FilterDTOs;
 using InventorySystemBackend.DTOs.InventoryDTOs;
-using InventorySystemBackend.DTOs.ProductDTOs;
-using InventorySystemBackend.Models.Entities;
 using InventorySystemBackend.Services;
 using InventorySystemBackend.Services.DisplayAndFilteringServices;
 using InventorySystemBackend.Services.InventoryServices;
 using InventorySystemBackend.Services.ProductServices;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using System.Collections;
-using System.Data;
-using System.Text.RegularExpressions;
 
 namespace InventorySystemBackend.Controllers
 {
@@ -38,20 +28,20 @@ namespace InventorySystemBackend.Controllers
             this.inventoryBatchService = inventoryBatchService;
         }
 
-        [HttpGet("displayAllInventory")]
-        public async Task<IActionResult> DisplayAllInventory([FromQuery] ProductFilterDTO filter)
+        [HttpGet("")]
+        public async Task<IActionResult> GetAllInventory([FromQuery] ProductFilterDTO filter)
         {
             var claims = new ClaimsGetter(User);
             var result = await inventoryListDisplayService.DisplayAllInventory(filter, claims);
 
             if (!result.Success)
-                return Ok(new { totalInventories = 0, totalInventoriesPages = 0, page = filter.page, pageSize = filter.pageSize, data = new List<object>() });
+                return Ok(new { TotalInventories = 0, TotalInventoriesPages = 0, filter.PageCount, filter.PageSize, data = new List<object>() });
             return Ok(result.Data);
         }
 
         // can be used for item details? but then what is product information for?
-        [HttpGet("{productId:int}")]
-        public async Task<IActionResult> DisplayInventoryItemDetails(int productId)
+        [HttpGet("product/{productId:int}")]
+        public async Task<IActionResult> GetInventoryItemDetails(int productId)
         {
             var claims = new ClaimsGetter(User);
             var result = await inventoryListDisplayService.DisplayInventoryItemDetails(productId, claims);
@@ -61,20 +51,20 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpGet("displayInventoryBatches")]
-        public async Task<IActionResult> DisplayInventoryBatches([FromQuery] DisplayInventoryBatchDTO dto)
+        [HttpGet("batch")]
+        public async Task<IActionResult> GetInventoryBatches([FromQuery] DisplayInventoryBatchDTO dto)
         {
             var claims = new ClaimsGetter(User);
             var result = await inventoryBatchService.DisplayInventoryBatches(dto, claims);
 
             if (!result.Success)
-                return NotFound(new { message = result.Message });
-
+                return Ok(new { dto.ProductId, InventoryTotal = 0, BatchTotal = 0, Batches = new List<object>() });
             return Ok(result.Data);
         }
 
-        [HttpPatch("{batchId:int}")]
-        public async Task<IActionResult> UpdateBatch(int batchId, [FromBody] EditBatchDTO dto)
+
+        [HttpPatch("batch/{batchId:int}")]
+        public async Task<IActionResult> UpdateInventoryBatch(int batchId, [FromBody] EditBatchDTO dto)
         {
             var claims = new ClaimsGetter(User);
             var result = await inventoryMutationService.UpdateBatch(batchId, dto, claims);
@@ -87,7 +77,7 @@ namespace InventorySystemBackend.Controllers
         // THIS IS NOT USED CURRENTLY
         /* 
         [HttpPost("")]
-        public async Task<IActionResult> AddInventory(AddInventoryDTO dto)
+        public async Task<IActionResult> AddNewInventory(AddInventoryDTO dto)
         {
             var claims = new ClaimsGetter(User);
             var result = await inventoryMutationService.AddInventory(dto, claims);

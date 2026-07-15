@@ -22,7 +22,7 @@ namespace InventorySystemBackend.Controllers
             this.transactionDisplayService = transactionDisplayService;
         }
 
-        [HttpGet("displayTransactions")]
+        [HttpGet("")]
         public async Task<IActionResult> DisplayTransactions([FromQuery] TransactionFilterDTO filter)
         {
             var claims = new ClaimsGetter(User);
@@ -33,7 +33,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpGet("generatePDF")]
+        [HttpGet("pdf")]
         public async Task<IActionResult> GenerateTransactionPDF([FromQuery] TransactionFilterDTO filter)
         {
             var claims = new ClaimsGetter(User);

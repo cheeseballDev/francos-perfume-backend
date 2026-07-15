@@ -2,11 +2,11 @@
 {
     public class TransactionFilterDTO
     {
-        public int page { get; set; } = 1;
-        public int pageSize { get; set; } = 20;
-        public string? search { get; set; }
-        public DateTime? fromDate { get; set; }
-        public DateTime? toDate { get; set; }
-        public int? processedBy { get; set; }
+        public int PageCount { get; set; } = 1;
+        public int PageSize { get; set; } = 20;
+        public string? Search { get; set; }
+        public DateTime? FromDate { get; set; }
+        public DateTime? ToDate { get; set; }
+        public int? ProcessedBy { get; set; }
     }
 }

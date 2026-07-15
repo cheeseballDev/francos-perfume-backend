@@ -22,47 +22,47 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     p.product_status == null)
                 .AsQueryable();
 
-            if (!string.IsNullOrWhiteSpace(filter.search))
+            if (!string.IsNullOrWhiteSpace(filter.Search))
             {
                 query = query.Where(p =>
-                    EF.Functions.Like(p.product_display_id, $"%{filter.search}%") ||
-                    EF.Functions.Like(p.product_name, $"%{filter.search}%") ||
-                    EF.Functions.Like(p.product_barcode, $"%{filter.search}%"));
+                    EF.Functions.Like(p.product_display_id, $"%{filter.Search}%") ||
+                    EF.Functions.Like(p.product_name, $"%{filter.Search}%") ||
+                    EF.Functions.Like(p.product_barcode, $"%{filter.Search}%"));
             }
 
-            if (!string.IsNullOrWhiteSpace(filter.product_type))
+            if (!string.IsNullOrWhiteSpace(filter.ProductType))
             {
                 query = query.Where(p =>
-                    p.product_type.ToLower() == filter.product_type.ToLower());
+                    p.product_type.ToLower() == filter.ProductType.ToLower());
             }
 
-            if (!string.IsNullOrWhiteSpace(filter.product_gender))
+            if (!string.IsNullOrWhiteSpace(filter.ProductGender))
             {
                 query = query.Where(p =>
-                    p.product_gender.ToLower() == filter.product_gender.ToLower());
+                    p.product_gender.ToLower() == filter.ProductGender.ToLower());
             }
 
-            if (filter.fromDate.HasValue)
+            if (filter.FromDate.HasValue)
             {
                 query = query.Where(p =>
-                    p.product_date_created >= filter.fromDate.Value);
+                    p.product_date_created >= filter.FromDate.Value);
             }
 
-            if (filter.toDate.HasValue)
+            if (filter.ToDate.HasValue)
             {
                 query = query.Where(p =>
-                    p.product_date_created <= filter.toDate.Value);
+                    p.product_date_created <= filter.ToDate.Value);
             }
 
             var totalProducts = await query.CountAsync();
 
             var totalProductsPages = (int)Math.Ceiling(
-                totalProducts / (double)filter.pageSize);
+                totalProducts / (double)filter.PageSize);
 
             var allProducts = await query
                 .OrderByDescending(p => p.product_date_created)
-                .Skip((filter.page - 1) * filter.pageSize)
-                .Take(filter.pageSize)
+                .Skip((filter.PageCount - 1) * filter.PageSize)
+                .Take(filter.PageSize)
                 .ToListAsync();
 
             var totalStock = await dbContext.InventoryBatchItems
@@ -78,25 +78,25 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             var data = allProducts.Select(p => new DisplayProductDTO
             {
-                product_id = p.product_id,
-                product_display_id = p.product_display_id,
-                product_name = p.product_name,
-                product_type = p.product_type,
-                product_gender = p.product_gender,
-                product_barcode = p.product_barcode,
-                product_date_created = p.product_date_created,
-                product_description = p.product_description,
-                product_price = p.product_price,
-                product_image_url = p.product_image_url,
-                total_stock = totalStock.GetValueOrDefault(p.product_id, 0)
+                ProductId = p.product_id,
+                ProductDisplayId = p.product_display_id,
+                ProductName = p.product_name,
+                ProductType = p.product_type,
+                ProductGender = p.product_gender,
+                ProductBarcode = p.product_barcode,
+                ProductDateCreated = p.product_date_created,
+                ProductDescription = p.product_description,
+                ProductPrice = p.product_price,
+                ProductImageUrl = p.product_image_url,
+                TotalStock = totalStock.GetValueOrDefault(p.product_id, 0)
             }).ToList();
 
             return ServiceResult.Ok(new
             {
                 totalProducts,
                 totalProductsPages,
-                filter.page,
-                filter.pageSize,
+                filter.PageCount,
+                filter.PageSize,
                 data
             });
         }
@@ -107,16 +107,16 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .Where(i => i.product_id == id)
                 .Select(i => new DisplayProductDTO
                 {
-                    product_id = i.product_id,
-                    product_display_id = i.product_display_id,
-                    product_name = i.product_name,
-                    product_type = i.product_type,
-                    product_gender = i.product_gender,
-                    product_barcode = i.product_barcode,
-                    product_date_created = i.product_date_created,
-                    product_description = i.product_description,
-                    product_price = i.product_price,
-                    product_image_url = i.product_image_url
+                    ProductId = i.product_id,
+                    ProductDisplayId = i.product_display_id,
+                    ProductName = i.product_name,
+                    ProductType = i.product_type,
+                    ProductGender = i.product_gender,
+                    ProductBarcode = i.product_barcode,
+                    ProductDateCreated = i.product_date_created,
+                    ProductDescription = i.product_description,
+                    ProductPrice = i.product_price,
+                    ProductImageUrl = i.product_image_url
                 })
                 .FirstOrDefaultAsync();
 
