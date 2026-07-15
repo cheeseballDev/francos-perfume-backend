@@ -31,66 +31,68 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     r.to_branch_id == Convert.ToInt32(claims.branchId));
             }
 
-            if (!string.IsNullOrWhiteSpace(filter.search))
+            if (!string.IsNullOrWhiteSpace(filter.Search))
             {
                 query = query.Where(r =>
-                    EF.Functions.Like(r.request_display_id, $"%{filter.search}%") ||
-                    EF.Functions.Like(r.request_status, $"%{filter.search}%") ||
-                    r.RequestItems.Any(ri => EF.Functions.Like(ri.Product.product_name, $"%{filter.search}%") ||
-                    EF.Functions.Like(r.request_message, $"%{filter.search}%")));
+                    EF.Functions.Like(r.request_display_id, $"%{filter.Search}%") ||
+                    EF.Functions.Like(r.request_status, $"%{filter.Search}%") ||
+                    r.RequestItems.Any(ri => EF.Functions.Like(ri.Product.product_name, $"%{filter.Search}%") ||
+                    EF.Functions.Like(r.request_message, $"%{filter.Search}%")));
             }
 
-            if (filter.fromDate.HasValue)
+            if (filter.FromDate.HasValue)
             {
                 query = query.Where(r =>
-                    r.request_date_submitted >= filter.fromDate.Value);
+                    r.request_date_submitted >= filter.FromDate.Value);
             }
 
-            if (filter.toDate.HasValue)
+            if (filter.ToDate.HasValue)
             {
                 query = query.Where(r =>
-                    r.request_date_submitted <= filter.toDate.Value);
+                    r.request_date_submitted <= filter.ToDate.Value);
             }
 
-            if (!string.IsNullOrWhiteSpace(filter.status))
+            if (!string.IsNullOrWhiteSpace(filter.Status))
             {
                 query = query.Where(r =>
-                    r.request_status == filter.status);
+                    r.request_status == filter.Status);
             }
 
-            if (!string.IsNullOrWhiteSpace(filter.direction))
+            if (!string.IsNullOrWhiteSpace(filter.Direction))
             {
-                if (filter.direction == "INBOUND")
+                if (filter.Direction == "INBOUND")
                 {
                     query = query.Where(r => r.to_branch_id == Convert.ToInt32(claims.branchId));
                 }
-                else if (filter.direction == "OUTBOUND")
+                else if (filter.Direction == "OUTBOUND")
                 {
                     query = query.Where(r => r.from_branch_id == Convert.ToInt32(claims.branchId));
                 }
             }
 
             var totalRequests = await query.CountAsync();
+
             var totalPages = (int)Math.Ceiling(
-                totalRequests / (double)filter.pageSize);
+                totalRequests / (double)filter.PageSize);
+
             var data = await query
                 .OrderByDescending(r => r.request_date_submitted)
-                .Skip((filter.page - 1) * filter.pageSize)
-                .Take(filter.pageSize)
+                .Skip((filter.Page - 1) * filter.PageSize)
+                .Take(filter.PageSize)
                 .Select(r => new DisplayRequestDTO
                 {
-                    request_id = r.request_id,
-                    request_display_id = r.request_display_id,
-                    from_branch_id = r.from_branch_id,
-                    to_branch_id = r.to_branch_id,
-                    requested_from = r.FromBranch != null ? r.FromBranch.branch_location : "Unknown",
-                    delivered_to = r.ToBranch != null ? r.ToBranch.branch_location : "Unknown",
-                    employee_display_id = r.Employee != null ? r.Employee.employee_display_id : "Unknown",
-                    request_status = r.request_status,
-                    request_message = r.request_message,
-                    request_comment = r.request_comment,
-                    request_date_submitted = r.request_date_submitted,
-                    item_count = r.RequestItems.Count
+                    RequestId = r.request_id,
+                    RequestDisplayId = r.request_display_id,
+                    FromBranchId = r.from_branch_id,
+                    ToBranchId = r.to_branch_id,
+                    RequestedFrom = r.FromBranch != null ? r.FromBranch.branch_location : "Unknown",
+                    DeliveredTo = r.ToBranch != null ? r.ToBranch.branch_location : "Unknown",
+                    EmployeeDisplayId = r.Employee != null ? r.Employee.employee_display_id : "Unknown",
+                    RequestStatus = r.request_status,
+                    RequestMessage = r.request_message,
+                    RequestComment = r.request_comment,
+                    RequestDateSubmitted = r.request_date_submitted,
+                    ItemCount = r.RequestItems.Count
                 })
                 .ToListAsync();
 
@@ -98,8 +100,8 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             {
                 totalRequests,
                 totalPages,
-                filter.page,
-                filter.pageSize,
+                filter.Page,
+                filter.PageSize,
                 data
             });
         }
@@ -123,40 +125,40 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
                 var result = new DisplayRequestDetailsDTO
                 {
-                    request_id = request.request_id,
-                    request_display_id = request.request_display_id,
-                    from_branch_id = request.from_branch_id,
-                    to_branch_id = request.to_branch_id,
-                    requested_from = request.FromBranch != null ? request.FromBranch.branch_location : "Unknown",
-                    delivered_to = request.ToBranch != null ? request.ToBranch.branch_location : "Unknown",
-                    employee_display_id = request.Employee != null ? request.Employee.employee_display_id : "Unknown",
-                    request_status = request.request_status,
-                    request_message = request.request_message,
-                    request_comment = request.request_comment,
-                    request_date_submitted = request.request_date_submitted,
+                    RequestId = request.request_id,
+                    RequestDisplayId = request.request_display_id,
+                    FromBranchId = request.from_branch_id,
+                    ToBranchId = request.to_branch_id,
+                    RequestedFrom = request.FromBranch != null ? request.FromBranch.branch_location : "Unknown",
+                    DeliveredTo = request.ToBranch != null ? request.ToBranch.branch_location : "Unknown",
+                    EmployeeDisplayId = request.Employee != null ? request.Employee.employee_display_id : "Unknown",
+                    RequestStatus = request.request_status,
+                    RequestMessage = request.request_message,
+                    RequestComment = request.request_comment,
+                    RequestDateSubmitted = request.request_date_submitted,
 
-                    items = request.RequestItems
+                    Items = request.RequestItems
                         .Select(i => new DisplayRequestItemDetailsDTO
                         {
-                            request_item_id = i.request_item_id,
-                            product_display_id = i.Product != null ? i.Product.product_display_id : "Unknown",
-                            product_name = i.Product != null ? i.Product.product_name : "Unknown",
-                            requested_qty = i.requested_qty,
-                            received_qty = i.received_qty,
-                            item_status = i.item_status,
-                            remarks = i.remarks
+                            RequestItemId = i.request_item_id,
+                            ProductDisplayId = i.Product != null ? i.Product.product_display_id : "Unknown",
+                            ProductName = i.Product != null ? i.Product.product_name : "Unknown",
+                            RequestedQty = i.requested_qty,
+                            ReceivedQty = i.received_qty,
+                            ItemStatus = i.item_status,
+                            Remarks = i.remarks
                         })
                         .ToList(),
 
-                    approvals = request.RequestApprovals
+                    Approvals = request.RequestApprovals
                         .OrderBy(a => a.approval_order)
                         .Select(a => new DisplayRequestApprovalDetailsDTO
                         {
-                            stage = a.stage,
-                            status = a.status,
-                            remarks = a.remarks,
-                            approved_at = a.approved_at,
-                            approver = a.ApproverId != null ? a.ApproverId.employee_display_id : null
+                            Stage = a.stage,
+                            Status = a.status,
+                            Remarks = a.remarks,
+                            ApprovedAt = a.approved_at,
+                            Approver = a.ApproverId != null ? a.ApproverId.employee_display_id : null
                         })
                         .ToList()
                 };

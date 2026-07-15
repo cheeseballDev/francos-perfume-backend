@@ -50,13 +50,13 @@ namespace InventorySystemBackend.Services.TransactionServices
 
                     foreach (var t in transactionList)
                     {
-                        table.Cell().Text(t.sales_order_id);
-                        table.Cell().Text(t.processed_by);
-                        table.Cell().Text(t.transaction_date.ToString("yyyy-MM-dd"));
-                        table.Cell().Text(t.amount.ToString("N2"));
+                        table.Cell().Text(t.SalesOrderId);
+                        table.Cell().Text(t.ProcessedBy);
+                        table.Cell().Text(t.TransactionDate.ToString("yyyy-MM-dd"));
+                        table.Cell().Text(t.Amount.ToString("N2"));
 
                         var itemsText = string.Join(", ",
-                            t.product_list.Select(i => $"{i.product_name} (x{i.qty})"));
+                            t.ProductList.Select(i => $"{i.ProductName} (x{i.Qty})"));
 
                         table.Cell().Text(itemsText);
                     }

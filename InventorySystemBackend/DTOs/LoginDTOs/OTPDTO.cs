@@ -2,7 +2,7 @@
 {
     public class OTPDTO
     {
-        public string? email { get; set; }
-        public string? otp { get; set; }
+        public string? Email { get; set; }
+        public string? Otp { get; set; }
     }
 }

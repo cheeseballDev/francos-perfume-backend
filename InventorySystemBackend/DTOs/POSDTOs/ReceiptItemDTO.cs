@@ -2,9 +2,9 @@
 {
     public class ReceiptItemDTO
     {
-        public string product_name { get; set; } = string.Empty;
-        public int quantity { get; set; }
-        public decimal unit_price { get; set; }
-        public decimal total_price { get; set; }
+        public string ProductName { get; set; } = string.Empty;
+        public int Quantity { get; set; }
+        public decimal UnitPrice { get; set; }
+        public decimal TotalPrice { get; set; }
     }
 }

@@ -2,11 +2,11 @@
 {
     public class DisplayTransactionDTO
     {
-        public string sales_order_id { get; set; }
-        public List<TransactionItemDTO> product_list { get; set; }
-        public string processed_by { get; set; }
-        public decimal amount { get; set; }
-        public DateTime transaction_date { get; set; }
-        public string? discount_name {  get; set; }
+        public string SalesOrderId { get; set; }
+        public List<TransactionItemDTO> ProductList { get; set; }
+        public string ProcessedBy { get; set; }
+        public decimal Amount { get; set; }
+        public DateTime TransactionDate { get; set; }
+        public string? DiscountName { get; set; }
     }
 }

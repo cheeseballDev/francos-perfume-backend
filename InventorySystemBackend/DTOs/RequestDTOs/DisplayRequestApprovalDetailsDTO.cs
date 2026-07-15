@@ -2,13 +2,13 @@
 {
     public class DisplayRequestApprovalDetailsDTO
     {
-        public string stage { get; set; }
-        public string status { get; set; }
+        public string Stage { get; set; }
+        public string Status { get; set; }
 
-        public string? remarks { get; set; }
+        public string? Remarks { get; set; }
 
-        public DateTime? approved_at { get; set; }
+        public DateTime? ApprovedAt { get; set; }
 
-        public string? approver { get; set; }
+        public string? Approver { get; set; }
     }
 }

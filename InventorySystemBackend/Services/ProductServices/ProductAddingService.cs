@@ -27,15 +27,15 @@ namespace InventorySystemBackend.Services.ProductServices
 
                 var products = new Products
                 {
-                    product_name = dto.product_name,
-                    product_type = dto.product_type,
-                    product_gender = dto.product_gender,
-                    product_barcode = dto.product_barcode,
+                    product_name = dto.ProductName,
+                    product_type = dto.ProductType,
+                    product_gender = dto.ProductGender,
+                    product_barcode = dto.ProductBarcode,
                     product_date_created = DateTime.UtcNow,
                     product_status = "active",
-                    product_description = dto.product_description,
-                    product_price = dto.product_price,
-                    product_image_url = dto.product_image_url
+                    product_description = dto.ProductDescription,
+                    product_price = dto.ProductPrice,
+                    product_image_url = dto.ProductImageUrl
                 };
 
                 dbContext.Products.Add(products);

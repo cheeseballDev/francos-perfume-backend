@@ -26,23 +26,23 @@ namespace InventorySystemBackend.Services.RequestServices
                 var userRole = claims.role.ToUpper();
 
                 var branches = await dbContext.Branches
-                    .Where(b => b.branch_id == dto.from_branch || b.branch_id == dto.to_branch)
+                    .Where(b => b.branch_id == dto.FromBranch || b.branch_id == dto.ToBranch)
                     .ToListAsync();
 
-                var fromBranch = branches.FirstOrDefault(b => b.branch_id == dto.from_branch);
+                var fromBranch = branches.FirstOrDefault(b => b.branch_id == dto.FromBranch);
                 if (fromBranch == null)
                     return ServiceResult.Fail("Source branch not found");
 
-                var toBranch = branches.FirstOrDefault(b => b.branch_id == dto.to_branch);
+                var toBranch = branches.FirstOrDefault(b => b.branch_id == dto.ToBranch);
                 if (toBranch == null)
                     return ServiceResult.Fail("Destination branch not found");
 
-                var productIds = dto.items.Select(i => i.product_id).ToList();
+                var productIds = dto.Items.Select(i => i.ProductId).ToList();
 
                 var inventoryTotals = await dbContext.InventoryBatchItems
                     .Where(b =>
                         productIds.Contains(b.product_id) &&
-                        b.InventoryBatch.branch_id == dto.from_branch)
+                        b.InventoryBatch.branch_id == dto.FromBranch)
                     .GroupBy(b => b.product_id)
                     .Select(g => new
                     {
@@ -51,25 +51,25 @@ namespace InventorySystemBackend.Services.RequestServices
                     })
                     .ToDictionaryAsync(x => x.ProductId, x => x.TotalQty);
 
-                foreach (var item in dto.items)
+                foreach (var item in dto.Items)
                 {
-                    inventoryTotals.TryGetValue(item.product_id, out var availableQty);
+                    inventoryTotals.TryGetValue(item.ProductId, out var availableQty);
 
-                    if (availableQty < item.requested_qty)
+                    if (availableQty < item.RequestedQty)
                     {
                         return ServiceResult.Fail(
-                            $"Insufficient quantity for Product ID {item.product_id}"
+                            $"Insufficient quantity for Product ID {item.ProductId}"
                         );
                     }
                 }
 
                 var request = new Requests
                 {
-                    from_branch_id = dto.from_branch,
-                    to_branch_id = dto.to_branch,
+                    from_branch_id = dto.FromBranch,
+                    to_branch_id = dto.ToBranch,
                     employee_id = userId,
                     request_status = "PENDING",
-                    request_message = dto.request_message,
+                    request_message = dto.RequestMessage,
                     request_comment = null,
                     from_branch_name = fromBranch.branch_location,
                     to_branch_name = toBranch.branch_location,
@@ -79,11 +79,11 @@ namespace InventorySystemBackend.Services.RequestServices
                 dbContext.Requests.Add(request);
                 await dbContext.SaveChangesAsync();
 
-                var requestItems = dto.items.Select(item => new RequestItems
+                var requestItems = dto.Items.Select(item => new RequestItems
                 {
                     request_id = request.request_id,
-                    product_id = item.product_id,
-                    requested_qty = item.requested_qty,
+                    product_id = item.ProductId,
+                    requested_qty = item.RequestedQty,
                     received_qty = 0,
                     item_status = "PENDING"
                 }).ToList();

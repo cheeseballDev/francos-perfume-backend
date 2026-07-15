@@ -15,53 +15,54 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             this.dbContext = dbContext;
         }
 
-        public async Task<ServiceResult> DisplayAuditLog(AuditLogFilterDTO filter)
+
+    public async Task<ServiceResult> DisplayAuditLog(AuditLogFilterDTO filter)
         {
             var query = dbContext.AuditLogs.AsQueryable();
 
-            if (!string.IsNullOrWhiteSpace(filter.search))
+            if (!string.IsNullOrWhiteSpace(filter.Search))
             {
                 query = query.Where(a =>
-                    EF.Functions.Like(a.log_display_id, $"%{filter.search}%") ||
-                    EF.Functions.Like(a.employee_display_id, $"%{filter.search}%") ||
-                    EF.Functions.Like(a.log_action, $"%{filter.search}%"));
+                    EF.Functions.Like(a.log_display_id, $"%{filter.Search}%") ||
+                    EF.Functions.Like(a.employee_display_id, $"%{filter.Search}%") ||
+                    EF.Functions.Like(a.log_action, $"%{filter.Search}%"));
             }
 
-            if (!string.IsNullOrWhiteSpace(filter.module))
+            if (!string.IsNullOrWhiteSpace(filter.Module))
             {
-                query = query.Where(a => a.log_module == filter.module);
+                query = query.Where(a => a.log_module == filter.Module);
             }
 
-            if (filter.fromDate.HasValue)
-            {
-                query = query.Where(a =>
-                    a.log_timestamp >= filter.fromDate.Value);
-            }
-
-            if (filter.toDate.HasValue)
+            if (filter.FromDate.HasValue)
             {
                 query = query.Where(a =>
-                    a.log_timestamp <= filter.toDate.Value);
+                    a.log_timestamp >= filter.FromDate.Value);
+            }
+
+            if (filter.ToDate.HasValue)
+            {
+                query = query.Where(a =>
+                    a.log_timestamp <= filter.ToDate.Value);
             }
 
             var totalAuditLogs = await query.CountAsync();
 
             var totalAuditPages = (int)Math.Ceiling(
-                totalAuditLogs / (double)filter.pageSize);
+                totalAuditLogs / (double)filter.PageSize);
 
             var data = await query
                 .OrderByDescending(a => a.log_timestamp)
-                .Skip((filter.page - 1) * filter.pageSize)
-                .Take(filter.pageSize)
+                .Skip((filter.Page - 1) * filter.PageSize)
+                .Take(filter.PageSize)
                 .Select(a => new AuditLogDisplayDTO
                 {
-                    log_id = a.log_id,
-                    log_display_id = a.log_display_id,
-                    employee_display_id = a.employee_display_id,
-                    branch_display_id = a.branch_display_id,
-                    log_action = a.log_action,
-                    log_module = a.log_module,
-                    log_timestamp = a.log_timestamp
+                    LogId = a.log_id,
+                    LogDisplayId = a.log_display_id,
+                    EmployeeDisplayId = a.employee_display_id,
+                    BranchDisplayId = a.branch_display_id,
+                    LogAction = a.log_action,
+                    LogModule = a.log_module,
+                    LogTimestamp = a.log_timestamp
                 })
                 .ToListAsync();
 
@@ -69,8 +70,8 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             {
                 totalAuditLogs,
                 totalAuditPages,
-                filter.page,
-                filter.pageSize,
+                filter.Page,
+                filter.PageSize,
                 data
             });
         }
@@ -81,13 +82,13 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .Where(a => a.log_id == id)
                 .Select(a => new AuditLogDisplayDTO
                 {
-                    log_id = a.log_id,
-                    log_display_id = a.log_display_id,
-                    employee_display_id = a.employee_display_id,
-                    branch_display_id = a.branch_display_id,
-                    log_action = a.log_action,
-                    log_module = a.log_module,
-                    log_timestamp = a.log_timestamp
+                    LogId = a.log_id,
+                    LogDisplayId = a.log_display_id,
+                    EmployeeDisplayId = a.employee_display_id,
+                    BranchDisplayId = a.branch_display_id,
+                    LogAction = a.log_action,
+                    LogModule = a.log_module,
+                    LogTimestamp = a.log_timestamp
                 })
                 .FirstOrDefaultAsync();
             if (auditLog == null)

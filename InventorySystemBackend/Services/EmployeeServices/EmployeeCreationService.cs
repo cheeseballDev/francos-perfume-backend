@@ -27,11 +27,11 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 var userBranch = claims.branchDisplayId;
 
 
-                if (await dbContext.EmployeeAuths.AnyAsync(x => x.email == dto.email))
+                if (await dbContext.EmployeeAuths.AnyAsync(x => x.email == dto.Email))
                     return ServiceResult.Fail("Email already exists");
 
                 var branch = await dbContext.Branches
-                    .FirstOrDefaultAsync(b => b.branch_id == dto.branch_id);
+                    .FirstOrDefaultAsync(b => b.branch_id == dto.BranchId);
 
                 if (branch == null)
                 {
@@ -40,17 +40,17 @@ namespace InventorySystemBackend.Services.EmployeeServices
 
                 var employee = new EmployeeProfiles
                 {
-                    branch_id = dto.branch_id,
-                    contact_number = dto.contact_number,
-                    address = dto.address,
-                    employee_shift = dto.employee_shift,
-                    employee_image_url = dto.employee_image_url,
-                    employee_full_name = $"{dto.first_name.Trim()} {dto.middle_name?.Trim()} {dto.last_name.Trim()}".Replace("  ", " "),
+                    branch_id = dto.BranchId,
+                    contact_number = dto.ContactNumber,
+                    address = dto.Address,
+                    employee_shift = dto.EmployeeShift,
+                    employee_image_url = dto.EmployeeImageUrl,
+                    employee_full_name = $"{dto.FirstName.Trim()} {dto.MiddleName?.Trim()} {dto.LastName.Trim()}".Replace("  ", " "),
 
                     // --- ADD THESE EXACT LINES ---
-                    first_name = dto.first_name,
-                    last_name = dto.last_name,
-                    middle_name = dto.middle_name,
+                    first_name = dto.FirstName,
+                    last_name = dto.LastName,
+                    middle_name = dto.MiddleName,
                     branch_display_id = branch.branch_display_id // Assuming you queried 'branch' above this
                 };
 
@@ -64,11 +64,11 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 var auth = new EmployeeAuths
                 {
                     employee_id = employee.employee_id,
-                    email = dto.email,
+                    email = dto.Email,
                     password_hash = hashedPassword,
                     password_status = "temporary",
                     auth_provider = "local",
-                    employee_role = dto.employee_role,
+                    employee_role = dto.EmployeeRole,
                     account_status = "active",
                     created_at = DateTime.UtcNow
                 };

@@ -47,7 +47,7 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 dbContext.InventoryBatch.Add(batch);
                 await dbContext.SaveChangesAsync();
 
-                foreach (var item in dto.items)
+                foreach (var item in dto.Items)
                 {
                     var requestItem = delivery.Request.RequestItems
                         .FirstOrDefault(r =>

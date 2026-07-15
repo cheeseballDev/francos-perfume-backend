@@ -17,51 +17,56 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
         public async Task<ServiceResult> DisplayDiscounts(DiscountFilterDTO filter)
         {
             var query = dbContext.Discounts.AsQueryable();
-            if (!string.IsNullOrEmpty(filter.search))
+
+            if (!string.IsNullOrEmpty(filter.Search))
             {
                 query = query.Where(d =>
-                    EF.Functions.Like(d.discount_name, $"%{filter.search}%") ||
-                    EF.Functions.Like(Convert.ToString(d.discount_id), $"%{filter.search}%") ||
-                    EF.Functions.Like(d.discount_prefix, $"%{filter.search}%"));
+                    EF.Functions.Like(d.discount_name, $"%{filter.Search}%") ||
+                    EF.Functions.Like(Convert.ToString(d.discount_id), $"%{filter.Search}%") ||
+                    EF.Functions.Like(d.discount_prefix, $"%{filter.Search}%"));
             }
-            if (filter.fromDate.HasValue)
+
+            if (filter.FromDate.HasValue)
             {
-                query = query.Where(d => d.discount_created >= filter.fromDate.Value);
+                query = query.Where(d => d.discount_created >= filter.FromDate.Value);
             }
-            if (filter.toDate.HasValue)
+
+            if (filter.ToDate.HasValue)
             {
-                query = query.Where(d => d.discount_created <= filter.toDate.Value);
+                query = query.Where(d => d.discount_created <= filter.ToDate.Value);
             }
-            if (!string.IsNullOrEmpty(filter.status))
+
+            if (!string.IsNullOrEmpty(filter.Status))
             {
-                query = query.Where(d => d.discount_status == filter.status);
+                query = query.Where(d => d.discount_status == filter.Status);
             }
 
             var totalDiscounts = await query.CountAsync();
 
             var totalDiscountPages = (int)Math.Ceiling(
-                totalDiscounts / (double)filter.pageSize);
+                totalDiscounts / (double)filter.PageSize);
 
             var data = await query
                 .OrderBy(d => d.discount_id)
-                .Skip((filter.page - 1) * filter.pageSize)
-                .Take(filter.pageSize)
+                .Skip((filter.Page - 1) * filter.PageSize)
+                .Take(filter.PageSize)
                 .Select(d => new DisplayDiscountDTO
                 {
-                    discount_id = d.discount_id,
-                    discount_name = d.discount_name,
-                    discount_percent = d.discount_percent,
-                    discount_amount = d.discount_amount,
-                    discount_status = d.discount_status,
-                    discount_prefix = d.discount_prefix
+                    DiscountId = d.discount_id,
+                    DiscountName = d.discount_name,
+                    DiscountPercent = d.discount_percent,
+                    DiscountAmount = d.discount_amount,
+                    DiscountStatus = d.discount_status,
+                    DiscountPrefix = d.discount_prefix
                 })
                 .ToListAsync();
+
             return ServiceResult.Ok(new
             {
                 totalDiscounts,
                 totalDiscountPages,
-                filter.page,
-                filter.pageSize,
+                filter.Page,
+                filter.PageSize,
                 data
             });
         }
@@ -72,13 +77,13 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .Where(i => i.discount_id == id)
                 .Select(i => new DisplayDiscountDTO
                 {
-                    discount_id = i.discount_id,
-                    discount_name = i.discount_name,
-                    discount_amount = i.discount_amount,
-                    discount_percent = i.discount_percent,
-                    discount_status = i.discount_status,
-                    discount_created = i.discount_created,
-                    discount_prefix = i.discount_prefix
+                    DiscountId = i.discount_id,
+                    DiscountName = i.discount_name,
+                    DiscountAmount = i.discount_amount,
+                    DiscountPercent = i.discount_percent,
+                    DiscountStatus = i.discount_status,
+                    DiscountCreated = i.discount_created,
+                    DiscountPrefix = i.discount_prefix
                 })
                 .FirstOrDefaultAsync();
 

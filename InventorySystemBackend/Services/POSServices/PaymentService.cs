@@ -18,9 +18,9 @@ namespace InventorySystemBackend.Services
             var payment = new Payment
             {
                 sales_order_id = orderId,
-                payment_method = dto.payment_method,
-                amount_paid = dto.amount_paid,
-                change_amount = dto.amount_paid - total,
+                payment_method = dto.PaymentMethod,
+                amount_paid = dto.AmountPaid,
+                change_amount = dto.AmountPaid - total,
                 payment_date = DateTime.UtcNow
             };
 

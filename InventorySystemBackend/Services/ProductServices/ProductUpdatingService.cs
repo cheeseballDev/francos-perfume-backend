@@ -28,13 +28,13 @@ namespace InventorySystemBackend.Services.ProductServices
                 if (products == null)
                     return ServiceResult.Fail("Product not found");
 
-                products.product_name = dto.product_name;
-                products.product_type = dto.product_type;
-                products.product_gender = dto.product_gender;
-                products.product_barcode = dto.product_barcode;
-                products.product_description = dto.product_description;
-                products.product_price = dto.product_price;
-                products.product_image_url = dto.product_image_url;
+                products.product_name = dto.ProductName;
+                products.product_type = dto.ProductType;
+                products.product_gender = dto.ProductGender;
+                products.product_barcode = dto.ProductBarcode;
+                products.product_description = dto.ProductDescription;
+                products.product_price = dto.ProductPrice;
+                products.product_image_url = dto.ProductImageUrl;
 
                 await dbContext.SaveChangesAsync();
 

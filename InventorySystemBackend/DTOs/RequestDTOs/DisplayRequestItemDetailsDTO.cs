@@ -2,15 +2,15 @@
 {
     public class DisplayRequestItemDetailsDTO
     {
-        public int request_item_id { get; set; }
+        public int RequestItemId { get; set; }
 
-        public string product_display_id { get; set; }
-        public string product_name { get; set; }
+        public string ProductDisplayId { get; set; }
+        public string ProductName { get; set; }
 
-        public int requested_qty { get; set; }
-        public int received_qty { get; set; }
+        public int RequestedQty { get; set; }
+        public int ReceivedQty { get; set; }
 
-        public string item_status { get; set; }
-        public string? remarks { get; set; }
+        public string ItemStatus { get; set; }
+        public string? Remarks { get; set; }
     }
 }

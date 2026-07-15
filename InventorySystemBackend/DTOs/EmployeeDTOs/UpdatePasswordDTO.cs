@@ -2,6 +2,6 @@
 {
     public class UpdatePasswordDTO
     {
-        public required string new_password { get; set; }
+        public required string NewPassword { get; set; }
     }
 }

@@ -39,15 +39,15 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             var data = transactions.Select(i => new DisplayTransactionDTO
             {
-                sales_order_id = i.sales_order_display_id ?? "Unknown",
-                processed_by = i.Employee?.employee_full_name ?? "Unknown",
-                transaction_date = i.sales_timestamp,
-                amount = i.total_amount,
-                discount_name = i.Payments.FirstOrDefault()?.discount_name ?? "N/A",
-                product_list = i.Items.Select(item => new TransactionItemDTO
+                SalesOrderId = i.sales_order_display_id ?? "Unknown",
+                ProcessedBy = i.Employee?.employee_full_name ?? "Unknown",
+                TransactionDate = i.sales_timestamp,
+                Amount = i.total_amount,
+                DiscountName = i.Payments.FirstOrDefault()?.discount_name ?? "N/A",
+                ProductList = i.Items.Select(item => new TransactionItemDTO
                 {
-                    product_name = item.Products?.product_name ?? "Unknown",
-                    qty = item.quantity
+                    ProductName = item.Products?.product_name ?? "Unknown",
+                    Qty = item.quantity
                 }).ToList()
             }).ToList();
 
@@ -101,15 +101,15 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             var data = transactions.Select(i => new DisplayTransactionDTO
             {
-                sales_order_id = i.sales_order_display_id ?? "Unknown",
-                processed_by = i.Employee?.employee_full_name ?? "Unknown",
-                transaction_date = i.sales_timestamp,
-                amount = i.total_amount,
-                discount_name = i.Payments.FirstOrDefault()?.discount_name ?? "N/A",
-                product_list = i.Items.Select(item => new TransactionItemDTO
+                SalesOrderId = i.sales_order_display_id ?? "Unknown",
+                ProcessedBy = i.Employee?.employee_full_name ?? "Unknown",
+                TransactionDate = i.sales_timestamp,
+                Amount = i.total_amount,
+                DiscountName = i.Payments.FirstOrDefault()?.discount_name ?? "N/A",
+                ProductList = i.Items.Select(item => new TransactionItemDTO
                 {
-                    product_name = item.Products?.product_name ?? "Unknown",
-                    qty = item.quantity
+                    ProductName = item.Products?.product_name ?? "Unknown",
+                    Qty = item.quantity
                 }).ToList()
             }).ToList();
 

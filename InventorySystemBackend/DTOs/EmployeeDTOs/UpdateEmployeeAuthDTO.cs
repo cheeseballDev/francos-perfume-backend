@@ -2,8 +2,8 @@
 {
     public class UpdateEmployeeAuthDTO
     {
-        public required string email { get; set; }
-        public required string employee_role { get; set; }
-        public required string password_status { get; set; }
+        public required string Email { get; set; }
+        public required string EmployeeRole { get; set; }
+        public required string PasswordStatus { get; set; }
     }
 }

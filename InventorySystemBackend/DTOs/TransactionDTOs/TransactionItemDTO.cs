@@ -2,7 +2,7 @@
 {
     public class TransactionItemDTO
     {
-        public string product_name { get; set; }
-        public int qty { get; set; }
+        public string ProductName { get; set; }
+        public int Qty { get; set; }
     }
 }

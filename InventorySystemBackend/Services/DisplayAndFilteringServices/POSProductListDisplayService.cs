@@ -41,33 +41,33 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 into g
                 select new POSItemDisplayDTO
                 {
-                    product_id = g.Key.product_id,
-                    product_name = g.Key.product_name,
-                    product_type = g.Key.product_type,
-                    product_gender = g.Key.product_gender,
-                    product_price = g.Key.product_price,
-                    product_image_url = g.Key.product_image_url,
-                    product_qty = g.Sum(x => x.quantity)
+                    ProductId = g.Key.product_id,
+                    ProductName = g.Key.product_name,
+                    ProductType = g.Key.product_type,
+                    ProductGender = g.Key.product_gender,
+                    ProductPrice = g.Key.product_price,
+                    ProductImageUrl = g.Key.product_image_url,
+                    ProductQty = g.Sum(x => x.quantity)
                 };
 
-            query = query.Where(x => x.product_qty > 0);
+            query = query.Where(x => x.ProductQty > 0);
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
                 query = query.Where(x =>
-                    EF.Functions.Like(x.product_name, $"%{filter.Search}%"));
+                    EF.Functions.Like(x.ProductName, $"%{filter.Search}%"));
             }
 
             if (!string.IsNullOrWhiteSpace(filter.ProductType))
             {
                 query = query.Where(x =>
-                    x.product_type == filter.ProductType);
+                    x.ProductType == filter.ProductType);
             }
 
             if (!string.IsNullOrWhiteSpace(filter.ProductGender))
             {
                 query = query.Where(x =>
-                    x.product_gender == filter.ProductGender);
+                    x.ProductGender == filter.ProductGender);
             }
 
             var totalProducts = await query.CountAsync();
@@ -76,7 +76,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 totalProducts / (double)filter.PageSize);
 
             var data = await query
-                .OrderBy(x => x.product_id)
+                .OrderBy(x => x.ProductId)
                 .Skip((filter.PageCount - 1) * filter.PageSize)
                 .Take(filter.PageSize)
                 .ToListAsync();

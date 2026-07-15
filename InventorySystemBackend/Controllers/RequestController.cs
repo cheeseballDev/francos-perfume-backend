@@ -79,7 +79,7 @@ namespace InventorySystemBackend.Controllers
                 return Unauthorized(new { message = "Authentication failed. Token is missing or invalid." });
 
             var claims = new ClaimsGetter(User);
-            var result = await requestApprovalService.ApproveRequestAsync(requestId, claims, dto.remarks);
+            var result = await requestApprovalService.ApproveRequestAsync(requestId, claims, dto.Remarks);
 
             if (!result.Success)
                 return BadRequest(new { message = result.Message });
@@ -95,7 +95,7 @@ namespace InventorySystemBackend.Controllers
                 return Unauthorized(new { message = "Authentication failed. Token is missing or invalid." });
 
             var claims = new ClaimsGetter(User);
-            var result = await requestApprovalService.RejectRequestAsync(requestId, claims, dto.remarks);
+            var result = await requestApprovalService.RejectRequestAsync(requestId, claims, dto.Remarks);
 
             if (!result.Success)
                 return BadRequest(new { message = result.Message });

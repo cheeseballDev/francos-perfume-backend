@@ -2,20 +2,20 @@
 {
     public class DisplayDeliveryDetailsDTO
     {
-        public int delivery_id { get; set; }
+        public int DeliveryId { get; set; }
 
-        public string delivery_display_id { get; set; }
+        public string DeliveryDisplayId { get; set; }
 
-        public string delivery_status { get; set; }
+        public string DeliveryStatus { get; set; }
 
-        public string direction { get; set; }
+        public string Direction { get; set; }
 
-        public string from_branch_name { get; set; }
+        public string FromBranchName { get; set; }
 
-        public string to_branch_name { get; set; }
+        public string ToBranchName { get; set; }
 
-        public DateTime created_at { get; set; }
+        public DateTime CreatedAt { get; set; }
 
-        public List<DeliveryItemDTO> items { get; set; }
+        public List<DeliveryItemDTO> Items { get; set; }
     }
 }

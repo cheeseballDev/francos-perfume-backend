@@ -16,7 +16,7 @@ namespace InventorySystemBackend.Services
 
         public async Task<(decimal, List<SalesOrderDetail>, string?)> ProcessItems(List<SalesOrderItemDTO> items, int branchId, int orderId)
         {
-            var productIds = items.Select(i => i.product_id).ToList();
+            var productIds = items.Select(i => i.ProductId).ToList();
 
             var products = await dbContext.Products
                 .Where(p => productIds.Contains(p.product_id))
@@ -31,20 +31,20 @@ namespace InventorySystemBackend.Services
 
             foreach (var item in items)
             {
-                if (!products.ContainsKey(item.product_id))
+                if (!products.ContainsKey(item.ProductId))
                     return (0, null, "Product does not exist");
 
-                if (!inventories.ContainsKey(item.product_id))
+                if (!inventories.ContainsKey(item.ProductId))
                     return (0, null, "Item not in inventory");
 
-                var product = products[item.product_id];
+                var product = products[item.ProductId];
 
-                var remainingQty = item.quantity;
+                var remainingQty = item.Quantity;
 
                 var batchItems = await dbContext.InventoryBatchItems
                     .Include(b => b.InventoryBatch)
                     .Where(b =>
-                        b.product_id == item.product_id &&
+                        b.product_id == item.ProductId &&
                         b.InventoryBatch.branch_id == branchId &&
                         b.quantity > 0)
                     .OrderBy(b => b.created_at)
@@ -52,7 +52,7 @@ namespace InventorySystemBackend.Services
 
                 var totalBatchQty = batchItems.Sum(b => b.quantity);
 
-                if (totalBatchQty < item.quantity)
+                if (totalBatchQty < item.Quantity)
                     return (0, null, "Insufficient batch stock");
 
                 foreach (var batch in batchItems)
@@ -75,8 +75,8 @@ namespace InventorySystemBackend.Services
                 details.Add(new SalesOrderDetail
                 {
                     sales_order_id = orderId,
-                    product_id = item.product_id,
-                    quantity = item.quantity,
+                    product_id = item.ProductId,
+                    quantity = item.Quantity,
                     unit_price = product.product_price
                 });
             }

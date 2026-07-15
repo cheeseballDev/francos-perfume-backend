@@ -15,81 +15,93 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
         public async Task<ServiceResult> DisplayDeliveries(DeliveryFilterDTO filter, ClaimsGetter claims)
         {
             var query = dbContext.Deliveries.AsQueryable();
+
             if (claims.role != "owner")
             {
                 query = query.Where(d =>
                     d.from_branch_id == Convert.ToInt32(claims.branchId) ||
                     d.to_branch_id == Convert.ToInt32(claims.branchId));
             }
-            if (!string.IsNullOrWhiteSpace(filter.search))
+
+            if (!string.IsNullOrWhiteSpace(filter.Search))
             {
                 query = query.Where(d =>
-                    EF.Functions.Like(d.delivery_display_id, $"%{filter.search}%") ||
-                    EF.Functions.Like(d.Product.product_name, $"%{filter.search}%") ||
-                    EF.Functions.Like(d.delivery_status, $"%{filter.search}%"));
+                    EF.Functions.Like(d.delivery_display_id, $"%{filter.Search}%") ||
+                    EF.Functions.Like(d.Product.product_name, $"%{filter.Search}%") ||
+                    EF.Functions.Like(d.delivery_status, $"%{filter.Search}%"));
             }
-            if (filter.fromDate.HasValue)
+
+            if (filter.FromDate.HasValue)
             {
                 query = query.Where(d =>
-                    d.created_at >= filter.fromDate.Value);
+                    d.created_at >= filter.FromDate.Value);
             }
-            if (filter.toDate.HasValue)
+
+            if (filter.ToDate.HasValue)
             {
                 query = query.Where(d =>
-                    d.created_at <= filter.toDate.Value);
+                    d.created_at <= filter.ToDate.Value);
             }
-            if(!string.IsNullOrWhiteSpace(filter.fromBranch))
+
+            if (!string.IsNullOrWhiteSpace(filter.FromBranch))
             {
-                query = query.Where(d => d.from_branch == filter.fromBranch);
+                query = query.Where(d => d.from_branch == filter.FromBranch);
             }
-            if(!string.IsNullOrWhiteSpace(filter.toBranch))
+
+            if (!string.IsNullOrWhiteSpace(filter.ToBranch))
             {
-                query = query.Where(d => d.to_branch == filter.toBranch);
+                query = query.Where(d => d.to_branch == filter.ToBranch);
             }
-            if(!string.IsNullOrWhiteSpace(filter.status))
+
+            if (!string.IsNullOrWhiteSpace(filter.Status))
             {
-                query = query.Where(d => d.delivery_status == filter.status);
+                query = query.Where(d => d.delivery_status == filter.Status);
             }
-            if (!string.IsNullOrWhiteSpace(filter.direction))
+
+            if (!string.IsNullOrWhiteSpace(filter.Direction))
             {
-                if (filter.direction == "INBOUND")
+                if (filter.Direction == "INBOUND")
                 {
                     query = query.Where(d => d.to_branch_id == Convert.ToInt32(claims.branchId));
                 }
-                else if (filter.direction == "OUTBOUND")
+                else if (filter.Direction == "OUTBOUND")
                 {
                     query = query.Where(d => d.from_branch_id == Convert.ToInt32(claims.branchId));
                 }
             }
 
             var totalDeliveries = await query.CountAsync();
+
             var totalDeliveryPages = (int)Math.Ceiling(
-                totalDeliveries / (double)filter.pageSize);
+                totalDeliveries / (double)filter.PageSize);
+
             var data = await query
                 .OrderByDescending(d => d.created_at)
-                .Skip((filter.page - 1) * filter.pageSize)
-                .Take(filter.pageSize)
+                .Skip((filter.Page - 1) * filter.PageSize)
+                .Take(filter.PageSize)
                 .Select(d => new DisplayDeliveryDTO
                 {
-                    delivery_id = d.delivery_id,
-                    delivery_display_id = d.delivery_display_id,
-                    direction = d.from_branch_id == Convert.ToInt32(claims.branchId) ? "OUTBOUND" : "INBOUND",
-                    delivery_status = d.delivery_status,
-                    from_branch_name = d.from_branch,
-                    to_branch_name = d.to_branch,
-                    created_at = d.created_at,
-                    item_count = d.DeliveryItems.Count
+                    DeliveryId = d.delivery_id,
+                    DeliveryDisplayId = d.delivery_display_id,
+                    Direction = d.from_branch_id == Convert.ToInt32(claims.branchId) ? "OUTBOUND" : "INBOUND",
+                    DeliveryStatus = d.delivery_status,
+                    FromBranchName = d.from_branch,
+                    ToBranchName = d.to_branch,
+                    CreatedAt = d.created_at,
+                    ItemCount = d.DeliveryItems.Count
                 })
                 .ToListAsync();
+
             return ServiceResult.Ok(new
             {
                 totalDeliveries,
                 totalDeliveryPages,
-                filter.page,
-                filter.pageSize,
-                data       
+                filter.Page,
+                filter.PageSize,
+                data
             });
         }
+
         public async Task<ServiceResult> DisplayDeliveryDetails(int deliveryId, ClaimsGetter claims)
         {
             var delivery = await dbContext.Deliveries
@@ -100,21 +112,21 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 return ServiceResult.Fail("Delivery not found");
             var result = new DisplayDeliveryDetailsDTO
             {
-                delivery_id = delivery.delivery_id,
-                delivery_display_id = delivery.delivery_display_id,
-                delivery_status = delivery.delivery_status,
-                direction = delivery.from_branch_id == Convert.ToInt32(claims.branchId) ? "OUTBOUND" : "INBOUND",
-                from_branch_name = delivery.from_branch,
-                to_branch_name = delivery.to_branch,
-                created_at = delivery.created_at,
-                items = delivery.DeliveryItems
+                DeliveryId = delivery.delivery_id,
+                DeliveryDisplayId = delivery.delivery_display_id,
+                DeliveryStatus = delivery.delivery_status,
+                Direction = delivery.from_branch_id == Convert.ToInt32(claims.branchId) ? "OUTBOUND" : "INBOUND",
+                FromBranchName = delivery.from_branch,
+                ToBranchName = delivery.to_branch,
+                CreatedAt = delivery.created_at,
+                Items = delivery.DeliveryItems
                     .Select(i => new DeliveryItemDTO
                     {
-                        delivery_item_id = i.delivery_item_id,
-                        product_id = i.product_id,
-                        product_name = i.Product.product_name,
-                        quantity = i.quantity,
-                        status = i.status
+                        DeliveryItemId = i.delivery_item_id,
+                        ProductId = i.product_id,
+                        ProductName = i.Product.product_name,
+                        Quantity = i.quantity,
+                        Status = i.status
                     })
                     .ToList()
             };

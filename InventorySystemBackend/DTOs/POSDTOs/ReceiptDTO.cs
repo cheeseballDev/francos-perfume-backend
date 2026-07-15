@@ -2,24 +2,24 @@
 {
     public class ReceiptDTO
     {
-        public string receipt_number { get; set; } = string.Empty;
-        public DateTime transaction_date { get; set; }
+        public string ReceiptNumber { get; set; } = string.Empty;
+        public DateTime TransactionDate { get; set; }
 
-        public string payment_method { get; set; } = string.Empty;
+        public string PaymentMethod { get; set; } = string.Empty;
 
-        public List<ReceiptItemDTO> items { get; set; } = new();
+        public List<ReceiptItemDTO> Items { get; set; } = new();
 
-        public decimal subtotal { get; set; }
-        public decimal discount_amount { get; set; }
-        public decimal vatable_sales { get; set; }
-        public decimal vat_amount { get; set; }
-        public decimal total { get; set; }
+        public decimal Subtotal { get; set; }
+        public decimal DiscountAmount { get; set; }
+        public decimal VatableSales { get; set; }
+        public decimal VatAmount { get; set; }
+        public decimal Total { get; set; }
 
-        public decimal amount_paid { get; set; }
-        public decimal change { get; set; }
-        public string branch { get; set; } = string.Empty;
-        public string transaction_id {  get; set; } = string.Empty;
-        public string employee_id { get; set; } = string.Empty;
-        public string employee_name { get; set; } = string.Empty;
+        public decimal AmountPaid { get; set; }
+        public decimal Change { get; set; }
+        public string Branch { get; set; } = string.Empty;
+        public string TransactionId { get; set; } = string.Empty;
+        public string EmployeeId { get; set; } = string.Empty;
+        public string EmployeeName { get; set; } = string.Empty;
     }
 }

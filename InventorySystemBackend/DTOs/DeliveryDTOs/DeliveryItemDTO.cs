@@ -2,14 +2,14 @@
 {
     public class DeliveryItemDTO
     {
-        public int delivery_item_id { get; set; }
+        public int DeliveryItemId { get; set; }
 
-        public int product_id { get; set; }
+        public int ProductId { get; set; }
 
-        public string product_name { get; set; }
+        public string ProductName { get; set; }
 
-        public int quantity { get; set; }
+        public int Quantity { get; set; }
 
-        public string status { get; set; }
+        public string Status { get; set; }
     }
 }

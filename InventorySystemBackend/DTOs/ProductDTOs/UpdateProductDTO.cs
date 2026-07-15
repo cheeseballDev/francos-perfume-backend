@@ -2,14 +2,14 @@
 {
     public class UpdateProductDTO
     {
-        public required string product_name { get; set; }
-        public required string product_type { get; set; }
+        public required string ProductName { get; set; }
+        public required string ProductType { get; set; }
 
-        public string? product_note { get; set; }
-        public string? product_gender { get; set; }
-        public required string product_barcode { get; set; }
-        public string? product_description { get; set; }
-        public decimal product_price { get; set; } = 0.0m;
-        public string product_image_url { get; set; } = string.Empty;
+        public string? ProductNote { get; set; }
+        public string? ProductGender { get; set; }
+        public required string ProductBarcode { get; set; }
+        public string? ProductDescription { get; set; }
+        public decimal ProductPrice { get; set; } = 0.0m;
+        public string ProductImageUrl { get; set; } = string.Empty;
     }
 }

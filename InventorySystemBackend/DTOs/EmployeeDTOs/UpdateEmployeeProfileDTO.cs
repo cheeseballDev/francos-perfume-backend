@@ -2,14 +2,13 @@
 {
     public class UpdateEmployeeProfileDTO
     {
-        public int branch_id { get; set; }
-        public string? contact_number { get; set; }
-        public string? address { get; set; }
-        public string? first_name { get; set; }
-        public string? middle_name { get; set; }
-        public string? last_name { get; set; }
-        public string? employee_shift { get; set; }
-        public string? employee_image_url { get; set; }
-
+        public int BranchId { get; set; }
+        public string? ContactNumber { get; set; }
+        public string? Address { get; set; }
+        public string? FirstName { get; set; }
+        public string? MiddleName { get; set; }
+        public string? LastName { get; set; }
+        public string? EmployeeShift { get; set; }
+        public string? EmployeeImageUrl { get; set; }
     }
 }

@@ -29,27 +29,27 @@ namespace InventorySystemBackend.Services.EmployeeServices
                     return ServiceResult.Fail("Employee not found");
 
                 var branch = await dbContext.Branches
-                    .FirstOrDefaultAsync(b => b.branch_id == dto.branch_id);
+                    .FirstOrDefaultAsync(b => b.branch_id == dto.BranchId);
 
                 if (branch == null)
                     return ServiceResult.Fail("Branch not found");
 
                 // Map standard data
-                employee.branch_id = dto.branch_id;
-                employee.contact_number = dto.contact_number;
-                employee.address = dto.address;
-                employee.employee_shift = dto.employee_shift;
-                employee.employee_image_url = dto.employee_image_url;
+                employee.branch_id = dto.BranchId;
+                employee.contact_number = dto.ContactNumber;
+                employee.address = dto.Address;
+                employee.employee_shift = dto.EmployeeShift;
+                employee.employee_image_url = dto.EmployeeImageUrl;
 
                 // Map the newly added physical database columns
-                employee.first_name = dto.first_name;
-                employee.last_name = dto.last_name;
-                employee.middle_name = dto.middle_name;
+                employee.first_name = dto.FirstName;
+                employee.last_name = dto.LastName;
+                employee.middle_name = dto.MiddleName;
                 employee.branch_display_id = branch.branch_display_id;
 
                 // Format the legacy full name string
-                var middle = string.IsNullOrWhiteSpace(dto.middle_name) ? "" : $" {dto.middle_name.Trim()}";
-                employee.employee_full_name = $"{dto.first_name.Trim()}{middle} {dto.last_name.Trim()}";
+                var middle = string.IsNullOrWhiteSpace(dto.MiddleName) ? "" : $" {dto.MiddleName.Trim()}";
+                employee.employee_full_name = $"{dto.FirstName.Trim()}{middle} {dto.LastName.Trim()}";
 
                 await dbContext.SaveChangesAsync();
                 await transaction.CommitAsync();

@@ -35,9 +35,9 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 if (auth == null)
                     return ServiceResult.Fail("Account not found in auth table");
 
-                auth.email = dto.email;
-                auth.employee_role = dto.employee_role;
-                auth.password_status = dto.password_status;
+                auth.email = dto.Email;
+                auth.employee_role = dto.EmployeeRole;
+                auth.password_status = dto.PasswordStatus;
 
                 await dbContext.SaveChangesAsync();
 
@@ -82,7 +82,7 @@ namespace InventorySystemBackend.Services.EmployeeServices
                     return ServiceResult.Fail("Account not found");
 
                 var hasher = new PasswordHasher<object>();
-                auth.password_hash = hasher.HashPassword(null, dto.new_password);
+                auth.password_hash = hasher.HashPassword(null, dto.NewPassword);
                 auth.password_status = "active";
 
                 var audit = new AuditLogs

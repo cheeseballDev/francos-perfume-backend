@@ -28,69 +28,77 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 query = query.Where(i => i.branch_id == Convert.ToInt32(claims.branchId));
             }
 
-            if (!string.IsNullOrEmpty(filter.search))
+            if (!string.IsNullOrEmpty(filter.Search))
             {
                 query = query.Where(i =>
-                    EF.Functions.Like(i.employee_full_name, $"%{filter.search}%") ||
-                    EF.Functions.Like(i.EmployeeAuths.email, $"%{filter.search}%") ||
-                    EF.Functions.Like(i.employee_display_id, $"%{filter.search}%"));
+                    EF.Functions.Like(i.employee_full_name, $"%{filter.Search}%") ||
+                    EF.Functions.Like(i.EmployeeAuths.email, $"%{filter.Search}%") ||
+                    EF.Functions.Like(i.employee_display_id, $"%{filter.Search}%"));
             }
-            if (filter.fromDate.HasValue)
+
+            if (filter.FromDate.HasValue)
             {
-                query = query.Where(i => i.EmployeeAuths.created_at >= filter.fromDate.Value);
+                query = query.Where(i => i.EmployeeAuths.created_at >= filter.FromDate.Value);
             }
-            if (filter.toDate.HasValue)
+
+            if (filter.ToDate.HasValue)
             {
-                query = query.Where(i => i.EmployeeAuths.created_at <= filter.toDate.Value);
+                query = query.Where(i => i.EmployeeAuths.created_at <= filter.ToDate.Value);
             }
-            if (!string.IsNullOrEmpty(filter.status))
+
+            if (!string.IsNullOrEmpty(filter.Status))
             {
-                query = query.Where(i => i.EmployeeAuths.account_status == filter.status);
+                query = query.Where(i => i.EmployeeAuths.account_status == filter.Status);
             }
-            if (!string.IsNullOrEmpty(filter.role))
+
+            if (!string.IsNullOrEmpty(filter.Role))
             {
-                query = query.Where(i => i.EmployeeAuths.employee_role == filter.role);
+                query = query.Where(i => i.EmployeeAuths.employee_role == filter.Role);
             }
-            if (filter.branch.HasValue)
+
+            if (filter.Branch.HasValue)
             {
-                query = query.Where(i => i.Branch.branch_id == filter.branch);
+                query = query.Where(i => i.Branch.branch_id == filter.Branch);
             }
 
             var totalEmployees = await query.CountAsync();
-            var totalEmployeesPages = (int)Math.Ceiling(totalEmployees / (double)filter.pageSize);
+
+            var totalEmployeesPages = (int)Math.Ceiling(
+                totalEmployees / (double)filter.PageSize);
+
             var employees = await query
                 .OrderBy(i => i.employee_id)
-                .Skip((filter.page - 1) * filter.pageSize)
-                .Take(filter.pageSize)
+                .Skip((filter.Page - 1) * filter.PageSize)
+                .Take(filter.PageSize)
                 .ToListAsync();
 
             var data = employees.Select(e => new DisplayEmployeeProfileDTO
             {
-                employee_id = e.employee_id,
-                employee_display_id = e.employee_display_id,
-                branch_id = e.branch_id,
-                branch_display_id = e.Branch?.branch_display_id,
-                employee_full_name = e.employee_full_name,
-                contact_number = e.contact_number,
-                address = e.address,
-                employee_shift = e.employee_shift,
-                account_created = e.account_created,
-                employee_image_url = e.employee_image_url,
+                EmployeeId = e.employee_id,
+                EmployeeDisplayId = e.employee_display_id,
+                BranchId = e.branch_id,
+                BranchDisplayId = e.Branch?.branch_display_id,
+                EmployeeFullName = e.employee_full_name,
+                ContactNumber = e.contact_number,
+                Address = e.address,
+                EmployeeShift = e.employee_shift,
+                AccountCreated = e.account_created,
+                EmployeeImageUrl = e.employee_image_url,
 
                 // MAPPED NEW COLUMNS
-                first_name = e.first_name,
-                last_name = e.last_name,
-                middle_name = e.middle_name,
-                email = e.EmployeeAuths?.email,
-                employee_role = e.EmployeeAuths?.employee_role
+                FirstName = e.first_name,
+                LastName = e.last_name,
+                MiddleName = e.middle_name,
+                Email = e.EmployeeAuths?.email,
+                EmployeeRole = e.EmployeeAuths?.employee_role
             }).ToList();
 
             return ServiceResult.Ok(new
             {
                 totalEmployees,
                 totalEmployeesPages,
-                filter.page,
-                filter.pageSize,
+                filter.Page,
+                filter.PageSize,
                 data
             });
         }
@@ -103,23 +111,23 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .Where(i => i.employee_id == id)
                 .Select(i => new DisplayEmployeeProfileDTO
                 {
-                    employee_id = i.employee_id,
-                    employee_display_id = i.employee_display_id,
-                    branch_id = i.branch_id,
-                    branch_display_id = i.Branch.branch_display_id,
-                    employee_full_name = i.employee_full_name,
-                    contact_number = i.contact_number,
-                    address = i.address,
-                    employee_shift = i.employee_shift,
-                    account_created = i.account_created,
-                    employee_image_url = i.employee_image_url,
+                    EmployeeId = i.employee_id,
+                    EmployeeDisplayId = i.employee_display_id,
+                    BranchId = i.branch_id,
+                    BranchDisplayId = i.Branch.branch_display_id,
+                    EmployeeFullName = i.employee_full_name,
+                    ContactNumber = i.contact_number,
+                    Address = i.address,
+                    EmployeeShift = i.employee_shift,
+                    AccountCreated = i.account_created,
+                    EmployeeImageUrl = i.employee_image_url,
 
                     // MAPPED NEW COLUMNS
-                    first_name = i.first_name,
-                    last_name = i.last_name,
-                    middle_name = i.middle_name,
-                    email = i.EmployeeAuths != null ? i.EmployeeAuths.email : null,
-                    employee_role = i.EmployeeAuths != null ? i.EmployeeAuths.employee_role : null
+                    FirstName = i.first_name,
+                    LastName = i.last_name,
+                    MiddleName = i.middle_name,
+                    Email = i.EmployeeAuths != null ? i.EmployeeAuths.email : null,
+                    EmployeeRole = i.EmployeeAuths != null ? i.EmployeeAuths.employee_role : null
                 })
                 .FirstOrDefaultAsync();
 
@@ -139,23 +147,23 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .Where(i => i.employee_id == employeeId)
                 .Select(i => new DisplayEmployeeProfileDTO
                 {
-                    employee_id = i.employee_id,
-                    employee_display_id = i.employee_display_id,
-                    branch_id = i.branch_id,
-                    branch_display_id = i.Branch.branch_display_id,
-                    employee_full_name = i.employee_full_name,
-                    contact_number = i.contact_number,
-                    address = i.address,
-                    employee_shift = i.employee_shift,
-                    account_created = i.account_created,
-                    employee_image_url = i.employee_image_url,
+                    EmployeeId = i.employee_id,
+                    EmployeeDisplayId = i.employee_display_id,
+                    BranchId = i.branch_id,
+                    BranchDisplayId = i.Branch.branch_display_id,
+                    EmployeeFullName = i.employee_full_name,
+                    ContactNumber = i.contact_number,
+                    Address = i.address,
+                    EmployeeShift = i.employee_shift,
+                    AccountCreated = i.account_created,
+                    EmployeeImageUrl = i.employee_image_url,
 
                     // MAPPED NEW COLUMNS
-                    first_name = i.first_name,
-                    last_name = i.last_name,
-                    middle_name = i.middle_name,
-                    email = i.EmployeeAuths != null ? i.EmployeeAuths.email : null,
-                    employee_role = i.EmployeeAuths != null ? i.EmployeeAuths.employee_role : null
+                    FirstName = i.first_name,
+                    LastName = i.last_name,
+                    MiddleName = i.middle_name,
+                    Email = i.EmployeeAuths != null ? i.EmployeeAuths.email : null,
+                    EmployeeRole = i.EmployeeAuths != null ? i.EmployeeAuths.employee_role : null
                 })
                 .FirstOrDefaultAsync();
 

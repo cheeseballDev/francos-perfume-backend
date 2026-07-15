@@ -2,6 +2,6 @@
 {
     public class ApproveRejectRequestDTO
     {
-        public string remarks {  get; set; }
+        public string Remarks {  get; set; }
     }
 }

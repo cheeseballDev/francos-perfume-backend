@@ -23,22 +23,22 @@ namespace InventorySystemBackend.Services.DiscountServices
                 var user = claims.employeeDisplayId;
                 var userBranch = claims.branchDisplayId;
 
-                if (dto.discount_amount < 0 || dto.discount_percent < 0)
+                if (dto.DiscountAmount < 0 || dto.DiscountPercent < 0)
                     return ServiceResult.Fail("Discount cannot be set to negative.");
 
-                if (dto.discount_percent > 100)
+                if (dto.DiscountPercent > 100)
                     return ServiceResult.Fail("Discount percent cannot be greater than 100.");
 
-                var percent = dto.discount_percent / 100;
+                var percent = dto.DiscountPercent / 100;
 
                 var discount = new Discounts
                 {
-                    discount_name = dto.discount_name,
-                    discount_amount = dto.discount_amount,
+                    discount_name = dto.DiscountName,
+                    discount_amount = dto.DiscountAmount,
                     discount_percent = percent,
-                    discount_status = dto.discount_status,
+                    discount_status = dto.DiscountStatus,
                     discount_created = DateTime.UtcNow,
-                    discount_prefix = dto.discount_prefix
+                    discount_prefix = dto.DiscountPrefix
                 };
 
                 dbContext.Discounts.Add(discount);
@@ -48,7 +48,7 @@ namespace InventorySystemBackend.Services.DiscountServices
                 {
                     employee_display_id = user,
                     branch_display_id = userBranch,
-                    log_action = $"Added a new discount ({dto.discount_name})",
+                    log_action = $"Added a new discount ({dto.DiscountName})",
                     log_module = "Discount Management",
                     log_timestamp = DateTime.UtcNow
                 };

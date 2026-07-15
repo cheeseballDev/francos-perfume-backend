@@ -17,13 +17,13 @@ namespace InventorySystemBackend.Services.LoginServices
 
         public async Task<LoginResponseModel?> VerifyOTP(OTPDTO request)
         {
-            if (string.IsNullOrWhiteSpace(request.email) ||
-                string.IsNullOrWhiteSpace(request.otp))
+            if (string.IsNullOrWhiteSpace(request.Email) ||
+                string.IsNullOrWhiteSpace(request.Otp))
                 return null;
 
             var account = await dbContext.EmployeeAuths
                 .FirstOrDefaultAsync(x =>
-                    x.email == request.email);
+                    x.email == request.Email);
 
             if (account == null)
                 return null;
@@ -49,7 +49,7 @@ namespace InventorySystemBackend.Services.LoginServices
             if (otp.expiry < DateTime.UtcNow)
                 return null;
 
-            if (otp.otp_code != request.otp)
+            if (otp.otp_code != request.Otp)
                 return null;
 
             otp.is_used = true;

@@ -17,56 +17,56 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
         {
             var query = dbContext.ArchivedAccounts.AsQueryable();
 
-            if (!string.IsNullOrWhiteSpace(filter.search))
+            if (!string.IsNullOrWhiteSpace(filter.Search))
             {
                 query = query.Where(a =>
-                    EF.Functions.Like(a.account_archive_display_id, $"%{filter.search}%") ||
-                    EF.Functions.Like(a.employee_display_id, $"%{filter.search}%") ||
-                    EF.Functions.Like(a.email, $"%{filter.search}%") ||
-                    EF.Functions.Like(a.employee_name, $"%{filter.search}%"));
+                    EF.Functions.Like(a.account_archive_display_id, $"%{filter.Search}%") ||
+                    EF.Functions.Like(a.employee_display_id, $"%{filter.Search}%") ||
+                    EF.Functions.Like(a.email, $"%{filter.Search}%") ||
+                    EF.Functions.Like(a.employee_name, $"%{filter.Search}%"));
             }
 
-            if (!string.IsNullOrWhiteSpace(filter.role))
+            if (!string.IsNullOrWhiteSpace(filter.Role))
             {
-                query = query.Where(a => a.employee_role == filter.role);
+                query = query.Where(a => a.employee_role == filter.Role);
             }
 
-            if (!string.IsNullOrWhiteSpace(filter.branch))
+            if (!string.IsNullOrWhiteSpace(filter.Branch))
             {
-                query = query.Where(a => Convert.ToString(a.branch_id) == filter.branch);
+                query = query.Where(a => Convert.ToString(a.branch_id) == filter.Branch);
             }
 
-            if (filter.fromDate.HasValue)
-            {
-                query = query.Where(a =>
-                    a.date_archived >= filter.fromDate.Value);
-            }
-
-            if (filter.toDate.HasValue)
+            if (filter.FromDate.HasValue)
             {
                 query = query.Where(a =>
-                    a.date_archived <= filter.toDate.Value);
+                    a.date_archived >= filter.FromDate.Value);
+            }
+
+            if (filter.ToDate.HasValue)
+            {
+                query = query.Where(a =>
+                    a.date_archived <= filter.ToDate.Value);
             }
 
             var totalAccounts = await query.CountAsync();
 
             var totalAccountsPages = (int)Math.Ceiling(
-                totalAccounts / (double)filter.pageSize);
+                totalAccounts / (double)filter.PageSize);
 
             var data = await query
                 .OrderByDescending(a => a.date_archived)
-                .Skip((filter.page - 1) * filter.pageSize)
-                .Take(filter.pageSize)
+                .Skip((filter.Page - 1) * filter.PageSize)
+                .Take(filter.PageSize)
                 .Select(a => new DisplayArchivedAccountsDTO
                 {
-                    account_archive_id = a.account_archive_id,
-                    account_archive_display_id = a.account_archive_display_id,
-                    employee_display_id = a.employee_display_id,
-                    branch_id = a.branch_id,
-                    email = a.email,
-                    role = a.employee_role,
-                    archived_by = a.archived_by,
-                    date_archived = a.date_archived
+                    AccountArchiveId = a.account_archive_id,
+                    AccountArchiveDisplayId = a.account_archive_display_id,
+                    EmployeeDisplayId = a.employee_display_id,
+                    BranchId = a.branch_id,
+                    Email = a.email,
+                    EmployeeRole = a.employee_role,
+                    ArchivedBy = a.archived_by,
+                    DateArchived = a.date_archived
                 })
                 .ToListAsync();
 
@@ -74,8 +74,8 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             {
                 totalAccounts,
                 totalAccountsPages,
-                filter.page,
-                filter.pageSize,
+                filter.Page,
+                filter.PageSize,
                 data
             });
         }
@@ -84,57 +84,56 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
         {
             var query = dbContext.ArchivedProducts.AsQueryable();
 
-            if (!string.IsNullOrWhiteSpace(filter.search))
+            if (!string.IsNullOrWhiteSpace(filter.Search))
             {
                 query = query.Where(a =>
-                    EF.Functions.Like(a.product_archive_display_id, $"%{filter.search}%") ||
-                    EF.Functions.Like(a.product_display_id, $"%{filter.search}%") ||
-                    EF.Functions.Like(a.product_name, $"%{filter.search}%"));
+                    EF.Functions.Like(a.product_archive_display_id, $"%{filter.Search}%") ||
+                    EF.Functions.Like(a.product_display_id, $"%{filter.Search}%") ||
+                    EF.Functions.Like(a.product_name, $"%{filter.Search}%"));
             }
 
-            if (!string.IsNullOrWhiteSpace(filter.product_type))
+            if (!string.IsNullOrWhiteSpace(filter.ProductType))
             {
-                query = query.Where(a => a.product_type == filter.product_type);
+                query = query.Where(a => a.product_type == filter.ProductType);
             }
 
-            if (!string.IsNullOrWhiteSpace(filter.product_gender))
+            if (!string.IsNullOrWhiteSpace(filter.ProductGender))
             {
-                query = query.Where(a => a.product_gender == filter.product_gender);
+                query = query.Where(a => a.product_gender == filter.ProductGender);
             }
 
-
-            if (filter.fromDate.HasValue)
-            {
-                query = query.Where(a =>
-                    a.date_archived >= filter.fromDate.Value);
-            }
-
-            if (filter.toDate.HasValue)
+            if (filter.FromDate.HasValue)
             {
                 query = query.Where(a =>
-                    a.date_archived <= filter.toDate.Value);
+                    a.date_archived >= filter.FromDate.Value);
+            }
+
+            if (filter.ToDate.HasValue)
+            {
+                query = query.Where(a =>
+                    a.date_archived <= filter.ToDate.Value);
             }
 
             var totalAccounts = await query.CountAsync();
 
             var totalAccountsPages = (int)Math.Ceiling(
-                totalAccounts / (double)filter.pageSize);
+                totalAccounts / (double)filter.PageSize);
 
             var data = await query
                 .OrderByDescending(a => a.date_archived)
-                .Skip((filter.page - 1) * filter.pageSize)
-                .Take(filter.pageSize)
+                .Skip((filter.Page - 1) * filter.PageSize)
+                .Take(filter.PageSize)
                 .Select(a => new DisplayArchivedProductsDTO
                 {
-                    product_archive_id = a.product_archive_id,
-                    product_archive_display_id = a.product_archive_display_id,
-                    product_display_id = a.product_display_id,
-                    product_name = a.product_name,
-                    product_type = a.product_type,
-                    product_gender = a.product_gender,
-                    product_barcode = a.product_barcode,
-                    archived_by = a.archived_by,
-                    date_archived = a.date_archived
+                    ProductArchiveId = a.product_archive_id,
+                    ProductArchiveDisplayId = a.product_archive_display_id,
+                    ProductDisplayId = a.product_display_id,
+                    ProductName = a.product_name,
+                    ProductType = a.product_type,
+                    ProductGender = a.product_gender,
+                    ProductBarcode = a.product_barcode,
+                    ArchivedBy = a.archived_by,
+                    DateArchived = a.date_archived
                 })
                 .ToListAsync();
 
@@ -142,8 +141,8 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             {
                 totalAccounts,
                 totalAccountsPages,
-                filter.page,
-                filter.pageSize,
+                filter.Page,
+                filter.PageSize,
                 data
             });
         }
@@ -153,14 +152,14 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .Where(i => i.account_archive_id == id)
                 .Select(i => new DisplayArchivedAccountsDTO
                 {
-                    account_archive_id = i.account_archive_id,
-                    account_archive_display_id = i.account_archive_display_id,
-                    employee_display_id = i.employee_display_id,
-                    branch_id = i.branch_id,
-                    email = i.email,
-                    role = i.employee_role,
-                    archived_by = i.archived_by,
-                    date_archived = i.date_archived
+                    AccountArchiveId = i.account_archive_id,
+                    AccountArchiveDisplayId = i.account_archive_display_id,
+                    EmployeeDisplayId = i.employee_display_id,
+                    BranchId = i.branch_id,
+                    Email = i.email,
+                    EmployeeRole = i.employee_role,
+                    ArchivedBy = i.archived_by,
+                    DateArchived = i.date_archived
                 })
                 .FirstOrDefaultAsync();
             if (archivedAccount == null)
@@ -175,15 +174,15 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .Where(i => i.product_archive_id == id)
                 .Select(i => new DisplayArchivedProductsDTO
                 {
-                    product_archive_id = i.product_archive_id,
-                    product_archive_display_id = i.product_archive_display_id,
-                    product_display_id = i.product_display_id,
-                    product_name = i.product_name,
-                    product_type = i.product_type,
-                    product_gender = i.product_gender,
-                    product_barcode = i.product_barcode,
-                    archived_by = i.archived_by,
-                    date_archived = i.date_archived
+                    ProductArchiveId = i.product_archive_id,
+                    ProductArchiveDisplayId = i.product_archive_display_id,
+                    ProductDisplayId = i.product_display_id,
+                    ProductName = i.product_name,
+                    ProductType = i.product_type,
+                    ProductGender = i.product_gender,
+                    ProductBarcode = i.product_barcode,
+                    ArchivedBy = i.archived_by,
+                    DateArchived = i.date_archived
                 })
                 .FirstOrDefaultAsync();
 

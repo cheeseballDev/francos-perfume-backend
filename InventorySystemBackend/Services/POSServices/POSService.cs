@@ -20,11 +20,16 @@ public class POSService
 
     public async Task<ServiceResult> CheckoutAsync(POSDTO posdto, ClaimsGetter claims)
     {
-        if (posdto == null || posdto.items == null || !posdto.items.Any())
+        if (posdto == null || posdto.Items == null || !posdto.Items.Any())
             return ServiceResult.Fail("No items provided");
 
-        if (posdto.amount_paid <= 0)
+        if (posdto.AmountPaid <= 0)
             return ServiceResult.Fail("Invalid payment amount");
+
+        if (claims.role.ToUpper() == "OWNER" || claims.role.ToUpper() == "ADMIN")
+        {
+            return ServiceResult.Fail("Current role cannot use POS");
+        }
 
         using var transaction = await dbContext.Database.BeginTransactionAsync();
 
@@ -47,15 +52,14 @@ public class POSService
             await dbContext.SaveChangesAsync();
 
             var (total, orderDetails, error) =
-                await inventoryService.ProcessItems(posdto.items, branchId, order.sales_order_id);
+                await inventoryService.ProcessItems(posdto.Items, branchId, order.sales_order_id);
 
             if (error != null)
                 return ServiceResult.Fail(error);
 
-            total = await discountService.ApplyDiscount(posdto.discount_id, total);
+            total = await discountService.ApplyDiscount(posdto.DiscountId, total);
 
-            // can remove soon if you want to handle this in the frontend, but for now, let's keep it here
-            if (posdto.amount_paid < total)
+            if (posdto.AmountPaid < total)
                 return ServiceResult.Fail("Amount paid is less than total.");
 
             order.total_amount = total;
@@ -73,28 +77,28 @@ public class POSService
 
             var receipt = new ReceiptDTO
             {
-                receipt_number = order.sales_order_display_id,
-                transaction_date = order.sales_timestamp,
-                items = orderDetails.Select(od => new ReceiptItemDTO
+                ReceiptNumber = order.sales_order_display_id,
+                TransactionDate = order.sales_timestamp,
+                Items = orderDetails.Select(od => new ReceiptItemDTO
                 {
-                    product_name = od.Products.product_name,
-                    quantity = od.quantity,
-                    unit_price = od.unit_price,
-                    total_price = od.unit_price * od.quantity
+                    ProductName = od.Products.product_name,
+                    Quantity = od.quantity,
+                    UnitPrice = od.unit_price,
+                    TotalPrice = od.unit_price * od.quantity
                 }).ToList(),
 
-                subtotal = subtotal,
-                discount_amount = subtotal - total,              
-                total = total,
-                payment_method = posdto.payment_method,
-                amount_paid = payment.amount_paid,
-                change = payment.change_amount,
-                vatable_sales = vatableSales,
-                vat_amount = vatAmount,
-                branch = branchDisplayId,
-                transaction_id = payment.payment_display_id,
-                employee_id = employeeDisplayId,
-                employee_name = employeeName
+                Subtotal = subtotal,
+                DiscountAmount = subtotal - total,
+                Total = total,
+                PaymentMethod = posdto.PaymentMethod,
+                AmountPaid = payment.amount_paid,
+                Change = payment.change_amount,
+                VatableSales = vatableSales,
+                VatAmount = vatAmount,
+                Branch = branchDisplayId,
+                TransactionId = payment.payment_display_id,
+                EmployeeId = employeeDisplayId,
+                EmployeeName = employeeName
             };
 
             return ServiceResult.Ok(new

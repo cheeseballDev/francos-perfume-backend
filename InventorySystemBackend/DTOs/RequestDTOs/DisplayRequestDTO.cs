@@ -2,21 +2,21 @@
 {
     public class DisplayRequestDTO
     {
-        public int request_id { get; set; }
-        public string request_display_id { get; set; }
-        public int from_branch_id { get; set; }
-        public int to_branch_id { get; set; }
-        public string requested_from { get; set; }
-        public string delivered_to { get; set; }
+        public int RequestId { get; set; }
+        public string RequestDisplayId { get; set; }
+        public int FromBranchId { get; set; }
+        public int ToBranchId { get; set; }
+        public string RequestedFrom { get; set; }
+        public string DeliveredTo { get; set; }
 
-        public string employee_display_id { get; set; }
+        public string EmployeeDisplayId { get; set; }
 
-        public string request_status { get; set; }
-        public string? request_message { get; set; }
-        public string? request_comment { get; set; }
+        public string RequestStatus { get; set; }
+        public string? RequestMessage { get; set; }
+        public string? RequestComment { get; set; }
 
-        public DateTime request_date_submitted { get; set; }
+        public DateTime RequestDateSubmitted { get; set; }
 
-        public int item_count { get; set; }
+        public int ItemCount { get; set; }
     }
 }

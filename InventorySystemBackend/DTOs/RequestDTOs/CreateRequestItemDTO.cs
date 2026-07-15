@@ -2,7 +2,7 @@
 {
     public class CreateRequestItemDTO
     {
-        public int product_id { get; set; }
-        public int requested_qty { get; set; }
+        public int ProductId { get; set; }
+        public int RequestedQty { get; set; }
     }
 }

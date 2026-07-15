@@ -2,13 +2,13 @@
 {
     public class DisplayArchivedAccountsDTO
     {
-        public int account_archive_id { get; set; }
-        public string account_archive_display_id { get; set; }
-        public string employee_display_id { get; set; }
-        public int branch_id { get; set; }
-        public string email { get; set; }
-        public string role { get; set; }
-        public string archived_by{ get; set; }
-        public DateTime date_archived { get; set; }
+        public int AccountArchiveId { get; set; }
+        public string AccountArchiveDisplayId { get; set; }
+        public string EmployeeDisplayId { get; set; }
+        public int BranchId { get; set; }
+        public string Email { get; set; }
+        public string EmployeeRole { get; set; }
+        public string ArchivedBy { get; set; }
+        public DateTime DateArchived { get; set; }
     }
 }
