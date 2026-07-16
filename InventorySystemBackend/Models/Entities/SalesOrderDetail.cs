@@ -8,14 +8,14 @@ namespace InventorySystemBackend.Models.Entities
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public int sales_order_detail_id { get; set; }
+        public int SalesOrderDetailId { get; set; }
         [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
-        public string? sales_order_detail_display_id { get; set; }
-        public int sales_order_id { get; set; }
-        public int product_id { get; set; }
+        public string? SalesOrderDetailDisplayId { get; set; }
+        public int SalesOrderId { get; set; }
+        public int ProductId { get; set; }
 
-        public int quantity { get; set; }
-        public decimal unit_price { get; set; }
+        public int Quantity { get; set; }
+        public decimal UnitPrice { get; set; }
 
         [ForeignKey("product_id")]
         public virtual Products Products { get; set; }

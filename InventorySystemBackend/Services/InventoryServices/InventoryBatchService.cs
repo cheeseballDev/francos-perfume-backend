@@ -19,40 +19,40 @@ namespace InventorySystemBackend.Services.InventoryServices
 
             var batchQuery = dbContext.InventoryBatchItems
                 .Include(b => b.InventoryBatch)
-                .Where(b => b.product_id == dto.ProductId);
+                .Where(b => b.ProductId == dto.ProductId);
 
             if (claims.role.ToUpper() != "OWNER" && claims.role.ToUpper() != "MANAGER")
             {
-                batchQuery = batchQuery.Where(b => b.InventoryBatch.branch_id == Convert.ToInt32(claims.branchId));
+                batchQuery = batchQuery.Where(b => b.InventoryBatch.BranchId == Convert.ToInt32(claims.branchId));
             } else
             {
-                batchQuery = batchQuery.Where(b => b.InventoryBatch.branch_id == dto.BranchId);
+                batchQuery = batchQuery.Where(b => b.InventoryBatch.BranchId == dto.BranchId);
             }
 
             var batches = await batchQuery
-                .OrderByDescending(b => b.created_at)
+                .OrderByDescending(b => b.CreatedAt)
                 .Select(b => new
                 {
                     // currently not being used in frontend: batchitemid, productid, productname, branchlocation,
-                    BatchId = b.batch_id,
-                    BatchDisplayId = b.InventoryBatch.batch_display_id,
-                    BatchItemId = b.batch_item_id,
-                    ProductId = b.product_id,
-                    ProductName = b.Product.product_name,
-                    BranchId = b.InventoryBatch.branch_id,
-                    BranchLocation = b.InventoryBatch.Branch.branch_location,
-                    Quantity = b.quantity,
-                    CreatedAt = b.created_at,
-                    ExpiryDate = b.InventoryBatch.expiry_date
+                    b.BatchId,
+                    b.InventoryBatch.BatchDisplayId,
+                    b.BatchItemId,
+                    b.ProductId,
+                    b.Product.ProductName,
+                    b.InventoryBatch.BranchId,
+                    b.InventoryBatch.Branch.BranchLocation,
+                    b.Quantity,
+                    b.CreatedAt,
+                    b.InventoryBatch.ExpiryDate
                 })
                 .ToListAsync();
 
             var batchTotal = batches.Sum(b => b.Quantity);
 
             var inventoryTotal = await dbContext.InventoryBatchItems
-                .Where(b => b.product_id == dto.ProductId &&
-                            (role == "OWNER" || b.InventoryBatch.branch_id == dto.BranchId))
-                .SumAsync(b => (int?)b.quantity) ?? 0;
+                .Where(b => b.ProductId == dto.ProductId &&
+                            (role == "OWNER" || b.InventoryBatch.BranchId == dto.BranchId))
+                .SumAsync(b => (int?)b.Quantity) ?? 0;
 
             return ServiceResult.Ok(new
             {

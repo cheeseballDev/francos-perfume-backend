@@ -8,36 +8,36 @@ namespace InventorySystemBackend.Models.Entities
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public int delivery_id { get; set; }
+        public int DeliveryId { get; set; }
 
         [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
-        public string delivery_display_id { get; set; }
+        public string? DeliveryDisplayId { get; set; }
 
-        public int product_id { get; set; }
+        public int ProductId { get; set; }
 
-        public int from_branch_id { get; set; }
-        public int to_branch_id { get; set; }
-        public string from_branch { get; set; }
-        public string to_branch { get; set; }  
-        public string delivery_status { get; set; }
+        public int FromBranchId { get; set; }
+        public int ToBranchId { get; set; }
+        public string? FromBranch { get; set; }
+        public string? ToBranch { get; set; }  
+        public string? DeliveryStatus { get; set; }
 
-        public DateTime created_at { get; set; }
+        public DateTime CreatedAt { get; set; }
 
-        public int request_id { get; set; }
-        public string request_message { get; set; }
+        public int RequestId { get; set; }
+        public string? RequestMessage { get; set; }
 
         [ForeignKey("product_id")]
-        public virtual Products Product { get; set; }
+        public virtual Products? Product { get; set; }
 
         [ForeignKey("from_branch_id")]
-        public virtual Branches FromBranch { get; set; }
+        public virtual Branches? FromBranchForeign { get; set; }
 
         [ForeignKey("to_branch_id")]
-        public virtual Branches ToBranch { get; set; }
+        public virtual Branches? ToBranchForeign { get; set; }
 
         [ForeignKey("request_id")]
-        public virtual Requests Request { get; set; }
-        public virtual ICollection<DeliveryItems> DeliveryItems{ get; set; }
+        public virtual Requests? Request { get; set; }
+        public virtual ICollection<DeliveryItems> DeliveryItems { get; set; } = new List<DeliveryItems>();
 
     }
 }

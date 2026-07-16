@@ -28,23 +28,23 @@ namespace InventorySystemBackend.Services.ProductServices
                 if (products == null)
                     return ServiceResult.Fail("Product not found");
 
-                products.product_name = dto.ProductName;
-                products.product_type = dto.ProductType;
-                products.product_gender = dto.ProductGender;
-                products.product_barcode = dto.ProductBarcode;
-                products.product_description = dto.ProductDescription;
-                products.product_price = dto.ProductPrice;
-                products.product_image_url = dto.ProductImageUrl;
+                products.ProductName = dto.ProductName;
+                products.ProductType = dto.ProductType;
+                products.ProductGender = dto.ProductGender;
+                products.ProductBarcode = dto.ProductBarcode;
+                products.ProductDescription = dto.ProductDescription;
+                products.ProductPrice = dto.ProductPrice;
+                products.ProductImageUrl = dto.ProductImageUrl;
 
                 await dbContext.SaveChangesAsync();
 
                 var audit = new AuditLogs
                 {
-                    employee_display_id = user,
-                    branch_display_id = userBranch,
-                    log_action = $"Updated product ({products.product_display_id})",
-                    log_module = "Product Management",
-                    log_timestamp = DateTime.UtcNow
+                    EmployeeDisplayId = user,
+                    BranchDisplayId = userBranch,
+                    LogAction = $"Updated product ({products.ProductDisplayId})",
+                    LogModule = "Product Management",
+                    LogTimestamp = DateTime.UtcNow
                 };
                 dbContext.AuditLogs.Add(audit);
                 await dbContext.SaveChangesAsync();
@@ -53,8 +53,8 @@ namespace InventorySystemBackend.Services.ProductServices
 
                 return ServiceResult.Ok(new
                 {
-                    products.product_display_id,
-                    products.product_name,
+                    products.ProductDisplayId,
+                    products.ProductName,
                 });
             }
             catch (Exception ex)

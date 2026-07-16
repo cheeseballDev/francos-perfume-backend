@@ -26,14 +26,14 @@ namespace InventorySystemBackend.Services.RequestServices
                 var userRole = claims.role.ToUpper();
 
                 var branches = await dbContext.Branches
-                    .Where(b => b.branch_id == dto.FromBranch || b.branch_id == dto.ToBranch)
+                    .Where(b => b.BranchId == dto.FromBranch || b.BranchId == dto.ToBranch)
                     .ToListAsync();
 
-                var fromBranch = branches.FirstOrDefault(b => b.branch_id == dto.FromBranch);
+                Branches? fromBranch = branches.FirstOrDefault(b => b.BranchId == dto.FromBranch);
                 if (fromBranch == null)
                     return ServiceResult.Fail("Source branch not found");
 
-                var toBranch = branches.FirstOrDefault(b => b.branch_id == dto.ToBranch);
+                Branches? toBranch = branches.FirstOrDefault(b => b.BranchId == dto.ToBranch);
                 if (toBranch == null)
                     return ServiceResult.Fail("Destination branch not found");
 
@@ -52,13 +52,13 @@ namespace InventorySystemBackend.Services.RequestServices
                 {
                     var inventoryTotals = await dbContext.InventoryBatchItems
                     .Where(b =>
-                        productIds.Contains(b.product_id) &&
-                        b.InventoryBatch.branch_id == dto.FromBranch)
-                    .GroupBy(b => b.product_id)
+                        productIds.Contains(b.ProductId) &&
+                        b.InventoryBatch.BranchId == dto.FromBranch)
+                    .GroupBy(b => b.ProductId)
                     .Select(g => new
                     {
                         ProductId = g.Key,
-                        TotalQty = g.Sum(x => x.quantity)
+                        TotalQty = g.Sum(x => x.Quantity)
                     })
                     .ToDictionaryAsync(x => x.ProductId, x => x.TotalQty);
 
@@ -77,15 +77,15 @@ namespace InventorySystemBackend.Services.RequestServices
                 
                 var request = new Requests
                 {
-                    from_branch_id = dto.FromBranch,
-                    to_branch_id = dto.ToBranch,
-                    employee_id = userId,
-                    request_status = "PENDING",
-                    request_message = dto.RequestMessage,
-                    request_comment = null,
-                    from_branch_name = fromBranch.branch_location,
-                    to_branch_name = toBranch.branch_location,
-                    request_date_submitted = DateTime.UtcNow
+                    FromBranchId = dto.FromBranch,
+                    ToBranchId = dto.ToBranch,
+                    EmployeeId = userId,
+                    RequestStatus = "PENDING",
+                    RequestMessage = dto.RequestMessage,
+                    RequestComment = null,
+                    FromBranchName = fromBranch.BranchLocation,
+                    ToBranchName = toBranch.BranchLocation,
+                    RequestDateSubmitted = DateTime.UtcNow
                 };
 
                 dbContext.Requests.Add(request);
@@ -93,11 +93,11 @@ namespace InventorySystemBackend.Services.RequestServices
 
                 var requestItems = dto.Items.Select(item => new RequestItems
                 {
-                    request_id = request.request_id,
-                    product_id = item.ProductId,
-                    requested_qty = item.RequestedQty,
-                    received_qty = 0,
-                    item_status = "PENDING"
+                    RequestId = request.RequestId,
+                    ProductId = item.ProductId,
+                    RequestedQty = item.RequestedQty,
+                    ReceivedQty = 0,
+                    ItemStatus = "PENDING"
                 }).ToList();
 
                 dbContext.RequestItems.AddRange(requestItems);
@@ -109,25 +109,25 @@ namespace InventorySystemBackend.Services.RequestServices
 
                 var requestingApproval = new RequestApprovals
                 {
-                    request_id = request.request_id,
-                    stage = "REQUESTING_MANAGER",
-                    approval_order = 1,
-                    status = "PENDING"
+                    RequestId = request.RequestId,
+                    Stage = "REQUESTING_MANAGER",
+                    ApprovalOrder = 1,
+                    Status = "PENDING"
                 };
 
                 if (creatorIsOwner)
                 {
-                    requestingApproval.status = "APPROVED";
-                    requestingApproval.approver_id = userId;
-                    requestingApproval.approved_at = DateTime.UtcNow;
-                    requestingApproval.remarks = "Bypassed, owner created the request";
+                    requestingApproval.Status = "APPROVED";
+                    requestingApproval.ApproverId = userId;
+                    requestingApproval.ApprovedAt = DateTime.UtcNow;
+                    requestingApproval.Remarks = "Bypassed, owner created the request";
                 }
                 else if (creatorIsManager)
                 {
-                    requestingApproval.status = "APPROVED";
-                    requestingApproval.approver_id = userId;
-                    requestingApproval.approved_at = DateTime.UtcNow;
-                    requestingApproval.remarks = "Auto-approved, requester is the requesting manager";
+                    requestingApproval.Status = "APPROVED";
+                    requestingApproval.ApproverId = userId;
+                    requestingApproval.ApprovedAt = DateTime.UtcNow;
+                    requestingApproval.Remarks = "Auto-approved, requester is the requesting manager";
                 }
 
                 approvals.Add(requestingApproval);
@@ -135,11 +135,11 @@ namespace InventorySystemBackend.Services.RequestServices
 
                 var fulfillingApproval = new RequestApprovals
                 {
-                    request_id = request.request_id,
-                    stage = "FULFILLING_MANAGER",
-                    approval_order = 2,
-                    status = "PENDING",
-                    remarks = "Requires fulfilling branch manager approval"
+                    RequestId = request.RequestId,
+                    Stage = "FULFILLING_MANAGER",
+                    ApprovalOrder = 2,
+                    Status = "PENDING",
+                    Remarks = "Requires fulfilling branch manager approval"
                 };
 
                 approvals.Add(fulfillingApproval);
@@ -147,18 +147,18 @@ namespace InventorySystemBackend.Services.RequestServices
 
                 var ownerApproval = new RequestApprovals
                 {
-                    request_id = request.request_id,
-                    stage = "OWNER",
-                    approval_order = 3,
-                    status = "PENDING"
+                    RequestId = request.RequestId,
+                    Stage = "OWNER",
+                    ApprovalOrder = 3,
+                    Status = "PENDING"
                 };
 
                 if (creatorIsOwner)
                 {
-                    ownerApproval.status = "APPROVED";
-                    ownerApproval.approver_id = userId;
-                    ownerApproval.approved_at = DateTime.UtcNow;
-                    ownerApproval.remarks = "Auto-approved, request created by owner";
+                    ownerApproval.Status = "APPROVED";
+                    ownerApproval.ApproverId = userId;
+                    ownerApproval.ApprovedAt = DateTime.UtcNow;
+                    ownerApproval.Remarks = "Auto-approved, request created by owner";
                 }
 
                 approvals.Add(ownerApproval);
@@ -167,11 +167,11 @@ namespace InventorySystemBackend.Services.RequestServices
 
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
-                    employee_display_id = claims.employeeDisplayId,
-                    branch_display_id = claims.branchDisplayId,
-                    log_action = $"Created Request ({request.request_display_id})",
-                    log_module = "Request",
-                    log_timestamp = DateTime.UtcNow
+                    EmployeeDisplayId = claims.employeeDisplayId,
+                    BranchDisplayId = claims.branchDisplayId,
+                    LogAction = $"Created Request ({request.RequestDisplayId})",
+                    LogModule = "Request",
+                    LogTimestamp = DateTime.UtcNow
                 });
 
                 await dbContext.SaveChangesAsync();
@@ -179,9 +179,9 @@ namespace InventorySystemBackend.Services.RequestServices
 
                 return ServiceResult.Ok(new
                 {
-                    request.request_id,
-                    request.request_display_id,
-                    request.request_status
+                    request.RequestId,
+                    request.RequestDisplayId,
+                    request.RequestStatus
                 });
             }
             catch (Exception ex)

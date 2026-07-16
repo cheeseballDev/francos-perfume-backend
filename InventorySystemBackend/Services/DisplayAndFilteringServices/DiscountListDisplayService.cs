@@ -21,24 +21,24 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             if (!string.IsNullOrEmpty(filter.Search))
             {
                 query = query.Where(d =>
-                    EF.Functions.Like(d.discount_name, $"%{filter.Search}%") ||
-                    EF.Functions.Like(Convert.ToString(d.discount_id), $"%{filter.Search}%") ||
-                    EF.Functions.Like(d.discount_prefix, $"%{filter.Search}%"));
+                    EF.Functions.Like(d.DiscountName, $"%{filter.Search}%") ||
+                    EF.Functions.Like(Convert.ToString(d.DiscountId), $"%{filter.Search}%") ||
+                    EF.Functions.Like(d.DiscountPrefix, $"%{filter.Search}%"));
             }
 
             if (filter.FromDate.HasValue)
             {
-                query = query.Where(d => d.discount_created >= filter.FromDate.Value);
+                query = query.Where(d => d.DiscountCreated >= filter.FromDate.Value);
             }
 
             if (filter.ToDate.HasValue)
             {
-                query = query.Where(d => d.discount_created <= filter.ToDate.Value);
+                query = query.Where(d => d.DiscountCreated <= filter.ToDate.Value);
             }
 
             if (!string.IsNullOrEmpty(filter.Status))
             {
-                query = query.Where(d => d.discount_status == filter.Status);
+                query = query.Where(d => d.DiscountStatus == filter.Status);
             }
 
             var totalDiscounts = await query.CountAsync();
@@ -47,17 +47,17 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 totalDiscounts / (double)filter.PageSize);
 
             var data = await query
-                .OrderBy(d => d.discount_id)
+                .OrderBy(d => d.DiscountId)
                 .Skip((filter.Page - 1) * filter.PageSize)
                 .Take(filter.PageSize)
                 .Select(d => new DisplayDiscountDTO
                 {
-                    DiscountId = d.discount_id,
-                    DiscountName = d.discount_name,
-                    DiscountPercent = d.discount_percent,
-                    DiscountAmount = d.discount_amount,
-                    DiscountStatus = d.discount_status,
-                    DiscountPrefix = d.discount_prefix
+                    DiscountId = d.DiscountId,
+                    DiscountName = d.DiscountName,
+                    DiscountPercent = d.DiscountPercent,
+                    DiscountAmount = d.DiscountAmount,
+                    DiscountStatus = d.DiscountStatus,
+                    DiscountPrefix = d.DiscountPrefix
                 })
                 .ToListAsync();
 
@@ -74,16 +74,16 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
         public async Task<ServiceResult> DisplayDiscountDetails(int id)
         {
             var displayDiscount = await dbContext.Discounts
-                .Where(i => i.discount_id == id)
+                .Where(i => i.DiscountId == id)
                 .Select(i => new DisplayDiscountDTO
                 {
-                    DiscountId = i.discount_id,
-                    DiscountName = i.discount_name,
-                    DiscountAmount = i.discount_amount,
-                    DiscountPercent = i.discount_percent,
-                    DiscountStatus = i.discount_status,
-                    DiscountCreated = i.discount_created,
-                    DiscountPrefix = i.discount_prefix
+                    DiscountId = i.DiscountId,
+                    DiscountName = i.DiscountName,
+                    DiscountAmount = i.DiscountAmount,
+                    DiscountPercent = i.DiscountPercent,
+                    DiscountStatus = i.DiscountStatus,
+                    DiscountCreated = i.DiscountCreated,
+                    DiscountPrefix = i.DiscountPrefix
                 })
                 .FirstOrDefaultAsync();
 

@@ -33,12 +33,12 @@ namespace InventorySystemBackend.Services.DiscountServices
 
                 var discount = new Discounts
                 {
-                    discount_name = dto.DiscountName,
-                    discount_amount = dto.DiscountAmount,
-                    discount_percent = percent,
-                    discount_status = dto.DiscountStatus,
-                    discount_created = DateTime.UtcNow,
-                    discount_prefix = dto.DiscountPrefix
+                    DiscountName = dto.DiscountName,
+                    DiscountAmount = dto.DiscountAmount,
+                    DiscountPercent = percent,
+                    DiscountStatus = dto.DiscountStatus,
+                    DiscountCreated = DateTime.UtcNow,
+                    DiscountPrefix = dto.DiscountPrefix
                 };
 
                 dbContext.Discounts.Add(discount);
@@ -46,11 +46,11 @@ namespace InventorySystemBackend.Services.DiscountServices
 
                 var audit = new AuditLogs
                 {
-                    employee_display_id = user,
-                    branch_display_id = userBranch,
-                    log_action = $"Added a new discount ({dto.DiscountName})",
-                    log_module = "Discount Management",
-                    log_timestamp = DateTime.UtcNow
+                    EmployeeDisplayId = user,
+                    BranchDisplayId = userBranch,
+                    LogAction = $"Added a new discount ({dto.DiscountName})",
+                    LogModule = "Discount Management",
+                    LogTimestamp = DateTime.UtcNow
                 };
 
                 dbContext.AuditLogs.Add(audit);

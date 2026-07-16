@@ -22,26 +22,26 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     .Include(d => d.DeliveryItems)
                         .ThenInclude(di => di.DeliveryBatchItems)
                             .ThenInclude(dbi => dbi.InventoryBatchItems)
-                    .FirstOrDefaultAsync(d => d.delivery_id == deliveryId);
+                    .FirstOrDefaultAsync(d => d.DeliveryId == deliveryId);
 
                 if (delivery == null)
                     return "Delivery not found";
 
-                if (delivery.delivery_status == "CANCELLED")
+                if (delivery.DeliveryStatus == "CANCELLED")
                     return "Delivery already cancelled";
 
-                if (delivery.delivery_status == "COMPLETED")
+                if (delivery.DeliveryStatus == "COMPLETED")
                     return "Delivered orders cannot be cancelled";
 
                 foreach (var deliveryItem in delivery.DeliveryItems)
                 {
                     foreach (var allocation in deliveryItem.DeliveryBatchItems)
                     {
-                        allocation.InventoryBatchItems.quantity += allocation.quantity;
+                        allocation.InventoryBatchItems.Quantity += allocation.Quantity;
                     }
                 }
 
-                delivery.delivery_status = "CANCELLED";
+                delivery.DeliveryStatus = "CANCELLED";
 
                 await dbContext.SaveChangesAsync();
                 await transaction.CommitAsync();

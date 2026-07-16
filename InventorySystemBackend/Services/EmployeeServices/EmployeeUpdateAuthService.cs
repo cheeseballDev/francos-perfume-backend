@@ -30,24 +30,24 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 // FIXED: Only search by employee_id, never by auth_id primary key
                 var auth = await dbContext.EmployeeAuths
                     .Include(a => a.Employee)
-                    .FirstOrDefaultAsync(x => x.employee_id == id);
+                    .FirstOrDefaultAsync(x => x.EmployeeId == id);
 
                 if (auth == null)
                     return ServiceResult.Fail("Account not found in auth table");
 
-                auth.email = dto.Email;
-                auth.employee_role = dto.EmployeeRole;
-                auth.password_status = dto.PasswordStatus;
+                auth.Email = dto.Email;
+                auth.EmployeeRole = dto.EmployeeRole;
+                auth.PasswordStatus = dto.PasswordStatus;
 
                 await dbContext.SaveChangesAsync();
 
                 var audit = new AuditLogs
                 {
-                    employee_display_id = user,
-                    branch_display_id = userBranch,
-                    log_action = $"Updated account authentication ({(auth.Employee != null ? auth.Employee.employee_display_id : "Unknown")})",
-                    log_module = "Employee Management",
-                    log_timestamp = DateTime.UtcNow
+                    EmployeeDisplayId = user,
+                    BranchDisplayId = userBranch,
+                    LogAction = $"Updated account authentication ({(auth.Employee != null ? auth.Employee.EmployeeDisplayId : "Unknown")})",
+                    LogModule = "Employee Management",
+                    LogTimestamp = DateTime.UtcNow
                 };
 
                 dbContext.AuditLogs.Add(audit);
@@ -57,9 +57,9 @@ namespace InventorySystemBackend.Services.EmployeeServices
 
                 return ServiceResult.Ok(new
                 {
-                    auth.email,
-                    auth.employee_role,
-                    auth.password_status
+                    auth.Email,
+                    auth.EmployeeRole,
+                    auth.PasswordStatus
                 });
             }
             catch (Exception ex)
@@ -76,22 +76,23 @@ namespace InventorySystemBackend.Services.EmployeeServices
             {
                 var auth = await dbContext.EmployeeAuths
                     .Include(a => a.Employee)
-                    .FirstOrDefaultAsync(x => x.employee_id == id);
+                    .FirstOrDefaultAsync(x => x.EmployeeId == id);
 
                 if (auth == null)
                     return ServiceResult.Fail("Account not found");
 
                 var hasher = new PasswordHasher<object>();
-                auth.password_hash = hasher.HashPassword(null, dto.NewPassword);
-                auth.password_status = "active";
+                var phUser = new object();
+                auth.PasswordHash = hasher.HashPassword(phUser, dto.NewPassword);
+                auth.PasswordStatus = "active";
 
                 var audit = new AuditLogs
                 {
-                    employee_display_id = claims.employeeDisplayId,
-                    branch_display_id = claims.branchDisplayId,
-                    log_action = $"Updated custom password for ({auth.Employee.employee_display_id})",
-                    log_module = "Employee Management",
-                    log_timestamp = DateTime.UtcNow
+                    EmployeeDisplayId = claims.employeeDisplayId,
+                    BranchDisplayId = claims.branchDisplayId,
+                    LogAction = $"Updated custom password for ({auth.Employee.EmployeeDisplayId})",
+                    LogModule = "Employee Management",
+                    LogTimestamp = DateTime.UtcNow
                 };
 
                 dbContext.AuditLogs.Add(audit);
@@ -117,7 +118,7 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 var userBranch = claims.branchDisplayId;
                 var auth = await dbContext.EmployeeAuths
                     .Include(a => a.Employee)
-                    .FirstOrDefaultAsync(x => x.employee_id == id);
+                    .FirstOrDefaultAsync(x => x.EmployeeId == id);
 
                 if (auth == null)
                     return ServiceResult.Fail("Account not found");
@@ -127,20 +128,21 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 var tempPassword = "ZFranco123!";
 
                 var hasher = new PasswordHasher<object>();
-                var hashedPassword = hasher.HashPassword(null, tempPassword);
-                auth.password_hash = hashedPassword;
+                var phUser = new object();
+                var hashedPassword = hasher.HashPassword(phUser, tempPassword);
+                auth.PasswordHash = hashedPassword;
 
-                auth.password_status = "temporary";
+                auth.PasswordStatus = "temporary";
                 await dbContext.SaveChangesAsync();
                 await transaction.CommitAsync();
 
                 var audit = new AuditLogs
                 {
-                    employee_display_id = user,
-                    branch_display_id = userBranch,
-                    log_action = $"Reset password for ({auth.Employee.employee_display_id})",
-                    log_module = "Employee Management",
-                    log_timestamp = DateTime.UtcNow
+                    EmployeeDisplayId = user,
+                    BranchDisplayId = userBranch,
+                    LogAction = $"Reset password for ({auth.Employee.EmployeeDisplayId})",
+                    LogModule = "Employee Management",
+                    LogTimestamp = DateTime.UtcNow
                 };
 
                 dbContext.AuditLogs.Add(audit);
@@ -165,22 +167,22 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 var userBranch = claims.branchDisplayId;
                 var auth = await dbContext.EmployeeAuths
                     .Include(a => a.Employee)
-                    .FirstOrDefaultAsync(x => x.employee_id == id);
+                    .FirstOrDefaultAsync(x => x.EmployeeId == id);
 
                 if (auth == null)
                     return ServiceResult.Fail("Auth record not found");
 
-                auth.account_status = "deactivated";
+                auth.AccountStatus = "deactivated";
                 await dbContext.SaveChangesAsync();
                 await transaction.CommitAsync();
 
                 var audit = new AuditLogs
                 {
-                    employee_display_id = user,
-                    branch_display_id = userBranch,
-                    log_action = $"Deactivated account ({auth.Employee.employee_display_id})",
-                    log_module = "Employee Management",
-                    log_timestamp = DateTime.UtcNow
+                    EmployeeDisplayId = user,
+                    BranchDisplayId = userBranch,
+                    LogAction = $"Deactivated account ({auth.Employee.EmployeeDisplayId})",
+                    LogModule = "Employee Management",
+                    LogTimestamp = DateTime.UtcNow
                 };
 
                 dbContext.AuditLogs.Add(audit);

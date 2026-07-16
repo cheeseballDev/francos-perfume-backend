@@ -17,13 +17,13 @@ namespace InventorySystemBackend.Services
             if (discountId == null) return total;
 
             var discount = await dbContext.Discounts
-                .FirstOrDefaultAsync(d => d.discount_id == discountId);
+                .FirstOrDefaultAsync(d => d.DiscountId == discountId);
 
-            if (discount == null || discount.discount_status == "inactive")
+            if (discount == null || discount.DiscountStatus == "inactive")
                 return total;
 
-            var percent = discount.discount_percent == 0 ? 1 : discount.discount_percent;
-            var fixedAmount = discount.discount_amount;
+            var percent = discount.DiscountPercent == 0 ? 1 : discount.DiscountPercent;
+            var fixedAmount = discount.DiscountAmount;
 
             return Math.Max(0, (total * percent) - fixedAmount);
         }

@@ -43,7 +43,7 @@ namespace InventorySystemBackend.Services.LoginServices
             var normalizedEmail = login.Email.Trim().ToLower();
 
             var account = await dbContext.EmployeeAuths
-                .FirstOrDefaultAsync(x => x.email.ToLower() == normalizedEmail);
+                .FirstOrDefaultAsync(x => x.Email != null && x.Email.ToLower() == normalizedEmail);
 
             if (account == null)
             {
@@ -51,14 +51,22 @@ namespace InventorySystemBackend.Services.LoginServices
                 return null;
             }
 
-            if (account.account_status == "archived")
+            if (account.AccountStatus == "archived")
             {
                 Console.WriteLine("REJECTED: Account is archived.");
                 return null;
             }
 
             var hasher = new PasswordHasher<object>();
-            var result = hasher.VerifyHashedPassword(null, account.password_hash, login.Password);
+            var phUser = new object();
+
+            if (string.IsNullOrEmpty(account.PasswordHash))
+            {
+                Console.WriteLine("REJECTED: Account password hash is missing.");
+                return null;
+            }
+
+            var result = hasher.VerifyHashedPassword(phUser, account.PasswordHash, login.Password);
 
             if (result == PasswordVerificationResult.Failed)
             {
@@ -68,7 +76,7 @@ namespace InventorySystemBackend.Services.LoginServices
 
             var employee = await dbContext.EmployeeProfiles
                 .Include(x => x.Branch)
-                .FirstOrDefaultAsync(x => x.employee_id == account.employee_id);
+                .FirstOrDefaultAsync(x => x.EmployeeId == account.EmployeeId);
 
             if (employee == null)
             {
@@ -78,12 +86,12 @@ namespace InventorySystemBackend.Services.LoginServices
 
             Console.WriteLine("SUCCESS: Credentials verified. Processing login...");
 
-            if (account.password_status == "temporary")
+            if (account.PasswordStatus == "temporary")
             {
                 if (!string.IsNullOrWhiteSpace(login.NewPassword))
                 {
-                    account.password_hash = hasher.HashPassword(null, login.NewPassword);
-                    account.password_status = "active";
+                    account.PasswordHash = hasher.HashPassword(phUser, login.NewPassword);
+                    account.PasswordStatus = "active";
                     await dbContext.SaveChangesAsync();
                 }
             }
@@ -94,11 +102,11 @@ namespace InventorySystemBackend.Services.LoginServices
 
             return new LoginResponseModel
             {
-                employee_id = employee.employee_id,
+                employee_id = employee.EmployeeId,
                 accessToken = token,
-                email = account.email,
-                role = account.employee_role,
-                branch_id = employee.branch_id,
+                email = account.Email,
+                role = account.EmployeeRole,
+                branch_id = employee.BranchId,
                 requiresPasswordChange = false,
             };
         }

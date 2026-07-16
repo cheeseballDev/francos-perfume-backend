@@ -17,11 +17,11 @@ namespace InventorySystemBackend.Services
         {
             var payment = new Payment
             {
-                sales_order_id = orderId,
-                payment_method = dto.PaymentMethod,
-                amount_paid = dto.AmountPaid,
-                change_amount = dto.AmountPaid - total,
-                payment_date = DateTime.UtcNow
+                SalesOrderId = orderId,
+                PaymentMethod = dto.PaymentMethod,
+                AmountPaid = dto.AmountPaid,
+                ChangeAmount = dto.AmountPaid - total,
+                PaymentDate = DateTime.UtcNow
             };
 
             dbContext.Payments.Add(payment);

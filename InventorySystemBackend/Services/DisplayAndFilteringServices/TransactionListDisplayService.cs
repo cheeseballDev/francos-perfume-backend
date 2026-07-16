@@ -26,28 +26,28 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     .ThenInclude(i => i.Products)
                 .AsQueryable();
 
-            if (role.ToLower() != "admin" && role.ToLower() != "owner")
+            if (!string.Equals(role, "admin", StringComparison.OrdinalIgnoreCase) && !string.Equals(role, "owner", StringComparison.OrdinalIgnoreCase))
             {
-                query = query.Where(so => so.branch_id == userBranchId);
+                query = query.Where(so => so.BranchId == userBranchId);
             }
 
             var transactions = await query
-                .OrderByDescending(i => i.sales_timestamp)
+                .OrderByDescending(i => i.SalesTimestamp)
                 .Skip((filter.PageCount - 1) * filter.PageSize)
                 .Take(filter.PageSize)
                 .ToListAsync();
 
             var data = transactions.Select(i => new DisplayTransactionDTO
             {
-                SalesOrderId = i.sales_order_display_id ?? "Unknown",
-                ProcessedBy = i.Employee?.employee_full_name ?? "Unknown",
-                TransactionDate = i.sales_timestamp,
-                Amount = i.total_amount,
-                DiscountName = i.Payments.FirstOrDefault()?.discount_name ?? "N/A",
+                SalesOrderId = i.SalesOrderDisplayId ?? "Unknown",
+                ProcessedBy = i.Employee?.EmployeeFullName ?? "Unknown",
+                TransactionDate = i.SalesTimestamp,
+                Amount = i.TotalAmount,
+                DiscountName = i.Payments.FirstOrDefault()?.DiscountName ?? "N/A",
                 ProductList = i.Items.Select(item => new TransactionItemDTO
                 {
-                    ProductName = item.Products?.product_name ?? "Unknown",
-                    Qty = item.quantity
+                    ProductName = item.Products?.ProductName ?? "Unknown",
+                    Qty = item.Quantity
                 }).ToList()
             }).ToList();
 
@@ -65,51 +65,51 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             if (claims.role != "ADMIN" && claims.role != "OWNER")
             {
-                query = query.Where(i => i.branch_id == Convert.ToInt32(claims.branchId));
+                query = query.Where(i => i.BranchId == Convert.ToInt32(claims.branchId));
             }
 
             if (!string.IsNullOrEmpty(filter.Search))
             {
                 query = query.Where(i =>
-                    EF.Functions.Like(i.sales_order_display_id, $"%{filter.Search}%") ||
-                    EF.Functions.Like(i.Employee.employee_full_name, $"%{filter.Search}%"));
+                    EF.Functions.Like(i.SalesOrderDisplayId, $"%{filter.Search}%") ||
+                    EF.Functions.Like(i.Employee.EmployeeFullName, $"%{filter.Search}%"));
             }
 
             if (filter.FromDate.HasValue)
             {
-                query = query.Where(i => i.sales_timestamp >= filter.FromDate.Value);
+                query = query.Where(i => i.SalesTimestamp >= filter.FromDate.Value);
             }
 
             if (filter.ToDate.HasValue)
             {
-                query = query.Where(i => i.sales_timestamp <= filter.ToDate.Value);
+                query = query.Where(i => i.SalesTimestamp <= filter.ToDate.Value);
             }
 
             if (filter.ProcessedBy.HasValue)
             {
-                query = query.Where(i => i.Employee.employee_id == filter.ProcessedBy.Value);
+                query = query.Where(i => i.Employee.EmployeeId == filter.ProcessedBy.Value);
             }
 
             var totalTransactions = await query.CountAsync();
             var totalTransactionPages = (int)Math.Ceiling(totalTransactions / (double)filter.PageSize);
 
             var transactions = await query
-                .OrderByDescending(i => i.sales_timestamp)
+                .OrderByDescending(i => i.SalesTimestamp)
                 .Skip((filter.PageCount - 1) * filter.PageSize)
                 .Take(filter.PageSize)
                 .ToListAsync();
 
             var data = transactions.Select(i => new DisplayTransactionDTO
             {
-                SalesOrderId = i.sales_order_display_id ?? "Unknown",
-                ProcessedBy = i.Employee?.employee_full_name ?? "Unknown",
-                TransactionDate = i.sales_timestamp,
-                Amount = i.total_amount,
-                DiscountName = i.Payments.FirstOrDefault()?.discount_name ?? "N/A",
+                SalesOrderId = i.SalesOrderDisplayId ?? "Unknown",
+                ProcessedBy = i.Employee?.EmployeeFullName ?? "Unknown",
+                TransactionDate = i.SalesTimestamp,
+                Amount = i.TotalAmount,
+                DiscountName = i.Payments.FirstOrDefault()?.DiscountName ?? "N/A",
                 ProductList = i.Items.Select(item => new TransactionItemDTO
                 {
-                    ProductName = item.Products?.product_name ?? "Unknown",
-                    Qty = item.quantity
+                    ProductName = item.Products?.ProductName ?? "Unknown",
+                    Qty = item.Quantity
                 }).ToList()
             }).ToList();
 

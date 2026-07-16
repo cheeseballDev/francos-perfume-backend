@@ -18,12 +18,12 @@ namespace InventorySystemBackend.Services
             var email = new MimeMessage();
 
             email.From.Add(new MailboxAddress(
-                configuration["EmailSettings:DisplayName"],
-                configuration["EmailSettings:Email"]));
+                configuration["EmailSettings:DisplayName"] ?? string.Empty,
+                configuration["EmailSettings:Email"] ?? string.Empty));
 
             email.To.Add(new MailboxAddress(
-                recipientName,
-                recipientEmail));
+                recipientName ?? string.Empty,
+                recipientEmail ?? string.Empty));
 
             email.Subject = "Your Verification Code";
 
@@ -52,13 +52,13 @@ namespace InventorySystemBackend.Services
             using var smtp = new SmtpClient();
 
             await smtp.ConnectAsync(
-                configuration["EmailSettings:Host"],
-                int.Parse(configuration["EmailSettings:Port"]!),
+                configuration["EmailSettings:Host"] ?? string.Empty,
+                int.Parse(configuration["EmailSettings:Port"] ?? "0"),
                 SecureSocketOptions.StartTls);
 
             await smtp.AuthenticateAsync(
-                configuration["EmailSettings:Email"],
-                configuration["EmailSettings:AppPassword"]);
+                configuration["EmailSettings:Email"] ?? string.Empty,
+                configuration["EmailSettings:AppPassword"] ?? string.Empty);
 
             await smtp.SendAsync(email);
 

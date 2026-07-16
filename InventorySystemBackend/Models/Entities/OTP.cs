@@ -7,12 +7,12 @@ namespace InventorySystemBackend.Models.Entities
     public class OTP
     {
         [Key]
-        public int otp_id { get; set; }
-        public int employee_id { get; set; }
-        public required string otp_code { get; set; }
-        public DateTime expiry { get; set; }
-        public bool is_used { get; set; } = false;
-        public DateTime created_at { get; set; } = DateTime.UtcNow;
+        public int OtpId { get; set; }
+        public int EmployeeId { get; set; }
+        public required string OtpCode { get; set; }
+        public DateTime Expiry { get; set; }
+        public bool IsUsed { get; set; } = false;
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         [ForeignKey("employee_id")]
         public EmployeeProfiles Employee { get; set; }
     }

@@ -16,40 +16,23 @@ namespace InventorySystemBackend.Data
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            optionsBuilder.UseNpgsql(config.GetConnectionString("ConnString"));
+            optionsBuilder
+                .UseNpgsql(config.GetConnectionString("ConnString"))
+                .UseSnakeCaseNamingConvention();
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
+
             modelBuilder.Entity<Inventory>()
-                .HasKey(i => new { i.product_id, i.branch_id });
-
-            modelBuilder.Entity<RequestApprovals>(entity =>
-            {
-                entity.ToTable("request_approval");
-                entity.HasKey(e => e.approval_id);
-            });
-
-            modelBuilder.Entity<Requests>(entity =>
-            {
-                entity.ToTable("request");
-            });
-
-            modelBuilder.Entity<RequestItems>(entity =>
-            {
-                entity.ToTable("request_items");
-            });
-
-            modelBuilder.Entity<InventoryBatch>().ToTable("inventory_batch");
-
-            modelBuilder.Entity<InventoryBatchItems>().ToTable("inventory_batch_items");
+                .HasKey(i => new { i.ProductId, i.BranchId });
 
             modelBuilder.Entity<EmployeeProfiles>()
                 .HasOne(e => e.EmployeeAuths)
                 .WithOne(ea => ea.Employee)
-                .HasForeignKey<EmployeeAuths>(ea => ea.employee_id);
+                .HasForeignKey<EmployeeAuths>(ea => ea.EmployeeId);
         }
 
         public DbSet<EmployeeProfiles> EmployeeProfiles { get; set; }

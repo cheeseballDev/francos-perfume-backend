@@ -9,13 +9,13 @@ namespace InventorySystemBackend.Models.Entities
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public int delivery_batch_id { get; set; }
+        public int DeliveryBatchId { get; set; }
 
-        public int delivery_item_id { get; set; }
+        public int DeliveryItemId { get; set; }
 
-        public int batch_item_id { get; set; }
+        public int BatchItemId { get; set; }
 
-        public int quantity { get; set; }
+        public int Quantity { get; set; }
 
         [ForeignKey("delivery_item_id")]
         public virtual DeliveryItems DeliveryItems { get; set; }

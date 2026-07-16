@@ -8,26 +8,26 @@ namespace InventorySystemBackend.Models.Entities
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public int employee_id { get; set; }
+        public int EmployeeId { get; set; }
 
-        public string? first_name { get; set; }
-        public string? last_name { get; set; }
-        public string? middle_name { get; set; }
-        public string? branch_display_id { get; set; }
+        public string? FirstName { get; set; }
+        public string? LastName { get; set; }
+        public string? MiddleName { get; set; }
+        public string? BranchDisplayId { get; set; }
 
         [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
-        public string? employee_display_id { get; set; }
+        public string? EmployeeDisplayId { get; set; }
 
-        public int branch_id { get; set; }
-        public required string employee_full_name { get; set; }
+        public int BranchId { get; set; }
+        public required string EmployeeFullName { get; set; }
 
-        public required string contact_number { get; set; }
-        public required string address { get; set; }
+        public required string ContactNumber { get; set; }
+        public required string Address { get; set; }
 
-        public required string employee_shift { get; set; }
+        public required string EmployeeShift { get; set; }
 
-        public DateTime account_created { get; set; } = DateTime.UtcNow;
-        public string? employee_image_url { get; set; }
+        public DateTime AccountCreated { get; set; } = DateTime.UtcNow;
+        public string? EmployeeImageUrl { get; set; }
 
         [ForeignKey("branch_id")]
         public virtual Branches Branch { get; set; }

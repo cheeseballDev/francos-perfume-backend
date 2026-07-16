@@ -23,26 +23,26 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
                 query = query.Where(a =>
-                    EF.Functions.Like(a.log_display_id, $"%{filter.Search}%") ||
-                    EF.Functions.Like(a.employee_display_id, $"%{filter.Search}%") ||
-                    EF.Functions.Like(a.log_action, $"%{filter.Search}%"));
+                    EF.Functions.Like(a.LogDisplayId, $"%{filter.Search}%") ||
+                    EF.Functions.Like(a.EmployeeDisplayId, $"%{filter.Search}%") ||
+                    EF.Functions.Like(a.LogAction, $"%{filter.Search}%"));
             }
 
             if (!string.IsNullOrWhiteSpace(filter.Module))
             {
-                query = query.Where(a => a.log_module == filter.Module);
+                query = query.Where(a => a.LogModule == filter.Module);
             }
 
             if (filter.FromDate.HasValue)
             {
                 query = query.Where(a =>
-                    a.log_timestamp >= filter.FromDate.Value);
+                    a.LogTimestamp >= filter.FromDate.Value);
             }
 
             if (filter.ToDate.HasValue)
             {
                 query = query.Where(a =>
-                    a.log_timestamp <= filter.ToDate.Value);
+                    a.LogTimestamp <= filter.ToDate.Value);
             }
 
             var totalAuditLogs = await query.CountAsync();
@@ -51,18 +51,18 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 totalAuditLogs / (double)filter.PageSize);
 
             var data = await query
-                .OrderByDescending(a => a.log_timestamp)
+                .OrderByDescending(a => a.LogTimestamp)
                 .Skip((filter.Page - 1) * filter.PageSize)
                 .Take(filter.PageSize)
                 .Select(a => new AuditLogDisplayDTO
                 {
-                    LogId = a.log_id,
-                    LogDisplayId = a.log_display_id,
-                    EmployeeDisplayId = a.employee_display_id,
-                    BranchDisplayId = a.branch_display_id,
-                    LogAction = a.log_action,
-                    LogModule = a.log_module,
-                    LogTimestamp = a.log_timestamp
+                    LogId = a.LogId,
+                    LogDisplayId = a.LogDisplayId,
+                    EmployeeDisplayId = a.EmployeeDisplayId,
+                    BranchDisplayId = a.BranchDisplayId,
+                    LogAction = a.LogAction,
+                    LogModule = a.LogModule,
+                    LogTimestamp = a.LogTimestamp
                 })
                 .ToListAsync();
 
@@ -79,16 +79,16 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
         public async Task<ServiceResult> AuditLogDetails(int id)
         {
             var auditLog = await dbContext.AuditLogs
-                .Where(a => a.log_id == id)
+                .Where(a => a.LogId == id)
                 .Select(a => new AuditLogDisplayDTO
                 {
-                    LogId = a.log_id,
-                    LogDisplayId = a.log_display_id,
-                    EmployeeDisplayId = a.employee_display_id,
-                    BranchDisplayId = a.branch_display_id,
-                    LogAction = a.log_action,
-                    LogModule = a.log_module,
-                    LogTimestamp = a.log_timestamp
+                    LogId = a.LogId,
+                    LogDisplayId = a.LogDisplayId,
+                    EmployeeDisplayId = a.EmployeeDisplayId,
+                    BranchDisplayId = a.BranchDisplayId,
+                    LogAction = a.LogAction,
+                    LogModule = a.LogModule,
+                    LogTimestamp = a.LogTimestamp
                 })
                 .FirstOrDefaultAsync();
             if (auditLog == null)

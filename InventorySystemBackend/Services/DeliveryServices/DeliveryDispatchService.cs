@@ -25,43 +25,43 @@ namespace InventorySystemBackend.Services.DeliveryServices
             {
                 var delivery = await dbContext.Deliveries
                     .Include(d => d.DeliveryItems)
-                    .FirstOrDefaultAsync(d => d.delivery_id == deliveryId);
+                    .FirstOrDefaultAsync(d => d.DeliveryId == deliveryId);
 
                 if (delivery == null)
                     return ServiceResult.Fail("Delivery not found");
 
-                if (delivery.delivery_status != "PENDING DISPATCH")
+                if (delivery.DeliveryStatus != "PENDING DISPATCH")
                     return ServiceResult.Fail("Delivery is not ready for dispatch");
 
                 var error = await inventoryService.ProcessDeliveryItems(
                     delivery.DeliveryItems.ToList(),
-                    delivery.from_branch_id);
+                    delivery.FromBranchId);
 
                 if (error != null)
                     return ServiceResult.Fail(error);
 
-                delivery.delivery_status = "IN TRANSIT";
+                delivery.DeliveryStatus = "IN TRANSIT";
 
                 var request = await dbContext.Requests
-                    .FirstOrDefaultAsync(r => r.request_id == delivery.request_id);
+                    .FirstOrDefaultAsync(r => r.RequestId == delivery.RequestId);
 
                 if (request != null)
                 {
-                    request.request_status = "IN TRANSIT";
+                    request.RequestStatus = "IN TRANSIT";
                 }
 
                 foreach (var item in delivery.DeliveryItems)
                 {
-                    item.status = "IN TRANSIT";
+                    item.Status = "IN TRANSIT";
                 }
 
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
-                    employee_display_id = claims.employeeDisplayId,
-                    branch_display_id = claims.branchDisplayId,
-                    log_action = $"Dispatched Delivery {delivery.delivery_display_id}",
-                    log_module = "Delivery",
-                    log_timestamp = DateTime.UtcNow
+                    EmployeeDisplayId = claims.employeeDisplayId,
+                    BranchDisplayId = claims.branchDisplayId,
+                    LogAction = $"Dispatched Delivery {delivery.DeliveryDisplayId}",
+                    LogModule = "Delivery",
+                    LogTimestamp = DateTime.UtcNow
                 });
 
                 await dbContext.SaveChangesAsync();
@@ -69,8 +69,8 @@ namespace InventorySystemBackend.Services.DeliveryServices
 
                 return ServiceResult.Ok(new
                 {
-                    delivery.delivery_id,
-                    delivery.delivery_status
+                    delivery.DeliveryId,
+                    delivery.DeliveryStatus
                 });
             }
             catch (Exception ex)

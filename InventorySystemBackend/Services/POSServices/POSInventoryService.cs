@@ -19,12 +19,12 @@ namespace InventorySystemBackend.Services
             var productIds = items.Select(i => i.ProductId).ToList();
 
             var products = await dbContext.Products
-                .Where(p => productIds.Contains(p.product_id))
-                .ToDictionaryAsync(p => p.product_id);
+                .Where(p => productIds.Contains(p.ProductId))
+                .ToDictionaryAsync(p => p.ProductId);
 
             var inventories = await dbContext.Inventories
-                .Where(i => productIds.Contains(i.product_id) && i.branch_id == branchId)
-                .ToDictionaryAsync(i => i.product_id);
+                .Where(i => productIds.Contains(i.ProductId) && i.BranchId == branchId)
+                .ToDictionaryAsync(i => i.ProductId);
 
             decimal total = 0;
             var details = new List<SalesOrderDetail>();
@@ -32,10 +32,10 @@ namespace InventorySystemBackend.Services
             foreach (var item in items)
             {
                 if (!products.ContainsKey(item.ProductId))
-                    return (0, null, "Product does not exist");
+                    return (0, new List<SalesOrderDetail>(), "Product does not exist");
 
                 if (!inventories.ContainsKey(item.ProductId))
-                    return (0, null, "Item not in inventory");
+                    return (0, new List<SalesOrderDetail>(), "Item not in inventory");
 
                 var product = products[item.ProductId];
 
@@ -44,40 +44,40 @@ namespace InventorySystemBackend.Services
                 var batchItems = await dbContext.InventoryBatchItems
                     .Include(b => b.InventoryBatch)
                     .Where(b =>
-                        b.product_id == item.ProductId &&
-                        b.InventoryBatch.branch_id == branchId &&
-                        b.quantity > 0)
-                    .OrderBy(b => b.created_at)
+                        b.ProductId == item.ProductId &&
+                        b.InventoryBatch.BranchId == branchId &&
+                        b.Quantity > 0)
+                    .OrderBy(b => b.CreatedAt)
                     .ToListAsync();
 
-                var totalBatchQty = batchItems.Sum(b => b.quantity);
+                var totalBatchQty = batchItems.Sum(b => b.Quantity);
 
                 if (totalBatchQty < item.Quantity)
-                    return (0, null, "Insufficient batch stock");
+                    return (0, new List<SalesOrderDetail>(), "Insufficient batch stock");
 
                 foreach (var batch in batchItems)
                 {
                     if (remainingQty <= 0)
                         break;
 
-                    if (batch.quantity <= remainingQty)
+                    if (batch.Quantity <= remainingQty)
                     {
-                        remainingQty -= batch.quantity;
-                        batch.quantity = 0;
+                        remainingQty -= batch.Quantity;
+                        batch.Quantity = 0;
                     }
                     else
                     {
-                        batch.quantity -= remainingQty;
+                        batch.Quantity -= remainingQty;
                         remainingQty = 0;
                     }
                 }
 
                 details.Add(new SalesOrderDetail
                 {
-                    sales_order_id = orderId,
-                    product_id = item.ProductId,
-                    quantity = item.Quantity,
-                    unit_price = product.product_price
+                    SalesOrderId = orderId,
+                    ProductId = item.ProductId,
+                    Quantity = item.Quantity,
+                    UnitPrice = product.ProductPrice
                 });
             }
 

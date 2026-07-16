@@ -27,15 +27,15 @@ namespace InventorySystemBackend.Services.ProductServices
 
                 var products = new Products
                 {
-                    product_name = dto.ProductName,
-                    product_type = dto.ProductType,
-                    product_gender = dto.ProductGender,
-                    product_barcode = dto.ProductBarcode,
-                    product_date_created = DateTime.UtcNow,
-                    product_status = "active",
-                    product_description = dto.ProductDescription,
-                    product_price = dto.ProductPrice,
-                    product_image_url = dto.ProductImageUrl
+                    ProductName = dto.ProductName,
+                    ProductType = dto.ProductType,
+                    ProductGender = dto.ProductGender,
+                    ProductBarcode = dto.ProductBarcode,
+                    ProductDateCreated = DateTime.UtcNow,
+                    ProductStatus = "active",
+                    ProductDescription = dto.ProductDescription,
+                    ProductPrice = dto.ProductPrice,
+                    ProductImageUrl = dto.ProductImageUrl
                 };
 
                 dbContext.Products.Add(products);
@@ -44,8 +44,8 @@ namespace InventorySystemBackend.Services.ProductServices
                 //pending for removal
                 var addInventory = new Inventory
                 {
-                    product_id = products.product_id,
-                    branch_id = int.Parse(userBranch),
+                    ProductId = products.ProductId,
+                    BranchId = int.Parse(userBranch),
                 };
                
                 dbContext.Inventories.Add(addInventory);
@@ -53,11 +53,11 @@ namespace InventorySystemBackend.Services.ProductServices
 
                 var audit = new AuditLogs
                 {
-                    employee_display_id = user,
-                    branch_display_id = userBranchDisplayId,
-                    log_action = $"Added product ({products.product_display_id})",
-                    log_module = "Product Management",
-                    log_timestamp = DateTime.UtcNow
+                    EmployeeDisplayId = user,
+                    BranchDisplayId = userBranchDisplayId,
+                    LogAction = $"Added product ({products.ProductDisplayId})",
+                    LogModule = "Product Management",
+                    LogTimestamp = DateTime.UtcNow
                 };
                 dbContext.AuditLogs.Add(audit);
                 await dbContext.SaveChangesAsync();
@@ -66,8 +66,8 @@ namespace InventorySystemBackend.Services.ProductServices
 
                 return ServiceResult.Ok(new
                 {
-                    products.product_id,
-                    products.product_display_id
+                    products.ProductId,
+                    products.ProductDisplayId
                 });
             }
             catch (Exception ex)

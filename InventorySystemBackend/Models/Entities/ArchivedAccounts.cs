@@ -8,23 +8,23 @@ namespace InventorySystemBackend.Models.Entities
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public int account_archive_id { get; set; }
+        public int AccountArchiveId { get; set; }
         [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
 
-        public string? account_archive_display_id { get; set; }
+        public string? AccountArchiveDisplayId { get; set; }
 
-        public int employee_id { get; set; }
-        public required string employee_display_id { get; set; }
-        public required string employee_name { get; set; }
+        public int EmployeeId { get; set; }
+        public required string EmployeeDisplayId { get; set; }
+        public required string EmployeeName { get; set; }
 
-        public required string email { get; set; }
+        public required string Email { get; set; }
 
-        public required string employee_role { get; set; }
+        public required string EmployeeRole { get; set; }
 
-        public int branch_id{ get; set; }
-        public required string archived_by { get; set; }
+        public int BranchId { get; set; }
+        public required string ArchivedBy { get; set; }
 
-        public DateTime date_archived { get; set; } = DateTime.UtcNow;
+        public DateTime DateArchived { get; set; } = DateTime.UtcNow;
 
     }
 }

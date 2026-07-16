@@ -9,23 +9,24 @@ namespace InventorySystemBackend.Models.Entities
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
 
-        public int approval_id { get; set; }
+        public int ApprovalId { get; set; }
         [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
-        public string approval_display_id { get; set; }
+        public string? ApprovalDisplayId { get; set; }
 
-        public int request_id { get; set; }
+        public int RequestId { get; set; }
 
-        public string stage { get; set; }
-        public string status { get; set; }
+        public string? Stage { get; set; }
+        public string? Status { get; set; }
 
-        public int? approver_id { get; set; }
-        public string? remarks { get; set; }
-        public DateTime? approved_at { get; set; }
-        public int approval_order { get; set; }
+        public int? ApproverId { get; set; }
+        public string? Remarks { get; set; }
+        public DateTime? ApprovedAt { get; set; }
+        public int ApprovalOrder { get; set; }
 
         [ForeignKey("request_id")]
         public Requests Request { get; set; }
+
         [ForeignKey("approver_id")]
-        public virtual EmployeeProfiles? ApproverId { get; set; }
+        public virtual EmployeeProfiles? ApproverIdForeign { get; set; }
     }
 }

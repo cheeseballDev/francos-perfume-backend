@@ -19,10 +19,10 @@ namespace InventorySystemBackend.Services.ForecastingServices
         public async Task<ForecastResultDTO> ForecastSalesAsync()
         {
             var sales = await dbContext.SalesOrders
-                .OrderBy(x => x.sales_timestamp)
+                .OrderBy(x => x.SalesTimestamp)
                 .Select(x => new SalesData
                 {
-                    Sales = (float)x.total_amount
+                    Sales = (float)x.TotalAmount
                 })
                 .ToListAsync();
 
