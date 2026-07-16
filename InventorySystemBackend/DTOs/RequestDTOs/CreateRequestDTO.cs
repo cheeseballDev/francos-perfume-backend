@@ -5,12 +5,11 @@ namespace InventorySystemBackend.DTOs.RequestDTOs
 {
     public class CreateRequestDTO
     {
-        public int ProductId { get; set; }
-        public int BatchId { get; set; }
         public string? RequestMessage { get; set; }
         public int FromBranch { get; set; }
         public int ToBranch { get; set; }
-        public string? DeliveryType { get; set; }
+        //commented out just in case this could be used in the future
+        //public string? DeliveryType { get; set; }
         public List<CreateRequestItemDTO> Items { get; set; } = new();
     }
 }

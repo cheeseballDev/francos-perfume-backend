@@ -1,6 +1,7 @@
 ﻿using InventorySystemBackend.Data;
 using InventorySystemBackend.DTOs.DeliveryDTOs;
 using InventorySystemBackend.DTOs.FilterDTOs;
+using InventorySystemBackend.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 {
@@ -88,7 +89,17 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     FromBranchName = d.from_branch,
                     ToBranchName = d.to_branch,
                     CreatedAt = d.created_at,
-                    ItemCount = d.DeliveryItems.Count
+                    ItemCount = d.DeliveryItems.Count,
+                    Items = d.DeliveryItems
+                    .Select(i => new DeliveryItemDTO
+                    {
+                        DeliveryItemId = i.delivery_item_id,
+                        ProductId = i.product_id,
+                        ProductName = i.Product.product_name,
+                        Quantity = i.quantity,
+                        Status = i.status
+                    })
+                    .ToList()
                 })
                 .ToListAsync();
 

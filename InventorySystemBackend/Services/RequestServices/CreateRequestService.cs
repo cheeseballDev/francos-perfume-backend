@@ -37,9 +37,20 @@ namespace InventorySystemBackend.Services.RequestServices
                 if (toBranch == null)
                     return ServiceResult.Fail("Destination branch not found");
 
+                if(toBranch == fromBranch)
+                    return ServiceResult.Fail("Source and destination branches cannot be the same");
+
+                var ownerBranchId = 1;
+                if(dto.ToBranch == ownerBranchId)
+                {
+                    return ServiceResult.Fail("Destination branch cannot be the warehouse");
+                }
+
                 var productIds = dto.Items.Select(i => i.ProductId).ToList();
 
-                var inventoryTotals = await dbContext.InventoryBatchItems
+                if(dto.FromBranch != ownerBranchId)
+                {
+                    var inventoryTotals = await dbContext.InventoryBatchItems
                     .Where(b =>
                         productIds.Contains(b.product_id) &&
                         b.InventoryBatch.branch_id == dto.FromBranch)
@@ -51,18 +62,19 @@ namespace InventorySystemBackend.Services.RequestServices
                     })
                     .ToDictionaryAsync(x => x.ProductId, x => x.TotalQty);
 
-                foreach (var item in dto.Items)
-                {
-                    inventoryTotals.TryGetValue(item.ProductId, out var availableQty);
-
-                    if (availableQty < item.RequestedQty)
+                    foreach (var item in dto.Items)
                     {
-                        return ServiceResult.Fail(
-                            $"Insufficient quantity for Product ID {item.ProductId}"
-                        );
+                        inventoryTotals.TryGetValue(item.ProductId, out var availableQty);
+
+                        if (availableQty < item.RequestedQty)
+                        {
+                            return ServiceResult.Fail(
+                                $"Insufficient quantity for Product ID {item.ProductId}"
+                            );
+                        }
                     }
                 }
-
+                
                 var request = new Requests
                 {
                     from_branch_id = dto.FromBranch,
@@ -90,60 +102,68 @@ namespace InventorySystemBackend.Services.RequestServices
 
                 dbContext.RequestItems.AddRange(requestItems);
 
-                var approvals = new List<RequestApprovals>
+                var approvals = new List<RequestApprovals>();
+
+                bool creatorIsOwner = userRole == "OWNER";
+                bool creatorIsManager = userRole == "MANAGER";
+
+                var requestingApproval = new RequestApprovals
                 {
-                    new RequestApprovals
-                    {
-                        request_id = request.request_id,
-                        stage = "REQUESTING_MANAGER",
-                        approval_order = 1,
-                        status = "PENDING"
-                    },
-                    new RequestApprovals
-                    {
-                        request_id = request.request_id,
-                        stage = "FULFILLING_MANAGER",
-                        approval_order = 2,
-                        status = "PENDING"
-                    },
-                    new RequestApprovals
-                    {
-                        request_id = request.request_id,
-                        stage = "OWNER",
-                        approval_order = 3,
-                        status = "PENDING"
-                    }
+                    request_id = request.request_id,
+                    stage = "REQUESTING_MANAGER",
+                    approval_order = 1,
+                    status = "PENDING"
                 };
 
-                if (userRole == "OWNER")
+                if (creatorIsOwner)
                 {
-                    var owner = approvals.First(a => a.stage == "OWNER");
-
-                    owner.status = "APPROVED";
-                    owner.approver_id = userId;
-                    owner.approved_at = DateTime.UtcNow;
-                    owner.remarks = "Auto-approved by owner";
+                    requestingApproval.status = "APPROVED";
+                    requestingApproval.approver_id = userId;
+                    requestingApproval.approved_at = DateTime.UtcNow;
+                    requestingApproval.remarks = "Bypassed, owner created the request";
                 }
-                else if (userRole == "MANAGER")
+                else if (creatorIsManager)
                 {
-                    var manager = approvals.First(a => a.stage == "REQUESTING_MANAGER");
-
-                    manager.status = "APPROVED";
-                    manager.approver_id = userId;
-                    manager.approved_at = DateTime.UtcNow;
-                    manager.remarks = "Auto-approved because requester is manager";
+                    requestingApproval.status = "APPROVED";
+                    requestingApproval.approver_id = userId;
+                    requestingApproval.approved_at = DateTime.UtcNow;
+                    requestingApproval.remarks = "Auto-approved, requester is the requesting manager";
                 }
+
+                approvals.Add(requestingApproval);
+
+
+                var fulfillingApproval = new RequestApprovals
+                {
+                    request_id = request.request_id,
+                    stage = "FULFILLING_MANAGER",
+                    approval_order = 2,
+                    status = "PENDING",
+                    remarks = "Requires fulfilling branch manager approval"
+                };
+
+                approvals.Add(fulfillingApproval);
+
+
+                var ownerApproval = new RequestApprovals
+                {
+                    request_id = request.request_id,
+                    stage = "OWNER",
+                    approval_order = 3,
+                    status = "PENDING"
+                };
+
+                if (creatorIsOwner)
+                {
+                    ownerApproval.status = "APPROVED";
+                    ownerApproval.approver_id = userId;
+                    ownerApproval.approved_at = DateTime.UtcNow;
+                    ownerApproval.remarks = "Auto-approved, request created by owner";
+                }
+
+                approvals.Add(ownerApproval);
 
                 dbContext.RequestApprovals.AddRange(approvals);
-
-                var nextPending = approvals
-                    .Where(a => a.status == "PENDING")
-                    .OrderBy(a => a.approval_order)
-                    .FirstOrDefault();
-
-                request.request_status = nextPending == null
-                    ? "APPROVED"
-                    : $"PENDING {nextPending.stage}";
 
                 dbContext.AuditLogs.Add(new AuditLogs
                 {

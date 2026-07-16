@@ -19,15 +19,11 @@ namespace InventorySystemBackend.Models.Entities
         public int to_branch_id { get; set; }
         public string from_branch { get; set; }
         public string to_branch { get; set; }  
-
-        public int quantity { get; set; }
-
         public string delivery_status { get; set; }
 
         public DateTime created_at { get; set; }
 
         public int request_id { get; set; }
-        public string batch_id { get; set; }
         public string request_message { get; set; }
 
         [ForeignKey("product_id")]

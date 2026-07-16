@@ -1,22 +1,20 @@
-﻿using InventorySystemBackend.DTOs.DeliveryDTOs;
+﻿using InventorySystemBackend.Data;
+using InventorySystemBackend.DTOs.DeliveryDTOs;
 using InventorySystemBackend.Models.Entities;
 using Microsoft.EntityFrameworkCore;
-using InventorySystemBackend.Data;
 
 namespace InventorySystemBackend.Services.DeliveryServices
 {
     public class ReceiveDeliveryService
     {
         private readonly DatabaseContext dbContext;
+
         public ReceiveDeliveryService(DatabaseContext dbContext)
         {
             this.dbContext = dbContext;
         }
-    
-        public async Task<ServiceResult> ReceiveDeliveryAsync(
-            int deliveryId,
-            ReceiveDeliveryDTO dto,
-            ClaimsGetter claims)
+
+        public async Task<ServiceResult> ReceiveDeliveryAsync(int deliveryId, ReceiveDeliveryDTO dto, ClaimsGetter claims)
         {
             using var transaction = await dbContext.Database.BeginTransactionAsync();
 
@@ -29,10 +27,10 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     .FirstOrDefaultAsync(d => d.delivery_id == deliveryId);
 
                 if (delivery == null)
-                    return ServiceResult.Fail("Delivery not found");
+                    return ServiceResult.Fail("Delivery not found.");
 
-                if (delivery.delivery_status == "COMPLETED")
-                    return ServiceResult.Fail("Delivery already completed");
+                if (delivery.delivery_status == "COMPLETED" || delivery.delivery_status == "PARTIAL")
+                    return ServiceResult.Fail("Delivery already completed.");
 
                 var branchId = int.Parse(claims.branchId);
 
@@ -40,37 +38,40 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 {
                     delivery_id = delivery.delivery_id,
                     branch_id = branchId,
-                    expiry_date = DateTime.Now.AddMonths(1),
+                    expiry_date = dto.ExpiryDate,
                     created_at = DateTime.UtcNow
                 };
 
                 dbContext.InventoryBatch.Add(batch);
+
                 await dbContext.SaveChangesAsync();
 
                 foreach (var item in dto.Items)
                 {
                     var requestItem = delivery.Request.RequestItems
-                        .FirstOrDefault(r =>
-                            r.request_item_id == item.request_item_id);
+                        .FirstOrDefault(r => r.request_item_id == item.RequestItemId);
 
                     if (requestItem == null)
-                        continue;
+                    {
+                        await transaction.RollbackAsync();
+                        return ServiceResult.Fail($"Requested item not found in delivery {item.RequestItemId}");
+                    }
 
                     var deliveryItem = delivery.DeliveryItems
-                        .FirstOrDefault(d =>
-                            d.product_id == requestItem.product_id);
+                        .FirstOrDefault(d => d.product_id == requestItem.product_id);
 
                     if (deliveryItem == null)
-                        continue;
+                    {
+                        await transaction.RollbackAsync();
+                        return ServiceResult.Fail($"Delivery item not found {requestItem.product_id}");
+                    }
 
-                    requestItem.received_qty = item.received_qty;
-
+                    requestItem.received_qty = item.ReceivedQty;
                     requestItem.item_status =
-                        item.received_qty == requestItem.requested_qty
+                        item.ReceivedQty >= requestItem.requested_qty
                             ? "COMPLETE"
                             : "PARTIAL";
-
-                    requestItem.remarks = item.remarks;
+                    requestItem.remarks = item.Remarks;
 
                     deliveryItem.status = "RECEIVED";
 
@@ -81,32 +82,33 @@ namespace InventorySystemBackend.Services.DeliveryServices
 
                     if (inventory == null)
                     {
-                        dbContext.Inventories.Add(new Inventory
+                        inventory = new Inventory
                         {
                             product_id = requestItem.product_id,
-                            branch_id = branchId,
-                        });
+                            branch_id = branchId
+                        };
+
+                        dbContext.Inventories.Add(inventory);
                     }
-                    else
 
                     dbContext.InventoryBatchItems.Add(new InventoryBatchItems
                     {
                         batch_id = batch.batch_id,
                         product_id = requestItem.product_id,
-                        quantity = item.received_qty,                   
+                        quantity = item.ReceivedQty,
                         created_at = DateTime.UtcNow
                     });
                 }
 
-                var allComplete = delivery.Request.RequestItems
+                var allCompleteRequest = delivery.Request.RequestItems
                     .All(r => r.item_status == "COMPLETE");
 
-                delivery.Request.request_status =
-                    allComplete
-                        ? "COMPLETED"
-                        : "PARTIAL";
+                var allCompleteDeliveries = delivery.DeliveryItems
+                    .All(d => d.status == "RECEIVED");
 
-                delivery.delivery_status = "COMPLETED";
+                delivery.Request.request_status = allCompleteRequest ? "COMPLETED" : "PARTIAL";
+
+                delivery.delivery_status = allCompleteDeliveries ? "COMPLETED" : "PARTIAL";
 
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
@@ -132,7 +134,9 @@ namespace InventorySystemBackend.Services.DeliveryServices
             catch (Exception ex)
             {
                 await transaction.RollbackAsync();
-                return ServiceResult.Fail(ex.Message);
+
+                return ServiceResult.Fail(
+                    ex.InnerException?.Message ?? ex.Message);
             }
         }
     }

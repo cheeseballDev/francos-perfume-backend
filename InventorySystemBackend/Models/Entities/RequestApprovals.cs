@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace InventorySystemBackend.Models.Entities
 {
+    [Table("request_approval")]
     public class RequestApprovals
     {
         [Key]

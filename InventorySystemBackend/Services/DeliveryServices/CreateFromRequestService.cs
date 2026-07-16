@@ -68,8 +68,6 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     item.item_status = "ASSIGNED TO DELIVERY";
                 }
 
-                request.request_status = "APPROVED FOR DISPATCH";
-
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
                     employee_display_id = claims.employeeDisplayId,
@@ -90,7 +88,9 @@ namespace InventorySystemBackend.Services.DeliveryServices
             }
             catch (Exception ex)
             {
-                return ServiceResult.Fail(ex.Message);
+                return ServiceResult.Fail(
+                    $"EXCEPTION: {ex}\n\nINNER: {ex.InnerException?.Message}"
+                );
             }
         }
     }

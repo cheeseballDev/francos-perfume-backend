@@ -2,6 +2,7 @@
 using InventorySystemBackend.DTOs.DeliveryDTOs;
 using InventorySystemBackend.DTOs.FilterDTOs;
 using InventorySystemBackend.DTOs.RequestDTOs;
+using InventorySystemBackend.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace InventorySystemBackend.Services.DisplayAndFilteringServices
@@ -89,6 +90,13 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     DeliveredTo = r.ToBranch != null ? r.ToBranch.branch_location : "Unknown",
                     EmployeeDisplayId = r.Employee != null ? r.Employee.employee_display_id : "Unknown",
                     RequestStatus = r.request_status,
+                    RequestStage = r.RequestApprovals.Any(a => a.status == "PENDING")
+                        ? r.RequestApprovals
+                            .Where(a => a.status == "PENDING")
+                            .OrderBy(a => a.approval_order)
+                            .Select(a => a.stage)
+                            .FirstOrDefault()
+                        : "APPROVED",
                     RequestMessage = r.request_message,
                     RequestComment = r.request_comment,
                     RequestDateSubmitted = r.request_date_submitted,

@@ -12,6 +12,7 @@
         public string EmployeeDisplayId { get; set; }
 
         public string RequestStatus { get; set; }
+        public string RequestStage { get; set; }
         public string? RequestMessage { get; set; }
         public string? RequestComment { get; set; }
 

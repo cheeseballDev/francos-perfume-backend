@@ -30,67 +30,19 @@ namespace InventorySystemBackend.Services.RequestServices
                 : $"PENDING {nextApproval.stage}";
         }
 
-        public async Task AutoApproveStagesAsync(Requests request, ClaimsGetter claims)
-        {
-            var userId = int.Parse(claims.employeeId);
-            var role = claims.role;
-
-            if (role == "OWNER")
-            {
-                var ownerApproval = request.RequestApprovals
-                    .FirstOrDefault(a => a.stage == "OWNER" && a.status == "PENDING");
-
-                if (ownerApproval != null)
-                {
-                    ownerApproval.status = "APPROVED";
-                    ownerApproval.approver_id = userId;
-                    ownerApproval.approved_at = DateTime.UtcNow;
-                    ownerApproval.remarks = "Auto-approved by owner";
-                }
-            }
-            else if (role == "MANAGER")
-            {
-                var managerApproval = request.RequestApprovals
-                    .FirstOrDefault(a => a.stage == "FULFILLING_MANAGER" && a.status == "PENDING");
-
-                if (managerApproval != null)
-                {
-                    managerApproval.status = "APPROVED";
-                    managerApproval.approver_id = userId;
-                    managerApproval.approved_at = DateTime.UtcNow;
-                    managerApproval.remarks = "Auto-approved because requester is manager";
-                }
-            }
-
-            AdvanceRequestStatus(request);
-
-            dbContext.AuditLogs.Add(new AuditLogs
-            {
-                employee_display_id = claims.employeeDisplayId,
-                branch_display_id = claims.branchDisplayId,
-                log_action = $"Applied automatic approval rules for Request {request.request_display_id}",
-                log_module = "Request Approval",
-                log_timestamp = DateTime.UtcNow
-            });
-
-            await dbContext.SaveChangesAsync();
-        }
-
-        public async Task<ServiceResult> ApproveRequestAsync(
-            int requestId,
-            ClaimsGetter claims,
-            string? remarks = null)
+        public async Task<ServiceResult> ApproveRequestAsync(int requestId, ClaimsGetter claims, string? remarks = null)
         {
             using var transaction = await dbContext.Database.BeginTransactionAsync();
-
             try
             {
                 var userId = int.Parse(claims.employeeId);
-                var userRole = claims.role;
+                var userRole = claims.role.ToUpper();
                 var userBranchId = int.Parse(claims.branchId);
 
                 var request = await dbContext.Requests
                     .Include(r => r.RequestApprovals)
+                    .Include(r => r.RequestItems)
+                    .ThenInclude(i => i.Product)
                     .FirstOrDefaultAsync(r => r.request_id == requestId);
 
                 if (request == null)
@@ -104,23 +56,26 @@ namespace InventorySystemBackend.Services.RequestServices
                 if (currentApproval == null)
                     return ServiceResult.Fail("No pending approval");
 
-                if (currentApproval.stage == "OWNER" && userRole != "OWNER")
-                    return ServiceResult.Fail("Only owner can approve this stage");
 
-                if (currentApproval.stage == "REQUESTING_MANAGER")
+                if (currentApproval.stage == "OWNER")
                 {
-                    bool isRequestingManager =
+                    if (userRole != "OWNER")
+                        return ServiceResult.Fail("Only owner can approve this stage");
+                }
+                else if (currentApproval.stage == "REQUESTING_MANAGER")
+                {
+                    bool valid =
                         userRole == "MANAGER" &&
-                        userBranchId == request.to_branch_id;
+                        userBranchId == request.from_branch_id;
 
-                    if (!isRequestingManager && userRole != "OWNER")
+                    if (!valid)
                         return ServiceResult.Fail("Only requesting branch manager can approve");
                 }
                 else if (currentApproval.stage == "FULFILLING_MANAGER")
                 {
                     bool valid =
                         userRole == "MANAGER" &&
-                        userBranchId == request.from_branch_id;
+                        userBranchId == request.to_branch_id;
 
                     if (!valid)
                         return ServiceResult.Fail("Only fulfilling branch manager can approve");
@@ -142,6 +97,8 @@ namespace InventorySystemBackend.Services.RequestServices
                     log_timestamp = DateTime.UtcNow
                 });
 
+                await dbContext.SaveChangesAsync();
+
                 if (request.request_status == "APPROVED")
                 {
                     var existingDelivery = await dbContext.Deliveries
@@ -149,11 +106,55 @@ namespace InventorySystemBackend.Services.RequestServices
 
                     if (!existingDelivery)
                     {
-                        await createFromRequestService.CreateFromRequestAsync(request.request_id, claims);
+                        var ownerBranchId = 1;
+
+                        if (request.from_branch_id != ownerBranchId)
+                        {
+                            var productIds = request.RequestItems
+                                .Select(i => i.product_id)
+                                .ToList();
+
+                            var inventoryCheck = await dbContext.InventoryBatchItems
+                                .Where(b =>
+                                    productIds.Contains(b.product_id) &&
+                                    b.InventoryBatch.branch_id == request.from_branch_id)
+                                .GroupBy(b => b.product_id)
+                                .Select(g => new
+                                {
+                                    ProductId = g.Key,
+                                    TotalQty = g.Sum(x => x.quantity)
+                                })
+                                .ToDictionaryAsync(
+                                    x => x.ProductId,
+                                    x => x.TotalQty);
+
+
+                            foreach (var item in request.RequestItems)
+                            {
+                                inventoryCheck.TryGetValue(
+                                    item.product_id,
+                                    out var availableQty);
+
+                                if (availableQty < item.requested_qty)
+                                {
+                                    return ServiceResult.Fail(
+                                        $"Insufficient quantity for Product ID {item.Product.product_name}");
+                                }
+                            }
+                        }
+
+                        var deliveryResult =
+                            await createFromRequestService
+                                .CreateFromRequestAsync(request.request_id, claims);
+
+
+                        if (!deliveryResult.Success)
+                        {
+                            return deliveryResult;
+                        }
                     }
                 }
 
-                await dbContext.SaveChangesAsync();
                 await transaction.CommitAsync();
 
                 return ServiceResult.Ok(new
@@ -165,21 +166,21 @@ namespace InventorySystemBackend.Services.RequestServices
             catch (Exception ex)
             {
                 await transaction.RollbackAsync();
-                return ServiceResult.Fail(ex.Message);
+
+                return ServiceResult.Fail(
+                    $"EXCEPTION: {ex}\n\nINNER: {ex.InnerException?.Message}"
+                );
             }
         }
 
-        public async Task<ServiceResult> RejectRequestAsync(
-            int requestId,
-            ClaimsGetter claims,
-            string remarks)
+
+        public async Task<ServiceResult> RejectRequestAsync(int requestId, ClaimsGetter claims, string remarks)
         {
             using var transaction = await dbContext.Database.BeginTransactionAsync();
-
             try
             {
                 var userId = int.Parse(claims.employeeId);
-                var userRole = claims.role;
+                var userRole = claims.role.ToUpper();
                 var userBranchId = int.Parse(claims.branchId);
 
                 var request = await dbContext.Requests
@@ -187,7 +188,7 @@ namespace InventorySystemBackend.Services.RequestServices
                     .FirstOrDefaultAsync(r => r.request_id == requestId);
 
                 if (request == null)
-                    return ServiceResult.Fail("Request not found");
+                    return ServiceResult.Fail("Request not found");    
 
                 var currentApproval = request.RequestApprovals
                     .Where(a => a.status == "PENDING")
@@ -197,23 +198,27 @@ namespace InventorySystemBackend.Services.RequestServices
                 if (currentApproval == null)
                     return ServiceResult.Fail("No pending approval");
 
-                if (currentApproval.stage == "OWNER" && userRole != "OWNER")
-                    return ServiceResult.Fail("Only owner can reject");
-
-                if (currentApproval.stage == "REQUESTING_MANAGER")
+                if (currentApproval.stage == "OWNER")
                 {
-                    bool valid =
-                        userRole == "MANAGER" &&
-                        userBranchId == request.to_branch_id;
-
-                    if (!valid && userRole != "OWNER")
-                        return ServiceResult.Fail("Only requesting branch manager can reject");
+                    if (userRole != "OWNER")
+                        return ServiceResult.Fail("Only owner can reject");
                 }
-                else if (currentApproval.stage == "FULFILLING_MANAGER")
+
+                else if (currentApproval.stage == "REQUESTING_MANAGER")
                 {
                     bool valid =
                         userRole == "MANAGER" &&
                         userBranchId == request.from_branch_id;
+
+                    if (!valid)
+                        return ServiceResult.Fail("Only requesting branch manager can reject");
+                }
+
+                else if (currentApproval.stage == "FULFILLING_MANAGER")
+                {
+                    bool valid =
+                        userRole == "MANAGER" &&
+                        userBranchId == request.to_branch_id;
 
                     if (!valid)
                         return ServiceResult.Fail("Only fulfilling branch manager can reject");

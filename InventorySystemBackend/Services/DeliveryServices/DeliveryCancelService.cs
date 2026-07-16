@@ -15,9 +15,7 @@ namespace InventorySystemBackend.Services.DeliveryServices
 
         public async Task<string?> CancelDelivery(int deliveryId)
         {
-            await using var transaction =
-                await dbContext.Database.BeginTransactionAsync();
-
+            await using var transaction =await dbContext.Database.BeginTransactionAsync();
             try
             {
                 var delivery = await dbContext.Deliveries

@@ -75,17 +75,13 @@ namespace InventorySystemBackend.Controllers
         }
 
         [HttpPost("receive/{deliveryId:int}")]
-        public async Task<IActionResult> ReceiveDelivery(
-            int deliveryId,
-            [FromBody] ReceiveDeliveryDTO dto)
+        public async Task<IActionResult> ReceiveDelivery(int deliveryId,[FromBody] ReceiveDeliveryDTO dto)
         {
             var claims = new ClaimsGetter(User);
 
-            var result = await receiveDeliveryService
-                .ReceiveDeliveryAsync(deliveryId, dto, claims);
+            var result = await receiveDeliveryService.ReceiveDeliveryAsync(deliveryId, dto, claims);
 
-            if (!result.Success)
-                return BadRequest(result.Message);
+            if (!result.Success)return BadRequest(result.Message);
 
             return Ok(result.Data);
         }

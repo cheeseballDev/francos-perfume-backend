@@ -17,6 +17,5 @@ namespace InventorySystemBackend.Models.Entities
         public virtual Products Products { get; set; }
         [ForeignKey("branch_id")]
         public virtual Branches Branch { get; set; }
-        public virtual ICollection<InventoryBatch> InventoryBatch { get; set; }
     }
 }
