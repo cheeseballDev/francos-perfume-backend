@@ -17,9 +17,9 @@ namespace InventorySystemBackend.Services
             if (discountId == null) return total;
 
             var discount = await dbContext.Discounts
-                .FirstOrDefaultAsync(d => d.discount_id == discountId);
+                .FirstOrDefaultAsync(d => d.DiscountId == discountId);
 
-            if (discount == null || discount.discount_status == "inactive")
+            if (discount == null || discount.DiscountStatus == "inactive")
                 return total;
 
             if(discount.discount_type.ToLower() == "percentage")

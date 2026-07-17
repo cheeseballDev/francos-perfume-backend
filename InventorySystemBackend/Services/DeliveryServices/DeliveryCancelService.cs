@@ -25,7 +25,7 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     .Include(d => d.DeliveryItems)
                         .ThenInclude(di => di.DeliveryBatchItems)
                             .ThenInclude(dbi => dbi.InventoryBatchItems)
-                    .FirstOrDefaultAsync(d => d.delivery_id == deliveryId);
+                    .FirstOrDefaultAsync(d => d.DeliveryId == deliveryId);
 
                 if (delivery == null)
                     return ServiceResult.Fail("Delivery not found");

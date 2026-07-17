@@ -47,11 +47,11 @@ namespace InventorySystemBackend.Services.DiscountServices
 
                 var audit = new AuditLogs
                 {
-                    employee_display_id = user,
-                    branch_display_id = userBranch,
-                    log_action = $"Added a new discount ({dto.DiscountName})",
-                    log_module = "Discount Management",
-                    log_timestamp = DateTime.UtcNow
+                    EmployeeDisplayId = user,
+                    BranchDisplayId = userBranch,
+                    LogAction = $"Added a new discount ({dto.DiscountName})",
+                    LogModule = "Discount Management",
+                    LogTimestamp = DateTime.UtcNow
                 };
 
                 dbContext.AuditLogs.Add(audit);

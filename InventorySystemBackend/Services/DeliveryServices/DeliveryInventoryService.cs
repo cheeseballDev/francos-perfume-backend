@@ -18,46 +18,46 @@ namespace InventorySystemBackend.Services.DeliveryServices
             List<DeliveryItems> items,
             int fromBranchId)
         {
-            var productIds = items.Select(i => i.product_id).ToList();
+            var productIds = items.Select(i => i.ProductId).ToList();
 
             var inventories = await dbContext.Inventories
                 .Where(i =>
-                    i.branch_id == fromBranchId &&
-                    productIds.Contains(i.product_id))
-                .ToDictionaryAsync(i => i.product_id);
+                    i.BranchId == fromBranchId &&
+                    productIds.Contains(i.ProductId))
+                .ToDictionaryAsync(i => i.ProductId);
 
             var batchItems = await dbContext.InventoryBatchItems
                 .Include(b => b.InventoryBatch)
                 .Where(b =>
-                    productIds.Contains(b.product_id) &&
-                    b.InventoryBatch.branch_id == fromBranchId &&
-                    b.quantity > 0)
-                .OrderBy(b => b.InventoryBatch.expiry_date)
-                .ThenBy(b => b.created_at)
+                    productIds.Contains(b.ProductId) &&
+                    b.InventoryBatch.BranchId == fromBranchId &&
+                    b.Quantity > 0)
+                .OrderBy(b => b.InventoryBatch.ExpiryDate)
+                .ThenBy(b => b.CreatedAt)
                 .ToListAsync();
 
             var grouped = batchItems
-                .GroupBy(b => b.product_id)
+                .GroupBy(b => b.ProductId)
                 .ToDictionary(g => g.Key, g => g.ToList());
 
             foreach (var item in items)
             {
-                if (!inventories.ContainsKey(item.product_id))
+                if (!inventories.ContainsKey(item.ProductId))
                     return "Item not in source inventory";
 
-                var inventory = inventories[item.product_id];
+                var inventory = inventories[item.ProductId];
 
-                var productBatches = grouped.GetValueOrDefault(item.product_id);
+                var productBatches = grouped.GetValueOrDefault(item.ProductId);
 
                 if (productBatches == null || !productBatches.Any())
                     return "Item not in batch inventory";
 
-                var totalBatchQty = productBatches.Sum(b => b.quantity);
+                var totalBatchQty = productBatches.Sum(b => b.Quantity);
 
-                if (totalBatchQty < item.quantity)
+                if (totalBatchQty < item.Quantity)
                     return "Insufficient batch stock";
 
-                var remainingQty = item.quantity;
+                var remainingQty = item.Quantity;
 
                 foreach (var batch in productBatches)
                 {
@@ -66,25 +66,25 @@ namespace InventorySystemBackend.Services.DeliveryServices
 
                     int qtyTaken;
 
-                    if (batch.quantity <= remainingQty)
+                    if (batch.Quantity <= remainingQty)
                     {
-                        qtyTaken = batch.quantity;
-                        remainingQty -= batch.quantity;
-                        batch.quantity = 0;
+                        qtyTaken = batch.Quantity;
+                        remainingQty -= batch.Quantity;
+                        batch.Quantity = 0;
                     }
                     else
                     {
                         qtyTaken = remainingQty;
-                        batch.quantity -= remainingQty;
+                        batch.Quantity -= remainingQty;
                         remainingQty = 0;
                     }
 
                     dbContext.DeliveryBatchItems.Add(
                         new DeliveryBatchItems
                         {
-                            delivery_item_id = item.delivery_item_id,
-                            batch_item_id = batch.batch_item_id,
-                            quantity = qtyTaken
+                            DeliveryItemId = item.DeliveryitemId,
+                            BatchItemId = batch.BatchItemId,
+                            Quantity = qtyTaken
                         });
                 }
             }

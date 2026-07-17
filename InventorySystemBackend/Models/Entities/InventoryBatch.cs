@@ -7,14 +7,14 @@ namespace InventorySystemBackend.Models.Entities
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public int batch_id { get; set; }
+        public int BatchId { get; set; }
         [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
-        public string? batch_display_id { get; set; }
-        public int branch_id { get; set; }
+        public string? BatchDisplayId { get; set; }
+        public int BranchId { get; set; }
 
-        public DateTime created_at { get; set; }
-        public int? delivery_id { get; set; }
-        public DateTime? expiry_date { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public int? DeliveryId { get; set; }
+        public DateTime? ExpiryDate { get; set; }
 
         [ForeignKey("delivery_id")]
         public virtual Delivery Delivery { get; set; }

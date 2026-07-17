@@ -21,13 +21,13 @@ namespace InventorySystemBackend.Services.RequestServices
         private void AdvanceRequestStatus(Requests request)
         {
             var nextApproval = request.RequestApprovals
-                .Where(a => a.status == "PENDING")
-                .OrderBy(a => a.approval_order)
+                .Where(a => a.Status == "PENDING")
+                .OrderBy(a => a.ApprovalOrder)
                 .FirstOrDefault();
 
-            request.request_status = nextApproval == null
+            request.RequestStatus = nextApproval == null
                 ? "APPROVED"
-                : $"PENDING {nextApproval.stage}";
+                : $"PENDING {nextApproval.Stage}";
         }
 
         public async Task<ServiceResult> ApproveRequestAsync(int requestId, ClaimsGetter claims, string? remarks = null)
@@ -43,21 +43,21 @@ namespace InventorySystemBackend.Services.RequestServices
                     .Include(r => r.RequestApprovals)
                     .Include(r => r.RequestItems)
                     .ThenInclude(i => i.Product)
-                    .FirstOrDefaultAsync(r => r.request_id == requestId);
+                    .FirstOrDefaultAsync(r => r.RequestId == requestId);
 
                 if (request == null)
                     return ServiceResult.Fail("Request not found");
 
                 var currentApproval = request.RequestApprovals
-                    .Where(a => a.status == "PENDING")
-                    .OrderBy(a => a.approval_order)
+                    .Where(a => a.Status == "PENDING")
+                    .OrderBy(a => a.ApprovalOrder)
                     .FirstOrDefault();
 
                 if (currentApproval == null)
                     return ServiceResult.Fail("No pending approval");
 
 
-                if (currentApproval.stage == "OWNER")
+                if (currentApproval.Stage == "OWNER")
                 {
                     if (userRole != "OWNER")
                         return ServiceResult.Fail("Only the owner can approve this stage");
@@ -66,7 +66,7 @@ namespace InventorySystemBackend.Services.RequestServices
                 {
                     bool valid =
                         userRole == "MANAGER" &&
-                        userBranchId == request.from_branch_id;
+                        userBranchId == request.FromBranchId;
 
                     if (!valid)
                         return ServiceResult.Fail("Only the source branch manager can approve this stage");
@@ -75,54 +75,54 @@ namespace InventorySystemBackend.Services.RequestServices
                 {
                     bool valid =
                         userRole == "MANAGER" &&
-                        userBranchId == request.to_branch_id;
+                        userBranchId == request.ToBranchId;
 
                     if (!valid)
                         return ServiceResult.Fail("Only the destination branch manager can approve this stage");
                 }
 
-                currentApproval.status = "APPROVED";
-                currentApproval.approver_id = userId;
-                currentApproval.approved_at = DateTime.UtcNow;
-                currentApproval.remarks = remarks;
+                currentApproval.Status = "APPROVED";
+                currentApproval.ApproverId = userId;
+                currentApproval.ApprovedAt = DateTime.UtcNow;
+                currentApproval.Remarks = remarks;
 
                 AdvanceRequestStatus(request);
 
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
-                    employee_display_id = claims.employeeDisplayId,
-                    branch_display_id = claims.branchDisplayId,
-                    log_action = $"Approved Request {request.request_display_id}",
-                    log_module = "Request Approval",
-                    log_timestamp = DateTime.UtcNow
+                    EmployeeDisplayId = claims.employeeDisplayId,
+                    BranchDisplayId = claims.branchDisplayId,
+                    LogAction = $"Approved Request {request.RequestDisplayId}",
+                    LogModule = "Request Approval",
+                    LogTimestamp = DateTime.UtcNow
                 });
 
                 await dbContext.SaveChangesAsync();
 
-                if (request.request_status == "APPROVED")
+                if (request.RequestStatus == "APPROVED")
                 {
                     var existingDelivery = await dbContext.Deliveries
-                        .AnyAsync(d => d.request_id == request.request_id);
+                        .AnyAsync(d => d.RequestId == request.RequestId);
 
                     if (!existingDelivery)
                     {
                         var ownerBranchId = 1;
 
-                        if (request.from_branch_id != ownerBranchId)
+                        if (request.FromBranchId != ownerBranchId)
                         {
                             var productIds = request.RequestItems
-                                .Select(i => i.product_id)
+                                .Select(i => i.ProductId)
                                 .ToList();
 
                             var inventoryCheck = await dbContext.InventoryBatchItems
                                 .Where(b =>
-                                    productIds.Contains(b.product_id) &&
-                                    b.InventoryBatch.branch_id == request.from_branch_id)
-                                .GroupBy(b => b.product_id)
+                                    productIds.Contains(b.ProductId) &&
+                                    b.InventoryBatch.BranchId == request.FromBranchId)
+                                .GroupBy(b => b.ProductId)
                                 .Select(g => new
                                 {
                                     ProductId = g.Key,
-                                    TotalQty = g.Sum(x => x.quantity)
+                                    TotalQty = g.Sum(x => x.Quantity)
                                 })
                                 .ToDictionaryAsync(
                                     x => x.ProductId,
@@ -132,13 +132,13 @@ namespace InventorySystemBackend.Services.RequestServices
                             foreach (var item in request.RequestItems)
                             {
                                 inventoryCheck.TryGetValue(
-                                    item.product_id,
+                                    item.ProductId,
                                     out var availableQty);
 
-                                if (availableQty < item.requested_qty)
+                                if (availableQty < item.RequestedQty)
                                 {
                                     return ServiceResult.Fail(
-                                        $"Insufficient quantity for Product ID {item.Product.product_name}");
+                                        $"Insufficient quantity for Product ID {item.Product.ProductName}");
                                 }
                             }
                         }
@@ -183,20 +183,20 @@ namespace InventorySystemBackend.Services.RequestServices
 
                 var request = await dbContext.Requests
                     .Include(r => r.RequestApprovals)
-                    .FirstOrDefaultAsync(r => r.request_id == requestId);
+                    .FirstOrDefaultAsync(r => r.RequestId == requestId);
 
                 if (request == null)
                     return ServiceResult.Fail("Request not found");    
 
                 var currentApproval = request.RequestApprovals
-                    .Where(a => a.status == "PENDING")
-                    .OrderBy(a => a.approval_order)
+                    .Where(a => a.Status == "PENDING")
+                    .OrderBy(a => a.ApprovalOrder)
                     .FirstOrDefault();
 
                 if (currentApproval == null)
                     return ServiceResult.Fail("No pending approval");
 
-                if (currentApproval.stage == "OWNER")
+                if (currentApproval.Stage == "OWNER")
                 {
                     if (userRole != "OWNER")
                         return ServiceResult.Fail("Only the owner can reject this stage");
@@ -205,7 +205,7 @@ namespace InventorySystemBackend.Services.RequestServices
                 {
                     bool valid =
                         userRole == "MANAGER" &&
-                        userBranchId == request.from_branch_id;
+                        userBranchId == request.FromBranchId;
 
                     if (!valid)
                         return ServiceResult.Fail("Only the source branch manager can reject this stage");
@@ -214,27 +214,27 @@ namespace InventorySystemBackend.Services.RequestServices
                 {
                     bool valid =
                         userRole == "MANAGER" &&
-                        userBranchId == request.to_branch_id;
+                        userBranchId == request.ToBranchId;
 
                     if (!valid)
                         return ServiceResult.Fail("Only the destination branch manager can reject this stage");
                 }
 
-                currentApproval.status = "REJECTED";
-                currentApproval.approver_id = userId;
-                currentApproval.approved_at = DateTime.UtcNow;
-                currentApproval.remarks = remarks;
+                currentApproval.Status = "REJECTED";
+                currentApproval.ApproverId = userId;
+                currentApproval.ApprovedAt = DateTime.UtcNow;
+                currentApproval.Remarks = remarks;
 
-                request.request_status = "REJECTED";
-                request.request_comment = remarks;
+                request.RequestStatus = "REJECTED";
+                request.RequestComment = remarks;
 
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
-                    employee_display_id = claims.employeeDisplayId,
-                    branch_display_id = claims.branchDisplayId,
-                    log_action = $"Rejected Request {request.request_display_id}",
-                    log_module = "Request Approval",
-                    log_timestamp = DateTime.UtcNow
+                    EmployeeDisplayId = claims.employeeDisplayId,
+                    BranchDisplayId = claims.branchDisplayId,
+                    LogAction = $"Rejected Request {request.RequestDisplayId}",
+                    LogModule = "Request Approval",
+                    LogTimestamp = DateTime.UtcNow
                 });
 
                 await dbContext.SaveChangesAsync();
@@ -243,8 +243,8 @@ namespace InventorySystemBackend.Services.RequestServices
 
                 return ServiceResult.Ok(new
                 {
-                    request.request_display_id,
-                    request.request_status
+                    request.RequestDisplayId,
+                    request.RequestStatus
                 });
             }
             catch (Exception ex)

@@ -29,35 +29,37 @@ namespace InventorySystemBackend.Services.EmployeeServices
                     return ServiceResult.Fail("Employee not found");
 
                 var branch = await dbContext.Branches
-                    .FirstOrDefaultAsync(b => b.branch_id == dto.BranchId);
+                    .FirstOrDefaultAsync(b => b.BranchId == dto.BranchId);
 
                 if (branch == null)
                     return ServiceResult.Fail("Branch not found");
 
                 // Map standard data
-                employee.branch_id = dto.BranchId;
-                employee.contact_number = dto.ContactNumber;
-                employee.address = dto.Address;
-                employee.employee_shift = dto.EmployeeShift;
-                employee.employee_image_url = dto.EmployeeImageUrl;
+                employee.BranchId = dto.BranchId;
+                employee.ContactNumber = dto.ContactNumber;
+                employee.Address = dto.Address;
+                employee.EmployeeShift = dto.EmployeeShift;
+                employee.EmployeeImageUrl = dto.EmployeeImageUrl;
 
                 // Map the newly added physical database columns
-                employee.first_name = dto.FirstName;
-                employee.last_name = dto.LastName;
-                employee.middle_name = dto.MiddleName;
-                employee.branch_display_id = branch.branch_display_id;
+                employee.FirstName = dto.FirstName;
+                employee.LastName = dto.LastName;
+                employee.MiddleName = dto.MiddleName;
+                employee.BranchDisplayId = branch.BranchDisplayId;
 
-                // Format the legacy full name string
-                var middle = string.IsNullOrWhiteSpace(dto.MiddleName) ? "" : $" {dto.MiddleName.Trim()}";
-                employee.employee_full_name = $"{dto.FirstName.Trim()}{middle} {dto.LastName.Trim()}";
+                // Format the legacy full name string safely (guard against nulls)
+                var firstTrim = dto.FirstName?.Trim() ?? string.Empty;
+                var lastTrim = dto.LastName?.Trim() ?? string.Empty;
+                var middleTrim = string.IsNullOrWhiteSpace(dto.MiddleName) ? string.Empty : " " + (dto.MiddleName?.Trim() ?? string.Empty);
+                employee.EmployeeFullName = $"{firstTrim}{middleTrim} {lastTrim}".Trim();
 
                 await dbContext.SaveChangesAsync();
                 await transaction.CommitAsync();
 
                 return ServiceResult.Ok(new
                 {
-                    employee.employee_display_id,
-                    employee.employee_full_name,
+                    employee.EmployeeDisplayId,
+                    employee.EmployeeFullName,
                 });
             }
             catch (Exception ex)

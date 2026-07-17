@@ -15,36 +15,36 @@ namespace InventorySystemBackend.Services.DeliveryServices
         {
             var request = await dbContext.Requests
                 .Include(r => r.RequestItems)
-                .FirstOrDefaultAsync(r => r.request_id == requestId);
+                .FirstOrDefaultAsync(r => r.RequestId == requestId);
 
             if (request == null)
                 return ServiceResult.Fail("Request not found");
 
             var hasPendingItems = request.RequestItems
                 .Any(i =>
-                    i.item_status != "COMPLETE" &&
-                    i.item_status != "PARTIAL");
+                    i.ItemStatus != "COMPLETE" &&
+                    i.ItemStatus != "PARTIAL");
 
             if (hasPendingItems)
                 return ServiceResult.Fail("Cannot close request. Items still pending.");
 
             var hasActiveDeliveries = await dbContext.Deliveries
                 .AnyAsync(d =>
-                    d.request_id == requestId &&
-                    d.delivery_status != "COMPLETED");
+                    d.RequestId == requestId &&
+                    d.DeliveryStatus != "COMPLETED");
 
             if (hasActiveDeliveries)
                 return ServiceResult.Fail("Cannot close request. Delivery still in progress.");
 
             var isPartial = request.RequestItems
-                .Any(i => i.received_qty < i.requested_qty);
+                .Any(i => i.ReceivedQty < i.RequestedQty);
 
-            request.request_status =
+            request.RequestStatus =
                 isPartial
                     ? "CLOSED PARTIAL"
                     : "CLOSED";
 
-            request.request_comment =
+            request.RequestComment =
                 isPartial
                     ? "Closed with partial fulfillment"
                     : null;

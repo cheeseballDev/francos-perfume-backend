@@ -8,12 +8,12 @@ namespace InventorySystemBackend.Models.Entities
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public int branch_id { get; set; }
+        public int BranchId { get; set; }
         [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
-        public required string branch_display_id { get; set; }
-        public required string branch_location { get; set; }
-        public required string branch_status { get; set; }
-        public Boolean is_warehouse { get; set; }
+        public required string BranchDisplayId { get; set; }
+        public required string BranchLocation { get; set; }
+        public required string BranchStatus { get; set; }
+        public Boolean IsWarehouse { get; set; }
         //public ICollection<Branches> Branch { get; set; } = new List<Branches>();
     }
 }

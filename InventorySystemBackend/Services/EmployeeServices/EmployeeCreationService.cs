@@ -27,11 +27,11 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 var userBranch = claims.branchDisplayId;
 
 
-                if (await dbContext.EmployeeAuths.AnyAsync(x => x.email == dto.Email))
+                if (await dbContext.EmployeeAuths.AnyAsync(x => x.Email == dto.Email))
                     return ServiceResult.Fail("Email already exists");
 
                 var branch = await dbContext.Branches
-                    .FirstOrDefaultAsync(b => b.branch_id == dto.BranchId);
+                    .FirstOrDefaultAsync(b => b.BranchId == dto.BranchId);
 
                 if (branch == null)
                 {
@@ -40,50 +40,51 @@ namespace InventorySystemBackend.Services.EmployeeServices
 
                 var employee = new EmployeeProfiles
                 {
-                    branch_id = dto.BranchId,
-                    contact_number = dto.ContactNumber,
-                    address = dto.Address,
-                    employee_shift = dto.EmployeeShift,
-                    employee_image_url = dto.EmployeeImageUrl,
-                    employee_full_name = $"{dto.FirstName.Trim()} {dto.MiddleName?.Trim()} {dto.LastName.Trim()}".Replace("  ", " "),
+                    BranchId = dto.BranchId,
+                    ContactNumber = dto.ContactNumber,
+                    Address = dto.Address,
+                    EmployeeShift = dto.EmployeeShift,
+                    EmployeeImageUrl = dto.EmployeeImageUrl,
+                    EmployeeFullName = $"{dto.FirstName.Trim()} {dto.MiddleName?.Trim()} {dto.LastName.Trim()}".Replace("  ", " "),
 
                     // --- ADD THESE EXACT LINES ---
-                    first_name = dto.FirstName,
-                    last_name = dto.LastName,
-                    middle_name = dto.MiddleName,
-                    branch_display_id = branch.branch_display_id // Assuming you queried 'branch' above this
+                    FirstName = dto.FirstName,
+                    LastName = dto.LastName,
+                    MiddleName = dto.MiddleName,
+                    BranchDisplayId = branch.BranchDisplayId // Assuming you queried 'branch' above this
                 };
 
                 dbContext.EmployeeProfiles.Add(employee);
                 await dbContext.SaveChangesAsync();
 
-                var tempPassword = configuration["DefaultPassword:Password"];
+                var tempPassword = configuration["DefaultPassword:Password"] ?? string.Empty;
                 var hasher = new PasswordHasher<object>();
-                var hashedPassword = hasher.HashPassword(null, tempPassword);
+                var phUser = new object();
+                var hashedPassword = hasher.HashPassword(phUser, tempPassword);
 
                 var auth = new EmployeeAuths
                 {
-                    employee_id = employee.employee_id,
-                    email = dto.Email,
-                    password_hash = hashedPassword,
-                    password_status = "temporary",
-                    auth_provider = "local",
-                    employee_role = dto.EmployeeRole,
-                    account_status = "active",
-                    created_at = DateTime.UtcNow
+                    EmployeeId = employee.EmployeeId,
+                    Email = dto.Email,
+                    PasswordHash = hashedPassword,
+                    PasswordStatus = "temporary",
+                    AuthProvider = "local",
+                    EmployeeRole = dto.EmployeeRole,
+                    AccountStatus = "active",
+                    CreatedAt = DateTime.UtcNow
                 };
 
                 dbContext.EmployeeAuths.Add(auth);
                 await dbContext.SaveChangesAsync();
 
-                var newEmployee = employee.employee_display_id;
+                var newEmployee = employee.EmployeeDisplayId;
                 var audit = new AuditLogs
                 {
-                    employee_display_id = user,
-                    branch_display_id = userBranch,
-                    log_action = $"Added account ({newEmployee})",
-                    log_module = "Employee Management",
-                    log_timestamp = DateTime.UtcNow
+                    EmployeeDisplayId = user,
+                    BranchDisplayId = userBranch,
+                    LogAction = $"Added account ({newEmployee})",
+                    LogModule = "Employee Management",
+                    LogTimestamp = DateTime.UtcNow
                 };
                 dbContext.AuditLogs.Add(audit);
                 await dbContext.SaveChangesAsync();
@@ -92,9 +93,9 @@ namespace InventorySystemBackend.Services.EmployeeServices
 
                 return ServiceResult.Ok(new
                 {
-                    employee.employee_id,
-                    employee.employee_display_id,
-                    employee.employee_full_name
+                    employee.EmployeeId,
+                    employee.EmployeeDisplayId,
+                    employee.EmployeeFullName
                 });
             }
             catch (Exception ex)

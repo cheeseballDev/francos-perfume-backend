@@ -28,46 +28,46 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             if (claims.role != "OWNER")
             {
                 query = query.Where(r =>
-                    r.from_branch_id == Convert.ToInt32(claims.branchId) ||
-                    r.to_branch_id == Convert.ToInt32(claims.branchId));
+                    r.FromBranchId == Convert.ToInt32(claims.branchId) ||
+                    r.ToBranchId == Convert.ToInt32(claims.branchId));
             }
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
                 query = query.Where(r =>
-                    EF.Functions.Like(r.request_display_id, $"%{filter.Search}%") ||
-                    EF.Functions.Like(r.request_status, $"%{filter.Search}%") ||
-                    r.RequestItems.Any(ri => EF.Functions.Like(ri.Product.product_name, $"%{filter.Search}%") ||
-                    EF.Functions.Like(r.request_message, $"%{filter.Search}%")));
+                    EF.Functions.Like(r.RequestDisplayId, $"%{filter.Search}%") ||
+                    EF.Functions.Like(r.RequestStatus, $"%{filter.Search}%") ||
+                    r.RequestItems.Any(ri => EF.Functions.Like(ri.Product.ProductName, $"%{filter.Search}%") ||
+                    EF.Functions.Like(r.RequestMessage, $"%{filter.Search}%")));
             }
 
             if (filter.FromDate.HasValue)
             {
                 query = query.Where(r =>
-                    r.request_date_submitted >= filter.FromDate.Value);
+                    r.RequestDateSubmitted >= filter.FromDate.Value);
             }
 
             if (filter.ToDate.HasValue)
             {
                 query = query.Where(r =>
-                    r.request_date_submitted <= filter.ToDate.Value);
+                    r.RequestDateSubmitted <= filter.ToDate.Value);
             }
 
             if (!string.IsNullOrWhiteSpace(filter.Status))
             {
                 query = query.Where(r =>
-                    r.request_status == filter.Status);
+                    r.RequestStatus == filter.Status);
             }
 
             if (!string.IsNullOrWhiteSpace(filter.Direction))
             {
                 if (filter.Direction == "INBOUND")
                 {
-                    query = query.Where(r => r.to_branch_id == Convert.ToInt32(claims.branchId));
+                    query = query.Where(r => r.ToBranchId == Convert.ToInt32(claims.branchId));
                 }
                 else if (filter.Direction == "OUTBOUND")
                 {
-                    query = query.Where(r => r.from_branch_id == Convert.ToInt32(claims.branchId));
+                    query = query.Where(r => r.FromBranchId == Convert.ToInt32(claims.branchId));
                 }
             }
 
@@ -77,30 +77,30 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 totalRequests / (double)filter.PageSize);
 
             var data = await query
-                .OrderByDescending(r => r.request_date_submitted)
+                .OrderByDescending(r => r.RequestDateSubmitted)
                 .Skip((filter.Page - 1) * filter.PageSize)
                 .Take(filter.PageSize)
                 .Select(r => new DisplayRequestDTO
                 {
-                    RequestId = r.request_id,
-                    RequestDisplayId = r.request_display_id,
-                    FromBranchId = r.from_branch_id,
-                    ToBranchId = r.to_branch_id,
-                    RequestedFrom = r.FromBranch != null ? r.FromBranch.branch_location : "Unknown",
-                    DeliveredTo = r.ToBranch != null ? r.ToBranch.branch_location : "Unknown",
-                    EmployeeDisplayId = r.Employee != null ? r.Employee.employee_display_id : "Unknown",
-                    RequestStatus = r.request_status,
-                    RequestStage = r.RequestApprovals.Any(a => a.status == "PENDING")
+                    RequestId = r.RequestId,
+                    RequestDisplayId = r.RequestDisplayId,
+                    FromBranchId = r.FromBranchId,
+                    ToBranchId = r.ToBranchId,
+                    RequestedFrom = r.FromBranch != null ? (r.FromBranch.BranchLocation ?? "Unknown") : "Unknown",
+                    DeliveredTo = r.ToBranch != null ? (r.ToBranch.BranchLocation ?? "Unknown") : "Unknown",
+                    EmployeeDisplayId = r.Employee != null ? (r.Employee.EmployeeDisplayId ?? "Unknown") : "Unknown",
+                    RequestStatus = r.RequestStatus,
+                    RequestStage = (r.RequestApprovals != null && r.RequestApprovals.Any(a => a.Status == "PENDING"))
                         ? r.RequestApprovals
-                            .Where(a => a.status == "PENDING")
-                            .OrderBy(a => a.approval_order)
-                            .Select(a => a.stage)
+                            .Where(a => a.Status == "PENDING")
+                            .OrderBy(a => a.ApprovalOrder)
+                            .Select(a => a.Stage)
                             .FirstOrDefault()
                         : "APPROVED",
-                    RequestMessage = r.request_message,
-                    RequestComment = r.request_comment,
-                    RequestDateSubmitted = r.request_date_submitted,
-                    ItemCount = r.RequestItems.Count
+                    RequestMessage = r.RequestMessage,
+                    RequestComment = r.RequestComment,
+                    RequestDateSubmitted = r.RequestDateSubmitted,
+                    ItemCount = r.RequestItems != null ? r.RequestItems.Count : 0
                 })
                 .ToListAsync();
 
@@ -125,50 +125,50 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     .Include(r => r.RequestItems)
                         .ThenInclude(ri => ri.Product)
                     .Include(r => r.RequestApprovals)
-                        .ThenInclude(a => a.ApproverId)
-                    .FirstOrDefaultAsync(r => r.request_id == id);
+                        .ThenInclude(a => a.ApproverIdForeign)
+                    .FirstOrDefaultAsync(r => r.RequestId == id);
 
                 if (request == null)
                     return ServiceResult.Fail("Request not found");
 
                 var result = new DisplayRequestDetailsDTO
                 {
-                    RequestId = request.request_id,
-                    RequestDisplayId = request.request_display_id,
-                    FromBranchId = request.from_branch_id,
-                    ToBranchId = request.to_branch_id,
-                    RequestedFrom = request.FromBranch != null ? request.FromBranch.branch_location : "Unknown",
-                    DeliveredTo = request.ToBranch != null ? request.ToBranch.branch_location : "Unknown",
-                    EmployeeDisplayId = request.Employee != null ? request.Employee.employee_display_id : "Unknown",
-                    RequestStatus = request.request_status,
-                    RequestMessage = request.request_message,
-                    RequestComment = request.request_comment,
-                    RequestDateSubmitted = request.request_date_submitted,
+                    RequestId = request.RequestId,
+                    RequestDisplayId = request.RequestDisplayId,
+                    FromBranchId = request.FromBranchId,
+                    ToBranchId = request.ToBranchId,
+                    RequestedFrom = request.FromBranch?.BranchLocation ?? "Unknown",
+                    DeliveredTo = request.ToBranch?.BranchLocation ?? "Unknown",
+                    EmployeeDisplayId = request.Employee?.EmployeeDisplayId ?? "Unknown",
+                    RequestStatus = request.RequestStatus,
+                    RequestMessage = request.RequestMessage,
+                    RequestComment = request.RequestComment,
+                    RequestDateSubmitted = request.RequestDateSubmitted,
 
-                    Items = request.RequestItems
+                    Items = request.RequestItems?
                         .Select(i => new DisplayRequestItemDetailsDTO
                         {
-                            RequestItemId = i.request_item_id,
-                            ProductDisplayId = i.Product != null ? i.Product.product_display_id : "Unknown",
-                            ProductName = i.Product != null ? i.Product.product_name : "Unknown",
-                            RequestedQty = i.requested_qty,
-                            ReceivedQty = i.received_qty,
-                            ItemStatus = i.item_status,
-                            Remarks = i.remarks
+                            RequestItemId = i.RequestItemId,
+                            ProductDisplayId = i.Product != null ? i.Product.ProductDisplayId : "Unknown",
+                            ProductName = i.Product != null ? i.Product.ProductName : "Unknown",
+                            RequestedQty = i.RequestedQty,
+                            ReceivedQty = i.ReceivedQty,
+                            ItemStatus = i.ItemStatus,
+                            Remarks = i.Remarks
                         })
-                        .ToList(),
+                        .ToList() ?? new List<DisplayRequestItemDetailsDTO>(),
 
-                    Approvals = request.RequestApprovals
-                        .OrderBy(a => a.approval_order)
+                    Approvals = request.RequestApprovals?
+                        .OrderBy(a => a.ApprovalOrder)
                         .Select(a => new DisplayRequestApprovalDetailsDTO
                         {
-                            Stage = a.stage,
-                            Status = a.status,
-                            Remarks = a.remarks,
-                            ApprovedAt = a.approved_at,
-                            Approver = a.ApproverId != null ? a.ApproverId.employee_display_id : null
+                            Stage = a.Stage,
+                            Status = a.Status,
+                            Remarks = a.Remarks,
+                            ApprovedAt = a.ApprovedAt,
+                            Approver = a.ApproverIdForeign?.EmployeeDisplayId
                         })
-                        .ToList()
+                        .ToList() ?? new List<DisplayRequestApprovalDetailsDTO>()
                 };
 
                 return ServiceResult.Ok(result);

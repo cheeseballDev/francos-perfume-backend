@@ -23,7 +23,7 @@ namespace InventorySystemBackend.Services.LoginServices
 
             var account = await dbContext.EmployeeAuths
                 .FirstOrDefaultAsync(x =>
-                    x.email == request.Email);
+                    x.Email == request.Email);
 
             if (account == null)
                 return null;
@@ -31,28 +31,28 @@ namespace InventorySystemBackend.Services.LoginServices
             var employee = await dbContext.EmployeeProfiles
                 .Include(x => x.Branch)
                 .FirstOrDefaultAsync(x =>
-                    x.employee_id == account.employee_id);
+                    x.EmployeeId == account.EmployeeId);
 
             if (employee == null)
                 return null;
 
             var otp = await dbContext.OTP
                 .Where(x =>
-                    x.employee_id == employee.employee_id &&
-                    !x.is_used)
-                .OrderByDescending(x => x.created_at)
+                    x.EmployeeId == employee.EmployeeId &&
+                    !x.IsUsed)
+                .OrderByDescending(x => x.CreatedAt)
                 .FirstOrDefaultAsync();
 
             if (otp == null)
                 return null;
 
-            if (otp.expiry < DateTime.UtcNow)
+            if (otp.Expiry < DateTime.UtcNow)
                 return null;
 
-            if (otp.otp_code != request.Otp)
+            if (otp.OtpCode != request.Otp)
                 return null;
 
-            otp.is_used = true;
+            otp.IsUsed = true;
 
             await dbContext.SaveChangesAsync();
 
@@ -61,9 +61,9 @@ namespace InventorySystemBackend.Services.LoginServices
             return new LoginResponseModel
             {
                 accessToken = token,
-                email = account.email,
-                role = account.employee_role,
-                branch_id = employee.branch_id,
+                email = account.Email,
+                role = account.EmployeeRole,
+                branch_id = employee.BranchId,
                 requiresOTP = false,
                 requiresPasswordChange = false
             };

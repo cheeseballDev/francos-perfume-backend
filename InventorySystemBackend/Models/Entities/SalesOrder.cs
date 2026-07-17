@@ -8,15 +8,16 @@ namespace InventorySystemBackend.Models.Entities
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public int sales_order_id { get; set; }
+        public int SalesOrderId { get; set; }
+
         [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
-        public string? sales_order_display_id { get; set; }
+        public string? SalesOrderDisplayId { get; set; }
 
-        public int employee_id { get; set; }
-        public int branch_id { get; set; }
+        public int EmployeeId { get; set; }
+        public int BranchId { get; set; }
 
-        public decimal total_amount { get; set; }
-        public DateTime sales_timestamp { get; set; } = DateTime.UtcNow;
+        public decimal TotalAmount { get; set; }
+        public DateTime SalesTimestamp { get; set; } = DateTime.UtcNow;
         public virtual ICollection<SalesOrderDetail> Items { get; set; } = new List<SalesOrderDetail>();
         public virtual ICollection<Payment> Payments { get; set; } = new List<Payment>();
 

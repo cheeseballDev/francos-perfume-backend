@@ -18,18 +18,18 @@ namespace InventorySystemBackend.Services.LoginServices
         {
             var claims = new List<Claim>
             {
-                new Claim("employee_email", account.email),
-                new Claim(ClaimTypes.Role, account.employee_role),
-                new Claim("branch_id", employee.branch_id.ToString()),
-                new Claim("branch_display_id", employee.Branch.branch_display_id),
-                new Claim("employee_id", employee.employee_id.ToString()),
-                new Claim("employee_display_id", employee.employee_display_id),
-                new Claim("employee_name", employee.employee_full_name)
+                new Claim("employee_email", account.Email ?? string.Empty),
+                new Claim(ClaimTypes.Role, account.EmployeeRole ?? string.Empty),
+                new Claim("branch_id", employee.BranchId.ToString()),
+                new Claim("branch_display_id", employee.Branch?.BranchDisplayId ?? string.Empty),
+                new Claim("employee_id", employee.EmployeeId.ToString()),
+                new Claim("employee_display_id", employee.EmployeeDisplayId ?? string.Empty),
+                new Claim("employee_name", employee.EmployeeFullName ?? string.Empty)
             };
 
             var key = new SymmetricSecurityKey(
                 Encoding.UTF8.GetBytes(
-                    configuration["JwtConfig:Key"]));
+                    configuration["JwtConfig:Key"] ?? string.Empty));
 
             var creds = new SigningCredentials(
                 key,

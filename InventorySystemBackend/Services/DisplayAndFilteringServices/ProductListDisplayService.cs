@@ -18,40 +18,40 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
         {
             var query = dbContext.Products
                 .Where(p =>
-                    p.product_status.ToLower() != "archived" ||
-                    p.product_status == null)
+                    p.ProductStatus == null ||
+                    p.ProductStatus.ToLower() != "archived")
                 .AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
                 query = query.Where(p =>
-                    EF.Functions.Like(p.product_display_id, $"%{filter.Search}%") ||
-                    EF.Functions.Like(p.product_name, $"%{filter.Search}%") ||
-                    EF.Functions.Like(p.product_barcode, $"%{filter.Search}%"));
+                    EF.Functions.Like(p.ProductDisplayId, $"%{filter.Search}%") ||
+                    EF.Functions.Like(p.ProductName, $"%{filter.Search}%") ||
+                    EF.Functions.Like(p.ProductBarcode, $"%{filter.Search}%"));
             }
 
             if (!string.IsNullOrWhiteSpace(filter.ProductType))
             {
                 query = query.Where(p =>
-                    p.product_type.ToLower() == filter.ProductType.ToLower());
+                    p.ProductType != null && p.ProductType.ToLower() == filter.ProductType.ToLower());
             }
 
             if (!string.IsNullOrWhiteSpace(filter.ProductGender))
             {
                 query = query.Where(p =>
-                    p.product_gender.ToLower() == filter.ProductGender.ToLower());
+                    p.ProductGender != null && p.ProductGender.ToLower() == filter.ProductGender.ToLower());
             }
 
             if (filter.FromDate.HasValue)
             {
                 query = query.Where(p =>
-                    p.product_date_created >= filter.FromDate.Value);
+                    p.ProductDateCreated >= filter.FromDate.Value);
             }
 
             if (filter.ToDate.HasValue)
             {
                 query = query.Where(p =>
-                    p.product_date_created <= filter.ToDate.Value);
+                    p.ProductDateCreated <= filter.ToDate.Value);
             }
 
             var totalProducts = await query.CountAsync();
@@ -60,17 +60,17 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 totalProducts / (double)filter.PageSize);
 
             var allProducts = await query
-                .OrderByDescending(p => p.product_date_created)
+                .OrderByDescending(p => p.ProductDateCreated)
                 .Skip((filter.PageCount - 1) * filter.PageSize)
                 .Take(filter.PageSize)
                 .ToListAsync();
 
             var totalStock = await dbContext.InventoryBatchItems
-                .GroupBy(i => i.product_id)
+                .GroupBy(i => i.ProductId)
                 .Select(g => new
                 {
                     product_id = g.Key,
-                    stock = g.Sum(x => x.quantity)
+                    stock = g.Sum(x => x.Quantity)
                 })
                 .ToDictionaryAsync(
                     x => x.product_id,
@@ -78,17 +78,17 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             var data = allProducts.Select(p => new DisplayProductDTO
             {
-                ProductId = p.product_id,
-                ProductDisplayId = p.product_display_id,
-                ProductName = p.product_name,
-                ProductType = p.product_type,
-                ProductGender = p.product_gender,
-                ProductBarcode = p.product_barcode,
-                ProductDateCreated = p.product_date_created,
-                ProductDescription = p.product_description,
-                ProductPrice = p.product_price,
-                ProductImageUrl = p.product_image_url,
-                TotalStock = totalStock.GetValueOrDefault(p.product_id, 0)
+                ProductId = p.ProductId,
+                ProductDisplayId = p.ProductDisplayId,
+                ProductName = p.ProductName,
+                ProductType = p.ProductType,
+                ProductGender = p.ProductGender,
+                ProductBarcode = p.ProductBarcode,
+                ProductDateCreated = p.ProductDateCreated,
+                ProductDescription = p.ProductDescription,
+                ProductPrice = p.ProductPrice,
+                ProductImageUrl = p.ProductImageUrl,
+                TotalStock = totalStock.GetValueOrDefault(p.ProductId, 0)
             }).ToList();
 
             return ServiceResult.Ok(new
@@ -104,19 +104,19 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
         public async Task<ServiceResult> DisplayProductDetails(int id)
         {
             var displayProduct = await dbContext.Products
-                .Where(i => i.product_id == id)
+                .Where(i => i.ProductId == id)
                 .Select(i => new DisplayProductDTO
                 {
-                    ProductId = i.product_id,
-                    ProductDisplayId = i.product_display_id,
-                    ProductName = i.product_name,
-                    ProductType = i.product_type,
-                    ProductGender = i.product_gender,
-                    ProductBarcode = i.product_barcode,
-                    ProductDateCreated = i.product_date_created,
-                    ProductDescription = i.product_description,
-                    ProductPrice = i.product_price,
-                    ProductImageUrl = i.product_image_url
+                    ProductId = i.ProductId,
+                    ProductDisplayId = i.ProductDisplayId,
+                    ProductName = i.ProductName,
+                    ProductType = i.ProductType,
+                    ProductGender = i.ProductGender,
+                    ProductBarcode = i.ProductBarcode,
+                    ProductDateCreated = i.ProductDateCreated,
+                    ProductDescription = i.ProductDescription,
+                    ProductPrice = i.ProductPrice,
+                    ProductImageUrl = i.ProductImageUrl
                 })
                 .FirstOrDefaultAsync();
 

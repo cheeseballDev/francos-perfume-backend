@@ -8,16 +8,16 @@ namespace InventorySystemBackend.Models.Entities
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public int log_id { get; set; }
+        public int LogId { get; set; }
         [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
-        public string? log_display_id { get; set; }
+        public string? LogDisplayId { get; set; }
 
-        public string? employee_display_id { get; set; }
-        public string? branch_display_id { get; set; }
+        public string? EmployeeDisplayId { get; set; }
+        public string? BranchDisplayId { get; set; }
 
-        public required string log_action { get; set; }
-        public required string log_module { get; set; }
+        public required string LogAction { get; set; }
+        public required string LogModule { get; set; }
 
-        public DateTime log_timestamp { get; set; } = DateTime.UtcNow;
+        public DateTime LogTimestamp { get; set; } = DateTime.UtcNow;
     }
 }

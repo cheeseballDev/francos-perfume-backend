@@ -43,16 +43,16 @@ public class POSService
 
             var order = new SalesOrder
             {
-                employee_id = employeeId,
-                branch_id = branchId,
-                sales_timestamp = DateTime.UtcNow
+                EmployeeId = employeeId,
+                BranchId = branchId,
+                SalesTimestamp = DateTime.UtcNow
             };
 
             dbContext.SalesOrders.Add(order);
             await dbContext.SaveChangesAsync();
 
             var (total, orderDetails, error) =
-                await inventoryService.ProcessItems(posdto.Items, branchId, order.sales_order_id);
+                await inventoryService.ProcessItems(posdto.Items, branchId, order.SalesOrderId);
 
             if (error != null)
                 return ServiceResult.Fail(error);
@@ -62,49 +62,49 @@ public class POSService
             if (posdto.AmountPaid < total)
                 return ServiceResult.Fail("Amount paid is less than total.");
 
-            order.total_amount = total;
+            order.TotalAmount = total;
 
             dbContext.SalesOrderDetails.AddRange(orderDetails);
 
-            var payment = await paymentService.CreatePayment(order.sales_order_id, posdto, total);
+            var payment = await paymentService.CreatePayment(order.SalesOrderId, posdto, total);
 
             await dbContext.SaveChangesAsync();
             await transaction.CommitAsync();
 
-            var subtotal = orderDetails.Sum(x => x.unit_price * x.quantity);
+            var subtotal = orderDetails.Sum(x => x.UnitPrice * x.Quantity);
             var vatableSales = Math.Round(total / 1.12m, 2);
             var vatAmount = Math.Round(total - vatableSales, 2);
 
             var receipt = new ReceiptDTO
             {
-                ReceiptNumber = order.sales_order_display_id,
-                TransactionDate = order.sales_timestamp,
+                ReceiptNumber = order.SalesOrderDisplayId,
+                TransactionDate = order.SalesTimestamp,
                 Items = orderDetails.Select(od => new ReceiptItemDTO
                 {
-                    ProductName = od.Products.product_name,
-                    Quantity = od.quantity,
-                    UnitPrice = od.unit_price,
-                    TotalPrice = od.unit_price * od.quantity
+                    ProductName = od.Products.ProductName,
+                    Quantity = od.Quantity,
+                    UnitPrice = od.UnitPrice,
+                    TotalPrice = od.UnitPrice * od.Quantity
                 }).ToList(),
 
                 Subtotal = subtotal,
                 DiscountAmount = subtotal - total,
                 Total = total,
                 PaymentMethod = posdto.PaymentMethod,
-                AmountPaid = payment.amount_paid,
-                Change = payment.change_amount,
+                AmountPaid = payment.AmountPaid,
+                Change = payment.ChangeAmount,
                 VatableSales = vatableSales,
                 VatAmount = vatAmount,
                 Branch = branchDisplayId,
-                TransactionId = payment.payment_display_id,
+                TransactionId = payment.PaymentDisplayId,
                 EmployeeId = employeeDisplayId,
                 EmployeeName = employeeName
             };
 
             return ServiceResult.Ok(new
             {
-                order.sales_order_display_id,
-                payment.payment_display_id,
+                order.SalesOrderDisplayId,
+                payment.PaymentDisplayId,
                 receipt
             });
         }

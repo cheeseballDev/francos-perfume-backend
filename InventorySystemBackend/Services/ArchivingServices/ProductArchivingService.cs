@@ -23,48 +23,48 @@ namespace InventorySystemBackend.Services.ArchivingServices
             try
             {
                 var employeeId = Convert.ToInt32(claims.employeeDisplayId);
-                var profile = dbContext.EmployeeProfiles.FirstOrDefault(x => x.employee_id == employeeId);
+                var profile = dbContext.EmployeeProfiles.FirstOrDefault(x => x.EmployeeId == employeeId);
 
                 var product = await dbContext.Products
-                    .FirstOrDefaultAsync(x => x.product_id == id);
+                    .FirstOrDefaultAsync(x => x.ProductId == id);
 
                 var productQty = await dbContext.InventoryBatchItems
-                    .Where(x => x.product_id == id)
-                    .SumAsync(x => (int?)x.quantity) ?? 0;
+                    .Where(x => x.ProductId == id)
+                    .SumAsync(x => (int?)x.Quantity) ?? 0;
 
                 if (product == null)
                     return ServiceResult.Fail("Product not found");
 
-                if (product.product_status == "archived")
+                if (product.ProductStatus == "archived")
                     return ServiceResult.Fail("Product is already archived");
 
                 if(productQty > 0)
                     return ServiceResult.Fail("Product cannot be archived because it has remaining stock");
 
-                var archivedBy = profile.employee_display_id ?? "Jeffrey Epstein";
+                var archivedBy = profile.EmployeeDisplayId ?? "Jeffrey Epstein";
 
                 var archive = new ArchivedProducts
                 {
-                    product_id = product.product_id,
-                    product_display_id = product.product_display_id,
-                    product_name = product.product_name,
-                    product_type = product.product_type,
-                    product_gender = product.product_gender,
-                    product_barcode = product.product_barcode,
-                    archived_by = archivedBy,
-                    date_archived = DateTime.UtcNow
+                    ProductId = product.ProductId,
+                    ProductDisplayId = product.ProductDisplayId,
+                    ProductName = product.ProductName,
+                    ProductType = product.ProductType,
+                    ProductGender = product.ProductGender,
+                    ProductBarcode = product.ProductBarcode,
+                    ArchivedBy = archivedBy,
+                    DateArchived = DateTime.UtcNow
                 };
                 dbContext.ArchivedProducts.Add(archive);
 
-                product.product_status = "archived";
+                product.ProductStatus = "archived";
 
                 var audit = new AuditLogs
                 {
-                    employee_display_id = profile.employee_display_id,
-                    branch_display_id = profile.Branch.branch_display_id,
-                    log_action = $"Archived product ({product.product_display_id})",
-                    log_module = "Product Management",
-                    log_timestamp = DateTime.UtcNow
+                    EmployeeDisplayId = profile.EmployeeDisplayId,
+                    BranchDisplayId = profile.Branch.BranchDisplayId,
+                    LogAction = $"Archived product ({product.ProductDisplayId})",
+                    LogModule = "Product Management",
+                    LogTimestamp = DateTime.UtcNow
                 };
                 dbContext.AuditLogs.Add(audit);
 
@@ -73,10 +73,10 @@ namespace InventorySystemBackend.Services.ArchivingServices
 
                 return ServiceResult.Ok(new
                 {
-                    archive.product_archive_id,
-                    archive.product_archive_display_id,
-                    product.product_id,
-                    product.product_status
+                    archive.ProductArchiveId,
+                    archive.ProductArchiveDisplayId,
+                    product.ProductId,
+                    product.ProductStatus
                 });
             }
             catch (Exception ex)

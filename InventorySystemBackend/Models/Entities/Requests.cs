@@ -8,24 +8,24 @@ namespace InventorySystemBackend.Models.Entities
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public int request_id { get; set; }
+        public int RequestId { get; set; }
 
         [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
-        public string request_display_id { get; set; }
+        public string RequestDisplayId { get; set; }
 
-        public int from_branch_id { get; set; }
-        public int to_branch_id { get; set; }
-        public string from_branch_name { get; set; }
-        public string to_branch_name { get; set; }
+        public int FromBranchId { get; set; }
+        public int ToBranchId { get; set; }
+        public string FromBranchName { get; set; }
+        public string ToBranchName { get; set; }
 
-        public int employee_id { get; set; }
+        public int EmployeeId { get; set; }
 
-        public string request_status { get; set; }
+        public string RequestStatus { get; set; }
 
-        public string request_message { get; set; }
+        public string RequestMessage { get; set; }
 
-        public DateTime request_date_submitted { get; set; }
-        public string? request_comment { get; set; }
+        public DateTime RequestDateSubmitted { get; set; }
+        public string? RequestComment { get; set; }
 
         [ForeignKey("from_branch_id")]
         public virtual Branches FromBranch { get; set; }

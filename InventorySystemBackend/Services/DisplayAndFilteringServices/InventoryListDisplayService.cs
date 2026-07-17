@@ -22,33 +22,33 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             var query = dbContext.Inventories
                 .Include(i => i.Branch)
                 .Include(i => i.Products)
-                .Where(i => i.product_id == id);
+                .Where(i => i.ProductId == id);
 
             if (role.ToUpper() != "OWNER")
             {
-                query = query.Where(i => i.branch_id == branchId);
+                query = query.Where(i => i.BranchId == branchId);
             }
 
             var displayInventory = await query.Select(i => new DisplayInventoryDTO
             {
-                ProductId = i.product_id,
-                BranchDisplayId = i.Branch.branch_display_id,
-                BranchName = i.Branch.branch_location,
+                ProductId = i.ProductId,
+                BranchDisplayId = i.Branch.BranchDisplayId,
+                BranchName = i.Branch.BranchLocation,
                 ProductQuantity = dbContext.InventoryBatchItems
-                    .Where(b => b.product_id == i.product_id && b.InventoryBatch.branch_id == i.branch_id)
-                    .Sum(b => (int?)b.quantity) ?? 0,
+                    .Where(b => b.ProductId == i.ProductId && b.InventoryBatch.BranchId == i.BranchId)
+                    .Sum(b => (int?)b.Quantity) ?? 0,
                 ProductBatchCount = dbContext.InventoryBatchItems
-                    .Where(b => b.product_id == i.product_id && b.InventoryBatch.branch_id == i.branch_id)
+                    .Where(b => b.ProductId == i.ProductId && b.InventoryBatch.BranchId == i.BranchId)
                     .Count(),
-                ProductDisplayId = i.Products.product_display_id,
-                ProductName = i.Products.product_name,
-                ProductType = i.Products.product_type,
-                ProductGender = i.Products.product_gender,
-                ProductBarcode = i.Products.product_barcode,
-                ProductStatus = i.Products.product_status,
-                ProductPrice = i.Products.product_price,
-                ProductImageUrl = i.Products.product_image_url,
-                ProductDateCreated = i.Products.product_date_created
+                ProductDisplayId = i.Products.ProductDisplayId,
+                ProductName = i.Products.ProductName,
+                ProductType = i.Products.ProductType,
+                ProductGender = i.Products.ProductGender,
+                ProductBarcode = i.Products.ProductBarcode,
+                ProductStatus = i.Products.ProductStatus,
+                ProductPrice = i.Products.ProductPrice,
+                ProductImageUrl = i.Products.ProductImageUrl,
+                ProductDateCreated = i.Products.ProductDateCreated
             }).FirstOrDefaultAsync();
 
             if (displayInventory == null)
@@ -62,45 +62,45 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             var query = dbContext.Inventories
                 .Include(i => i.Branch)
                 .Include(i => i.Products)
-                .Where(i => i.Products.product_status.ToLower() != "archived" || i.Products.product_status == null)
+                .Where(i => i.Products.ProductStatus == null || i.Products.ProductStatus.ToLower() != "archived")
                 .AsQueryable();
 
             if (claims.role.ToUpper() != "OWNER" && claims.role.ToUpper() != "MANAGER")
             {
-                query = query.Where(i => i.branch_id == Convert.ToInt32(claims.branchId));
+                query = query.Where(i => i.BranchId == Convert.ToInt32(claims.branchId));
             }
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {               
                 query = query.Where(i =>
-                    EF.Functions.Like(i.Products.product_display_id, $"%{filter.Search}%") ||
-                    EF.Functions.Like(i.Products.product_name, $"%{filter.Search}%") ||
-                    EF.Functions.Like(i.Products.product_barcode, $"%{filter.Search}%"));
+                    EF.Functions.Like(i.Products.ProductDisplayId, $"%{filter.Search}%") ||
+                    EF.Functions.Like(i.Products.ProductName, $"%{filter.Search}%") ||
+                    EF.Functions.Like(i.Products.ProductBarcode, $"%{filter.Search}%"));
             }
 
             if (!string.IsNullOrWhiteSpace(filter.ProductType))
             {
-                query = query.Where(i => i.Products.product_type.ToLower() == filter.ProductType.ToLower());
+                query = query.Where(i => i.Products.ProductType != null && i.Products.ProductType.ToLower() == filter.ProductType.ToLower());
             }
 
             if (!string.IsNullOrWhiteSpace(filter.ProductGender))
             {
-                query = query.Where(i => i.Products.product_gender.ToLower() == filter.ProductGender.ToLower());
+                query = query.Where(i => i.Products.ProductGender != null && i.Products.ProductGender.ToLower() == filter.ProductGender.ToLower());
             }
 
             if (filter.Branch.HasValue)
             {
-                query = query.Where(i => i.branch_id == filter.Branch.Value);
+                query = query.Where(i => i.BranchId == filter.Branch.Value);
             }
 
             if (filter.FromDate.HasValue)
             {
-                query = query.Where(i => i.Products.product_date_created >= filter.FromDate.Value);
+                query = query.Where(i => i.Products.ProductDateCreated >= filter.FromDate.Value);
             }
 
             if (filter.ToDate.HasValue)
             {
-                query = query.Where(i => i.Products.product_date_created <= filter.ToDate.Value);
+                query = query.Where(i => i.Products.ProductDateCreated <= filter.ToDate.Value);
             }
 
             var totalInventories = await query.CountAsync();
@@ -109,7 +109,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 totalInventories / (double)filter.PageSize);
 
             var PageData = await query
-                .OrderByDescending(i => i.Products.product_date_created)
+                .OrderByDescending(i => i.Products.ProductDateCreated)
                 .Skip((filter.PageCount - 1) * filter.PageSize)
                 .Take(filter.PageSize)
                 .ToListAsync();
@@ -117,38 +117,38 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             var totalStock = await dbContext.InventoryBatchItems
                 .GroupBy(x => new
                 {
-                    x.product_id,
-                    x.InventoryBatch.branch_id
+                    x.ProductId,
+                    x.InventoryBatch.BranchId
                 })
                 .Select(g => new
                 {
-                    g.Key.product_id,
-                    g.Key.branch_id,
-                    qty = g.Sum(x => x.quantity)
+                    g.Key.ProductId,
+                    g.Key.BranchId,
+                    qty = g.Sum(x => x.Quantity)
                 })
                 .ToDictionaryAsync(
-                    x => (x.product_id, x.branch_id),
+                    x => (x.ProductId, x.BranchId),
                     x => x.qty);
 
             var data = PageData.Select(i => new DisplayInventoryDTO
             {
-                ProductId = i.product_id,
-                BranchId = i.branch_id,
-                BranchDisplayId = i.Branch.branch_display_id,
-                BranchName = i.Branch.branch_location,
-                ProductQuantity = totalStock.GetValueOrDefault((i.product_id, i.branch_id), 0),
+                ProductId = i.ProductId,
+                BranchId = i.BranchId,
+                BranchDisplayId = i.Branch.BranchDisplayId,
+                BranchName = i.Branch.BranchLocation,
+                ProductQuantity = totalStock.GetValueOrDefault((i.ProductId, i.BranchId), 0),
                 ProductBatchCount = dbContext.InventoryBatchItems
-                    .Where(b => b.product_id == i.product_id && b.InventoryBatch.branch_id == i.branch_id)
+                    .Where(b => b.ProductId == i.ProductId && b.InventoryBatch.BranchId == i.BranchId)
                     .Count(),
-                ProductDisplayId = i.Products.product_display_id,
-                ProductName = i.Products.product_name,
-                ProductType = i.Products.product_type,
-                ProductGender = i.Products.product_gender,
-                ProductBarcode = i.Products.product_barcode,
-                ProductStatus = i.Products.product_status,
-                ProductPrice = i.Products.product_price,
-                ProductImageUrl = i.Products.product_image_url,
-                ProductDateCreated = i.Products.product_date_created
+                ProductDisplayId = i.Products.ProductDisplayId,
+                ProductName = i.Products.ProductName,
+                ProductType = i.Products.ProductType,
+                ProductGender = i.Products.ProductGender,
+                ProductBarcode = i.Products.ProductBarcode,
+                ProductStatus = i.Products.ProductStatus,
+                ProductPrice = i.Products.ProductPrice,
+                ProductImageUrl = i.Products.ProductImageUrl,
+                ProductDateCreated = i.Products.ProductDateCreated
             }).ToList();
 
             if (data.Count == 0)

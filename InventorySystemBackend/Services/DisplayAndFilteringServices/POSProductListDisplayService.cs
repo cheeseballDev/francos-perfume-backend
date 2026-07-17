@@ -20,34 +20,34 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             var query =
                 from inv in dbContext.Inventories
                 join batchItem in dbContext.InventoryBatchItems
-                    on inv.product_id equals batchItem.product_id
+                    on inv.ProductId equals batchItem.ProductId
                 join batch in dbContext.InventoryBatch
-                    on batchItem.batch_id equals batch.batch_id
-                where inv.branch_id == Convert.ToInt32(claims.branchId)
-                      && batch.branch_id == Convert.ToInt32(claims.branchId)
-                      && inv.Products.product_status != "ARCHIVED"
+                    on batchItem.BatchId equals batch.BatchId
+                where inv.BranchId == Convert.ToInt32(claims.branchId)
+                      && batch.BranchId == Convert.ToInt32(claims.branchId)
+                      && inv.Products.ProductStatus != "ARCHIVED"
                 group batchItem by new
                 {
-                    inv.product_id,
-                    inv.Products.product_name,
-                    inv.Products.product_type,
-                    inv.Products.product_gender,
-                    inv.Products.product_price,
-                    inv.Products.product_image_url,
-                    inv.Products.product_display_id,
-                    inv.Products.product_barcode,
-                    inv.Products.product_date_created
+                    inv.ProductId,
+                    inv.Products.ProductName,
+                    inv.Products.ProductType,
+                    inv.Products.ProductGender,
+                    inv.Products.ProductPrice,
+                    inv.Products.ProductImageUrl,
+                    inv.Products.ProductDisplayId,
+                    inv.Products.ProductBarcode,
+                    inv.Products.ProductDateCreated
                 }
                 into g
                 select new POSItemDisplayDTO
                 {
-                    ProductId = g.Key.product_id,
-                    ProductName = g.Key.product_name,
-                    ProductType = g.Key.product_type,
-                    ProductGender = g.Key.product_gender,
-                    ProductPrice = g.Key.product_price,
-                    ProductImageUrl = g.Key.product_image_url,
-                    ProductQty = g.Sum(x => x.quantity)
+                    ProductId = g.Key.ProductId,
+                    ProductName = g.Key.ProductName,
+                    ProductType = g.Key.ProductType,
+                    ProductGender = g.Key.ProductGender,
+                    ProductPrice = g.Key.ProductPrice,
+                    ProductImageUrl = g.Key.ProductImageUrl,
+                    ProductQty = g.Sum(x => x.Quantity)
                 };
 
             query = query.Where(x => x.ProductQty > 0);

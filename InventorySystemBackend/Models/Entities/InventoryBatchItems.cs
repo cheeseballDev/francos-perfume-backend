@@ -8,14 +8,15 @@ namespace InventorySystemBackend.Models.Entities
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public int batch_item_id { get; set; }
 
-        public int batch_id { get; set; }
+        public int BatchItemId { get; set; }
 
-        public int product_id { get; set; }
+        public int BatchId { get; set; }
 
-        public int quantity { get; set; }
-        public DateTime created_at { get; set; }
+        public int ProductId { get; set; }
+
+        public int Quantity { get; set; }
+        public DateTime CreatedAt { get; set; }
 
         [ForeignKey("batch_id")]
         public virtual InventoryBatch InventoryBatch { get; set; }

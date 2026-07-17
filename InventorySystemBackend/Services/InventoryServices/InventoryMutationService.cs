@@ -22,7 +22,7 @@ namespace InventorySystemBackend.Services.InventoryServices
             try
             {
                 var batch = await dbContext.InventoryBatch
-                .FirstOrDefaultAsync(b => b.batch_id == batchId);
+                .FirstOrDefaultAsync(b => b.BatchId == batchId);
 
                 if (batch == null)
                 {
@@ -31,9 +31,9 @@ namespace InventorySystemBackend.Services.InventoryServices
 
                 var batchItems = await dbContext.InventoryBatchItems
                     .FirstOrDefaultAsync(b =>
-                        b.batch_id == batchId
+                        b.BatchId == batchId
                         &&
-                        b.product_id == dto.ProductId);
+                        b.ProductId == dto.ProductId);
 
                 if (batchItems == null)
                 {
@@ -41,16 +41,16 @@ namespace InventorySystemBackend.Services.InventoryServices
                 }
 
 
-                batch.expiry_date = dto.ExpiryDate;
-                batchItems.quantity = dto.Quantity;
+                batch.ExpiryDate = dto.ExpiryDate;
+                batchItems.Quantity = dto.Quantity;
 
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
-                    employee_display_id = claims.employeeDisplayId,
-                    branch_display_id = claims.branchDisplayId,
-                    log_action = $"Updated batch ({batchId} for product ({dto.ProductId}) - Reason: {dto.Reason}",
-                    log_module = "Inventory Management",
-                    log_timestamp = DateTime.UtcNow
+                    EmployeeDisplayId = claims.employeeDisplayId,
+                    BranchDisplayId = claims.branchDisplayId,
+                    LogAction = $"Updated batch ({batchId} for product ({dto.ProductId}) - Reason: {dto.Reason}",
+                    LogModule = "Inventory Management",
+                    LogTimestamp = DateTime.UtcNow
                 });
 
                 await dbContext.SaveChangesAsync();
@@ -75,16 +75,16 @@ namespace InventorySystemBackend.Services.InventoryServices
 
                 var existingInventory = await dbContext.Inventories
                     .FirstOrDefaultAsync(i =>
-                        i.product_id == dto.product_id &&
-                        i.branch_id == branch_id);
+                        i.ProductId == dto.product_id &&
+                        i.BranchId == branch_id);
 
                 var product = await dbContext.Products
-                    .FirstOrDefaultAsync(p => p.product_id == dto.product_id);
+                    .FirstOrDefaultAsync(p => p.ProductId == dto.product_id);
 
                 if (product == null)
                     return ServiceResult.Fail("Product not found.");
 
-                if (product.product_status.ToLower() != "active")
+                if (product.ProductStatus == null || product.ProductStatus.ToLower() != "active")
                     return ServiceResult.Fail("Product is archived.");
 
                 if (existingInventory != null)
@@ -92,19 +92,19 @@ namespace InventorySystemBackend.Services.InventoryServices
 
                 dbContext.Inventories.Add(new Inventory
                 {
-                    product_id = dto.product_id,
-                    branch_id = branch_id,
+                    ProductId = dto.product_id,
+                    BranchId = branch_id,
                 });
 
                 await dbContext.SaveChangesAsync();
 
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
-                    employee_display_id = user,
-                    branch_display_id = userBranch,
-                    log_action = $"Added to inventory ({product.product_display_id})",
-                    log_module = "Inventory Management",
-                    log_timestamp = DateTime.UtcNow
+                    EmployeeDisplayId = user,
+                    BranchDisplayId = userBranch,
+                    LogAction = $"Added to inventory ({product.ProductDisplayId})",
+                    LogModule = "Inventory Management",
+                    LogTimestamp = DateTime.UtcNow
                 });
 
                 await dbContext.SaveChangesAsync();

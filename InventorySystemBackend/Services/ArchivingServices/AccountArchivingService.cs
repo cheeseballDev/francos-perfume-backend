@@ -23,42 +23,42 @@ namespace InventorySystemBackend.Services.ArchivingServices
             try
             {
                 var employeeId = Convert.ToInt32(claims.employeeId);
-                var profile = dbContext.EmployeeProfiles.FirstOrDefault(x => x.employee_id == employeeId);
+                var profile = dbContext.EmployeeProfiles.FirstOrDefault(x => x.EmployeeId == employeeId);
 
                 var auth = await dbContext.EmployeeAuths
                     .Include(x => x.Employee)
-                    .FirstOrDefaultAsync(x => x.employee_id == id);
+                    .FirstOrDefaultAsync(x => x.EmployeeId == id);
 
                 if (auth == null)
                     return ServiceResult.Fail("Auth record not found");
 
-                if (auth.account_status == "archived")
+                if (auth.AccountStatus == "archived")
                     return ServiceResult.Fail("Account is already archived");
 
-                var archivedBy = profile.employee_display_id ?? "Jeffrey Epstein";
+                var archivedBy = profile.EmployeeDisplayId ?? "Jeffrey Epstein";
 
                 var archive = new ArchivedAccounts
                 {
-                    employee_id = auth.Employee.employee_id,
-                    employee_display_id = auth.Employee.employee_display_id,
-                    employee_name = auth.Employee.employee_full_name,
-                    email = auth.email,
-                    employee_role = auth.employee_role,
-                    branch_id = auth.Employee.branch_id,
-                    archived_by = archivedBy,
-                    date_archived = DateTime.UtcNow
+                    EmployeeId = auth.Employee.EmployeeId,
+                    EmployeeDisplayId = auth.Employee.EmployeeDisplayId,
+                    EmployeeName = auth.Employee.EmployeeFullName,
+                    Email = auth.Email,
+                    EmployeeRole = auth.EmployeeRole,
+                    BranchId = auth.Employee.BranchId,
+                    ArchivedBy = archivedBy,
+                    DateArchived = DateTime.UtcNow
                 };
                 dbContext.ArchivedAccounts.Add(archive);
 
-                auth.account_status = "archived";
+                auth.AccountStatus = "archived";
 
                 var audit = new AuditLogs
                 {
-                    employee_display_id = profile.employee_display_id,
-                    branch_display_id = profile.Branch.branch_display_id,
-                    log_action = $"Archived account ({auth.Employee.employee_display_id})",
-                    log_module = "Employee Management",
-                    log_timestamp = DateTime.UtcNow
+                    EmployeeDisplayId = profile.EmployeeDisplayId,
+                    BranchDisplayId = profile.Branch.BranchDisplayId,
+                    LogAction = $"Archived account ({auth.Employee.EmployeeDisplayId})",
+                    LogModule = "Employee Management",
+                    LogTimestamp = DateTime.UtcNow
                 };
                 dbContext.AuditLogs.Add(audit);
 
@@ -67,10 +67,10 @@ namespace InventorySystemBackend.Services.ArchivingServices
 
                 return ServiceResult.Ok(new
                 {
-                    archive.account_archive_id,
-                    archive.account_archive_display_id,
-                    auth.employee_id,
-                    auth.account_status
+                    archive.AccountArchiveId,
+                    archive.AccountArchiveDisplayId,
+                    auth.EmployeeId,
+                    auth.AccountStatus
                 });
             }
             catch (Exception ex)

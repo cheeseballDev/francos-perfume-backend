@@ -24,12 +24,12 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     .Include(d => d.Request)
                         .ThenInclude(r => r.RequestItems)
                     .Include(d => d.DeliveryItems)
-                    .FirstOrDefaultAsync(d => d.delivery_id == deliveryId);
+                    .FirstOrDefaultAsync(d => d.DeliveryId == deliveryId);
 
                 if (delivery == null)
                     return ServiceResult.Fail("Delivery not found.");
 
-                if (delivery.delivery_status == "COMPLETED" || delivery.delivery_status == "PARTIAL")
+                if (delivery.DeliveryStatus == "COMPLETED" || delivery.DeliveryStatus == "PARTIAL")
                     return ServiceResult.Fail("Delivery already completed.");
 
                 if (delivery.delivery_status != "IN TRANSIT")
@@ -45,10 +45,10 @@ namespace InventorySystemBackend.Services.DeliveryServices
 
                 var batch = new InventoryBatch
                 {
-                    delivery_id = delivery.delivery_id,
-                    branch_id = branchId,
-                    expiry_date = dto.ExpiryDate,
-                    created_at = DateTime.UtcNow
+                    DeliveryId = delivery.DeliveryId,
+                    BranchId = branchId,
+                    ExpiryDate = dto.ExpiryDate,
+                    CreatedAt = DateTime.UtcNow
                 };
 
                 dbContext.InventoryBatch.Add(batch);
@@ -58,7 +58,7 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 foreach (var item in dto.Items)
                 {
                     var requestItem = delivery.Request.RequestItems
-                        .FirstOrDefault(r => r.request_item_id == item.RequestItemId);
+                        .FirstOrDefault(r => r.RequestItemId == item.RequestItemId);
 
                     if (requestItem == null)
                     {
@@ -67,34 +67,34 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     }
 
                     var deliveryItem = delivery.DeliveryItems
-                        .FirstOrDefault(d => d.product_id == requestItem.product_id);
+                        .FirstOrDefault(d => d.ProductId == requestItem.ProductId);
 
                     if (deliveryItem == null)
                     {
                         await transaction.RollbackAsync();
-                        return ServiceResult.Fail($"Delivery item not found {requestItem.product_id}");
+                        return ServiceResult.Fail($"Delivery item not found {requestItem.ProductId}");
                     }
 
-                    requestItem.received_qty = item.ReceivedQty;
-                    requestItem.item_status =
-                        item.ReceivedQty >= requestItem.requested_qty
+                    requestItem.ReceivedQty = item.ReceivedQty;
+                    requestItem.ItemStatus =
+                        item.ReceivedQty >= requestItem.RequestedQty
                             ? "COMPLETE"
                             : "PARTIAL";
-                    requestItem.remarks = item.Remarks;
+                    requestItem.Remarks = item.Remarks;
 
-                    deliveryItem.status = "RECEIVED";
+                    deliveryItem.Status = "RECEIVED";
 
                     var inventory = await dbContext.Inventories
                         .FirstOrDefaultAsync(i =>
-                            i.product_id == requestItem.product_id &&
-                            i.branch_id == branchId);
+                            i.ProductId == requestItem.ProductId &&
+                            i.BranchId == branchId);
 
                     if (inventory == null)
                     {
                         inventory = new Inventory
                         {
-                            product_id = requestItem.product_id,
-                            branch_id = branchId
+                            ProductId = requestItem.ProductId,
+                            BranchId = branchId
                         };
 
                         dbContext.Inventories.Add(inventory);
@@ -102,10 +102,10 @@ namespace InventorySystemBackend.Services.DeliveryServices
 
                     dbContext.InventoryBatchItems.Add(new InventoryBatchItems
                     {
-                        batch_id = batch.batch_id,
-                        product_id = requestItem.product_id,
-                        quantity = item.ReceivedQty,
-                        created_at = DateTime.UtcNow
+                        BatchId = batch.BatchId,
+                        ProductId = requestItem.ProductId,
+                        Quantity = item.ReceivedQty,
+                        CreatedAt = DateTime.UtcNow
                     });
                 }
 
@@ -116,7 +116,7 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     .Any(r => r.received_qty > 0 && r.received_qty < r.requested_qty);
 
                 var allCompleteDeliveries = delivery.DeliveryItems
-                    .All(d => d.status == "RECEIVED");
+                    .All(d => d.Status == "RECEIVED");
 
                 var anyReceivedDeliveries = delivery.DeliveryItems
                     .Any(d => d.status == "RECEIVED");
@@ -151,11 +151,11 @@ namespace InventorySystemBackend.Services.DeliveryServices
 
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
-                    employee_display_id = claims.employeeDisplayId,
-                    branch_display_id = claims.branchDisplayId,
-                    log_action = $"Received Delivery ({delivery.delivery_display_id})",
-                    log_module = "Delivery",
-                    log_timestamp = DateTime.UtcNow
+                    EmployeeDisplayId = claims.employeeDisplayId,
+                    BranchDisplayId = claims.branchDisplayId,
+                    LogAction = $"Received Delivery ({delivery.DeliveryDisplayId})",
+                    LogModule = "Delivery",
+                    LogTimestamp = DateTime.UtcNow
                 });
 
                 await dbContext.SaveChangesAsync();
