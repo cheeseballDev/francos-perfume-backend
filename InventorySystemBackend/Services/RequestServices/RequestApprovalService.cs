@@ -60,25 +60,25 @@ namespace InventorySystemBackend.Services.RequestServices
                 if (currentApproval.stage == "OWNER")
                 {
                     if (userRole != "OWNER")
-                        return ServiceResult.Fail("Only owner can approve this stage");
+                        return ServiceResult.Fail("Only the owner can approve this stage");
                 }
-                else if (currentApproval.stage == "REQUESTING_MANAGER")
+                else if (currentApproval.stage == "SOURCE BRANCH MANAGER")
                 {
                     bool valid =
                         userRole == "MANAGER" &&
                         userBranchId == request.from_branch_id;
 
                     if (!valid)
-                        return ServiceResult.Fail("Only requesting branch manager can approve");
+                        return ServiceResult.Fail("Only the source branch manager can approve this stage");
                 }
-                else if (currentApproval.stage == "FULFILLING_MANAGER")
+                else if (currentApproval.stage == "DESTINATION BRANCH MANAGER")
                 {
                     bool valid =
                         userRole == "MANAGER" &&
                         userBranchId == request.to_branch_id;
 
                     if (!valid)
-                        return ServiceResult.Fail("Only fulfilling branch manager can approve");
+                        return ServiceResult.Fail("Only the destination branch manager can approve this stage");
                 }
 
                 currentApproval.status = "APPROVED";
@@ -143,9 +143,7 @@ namespace InventorySystemBackend.Services.RequestServices
                             }
                         }
 
-                        var deliveryResult =
-                            await createFromRequestService
-                                .CreateFromRequestAsync(request.request_id, claims);
+                        var deliveryResult = await createFromRequestService.CreateFromRequestAsync(request.request_id, claims);
 
 
                         if (!deliveryResult.Success)
@@ -160,7 +158,7 @@ namespace InventorySystemBackend.Services.RequestServices
                 return ServiceResult.Ok(new
                 {
                     request.request_display_id,
-                    request.request_status
+                    request.request_status,
                 });
             }
             catch (Exception ex)
@@ -201,27 +199,25 @@ namespace InventorySystemBackend.Services.RequestServices
                 if (currentApproval.stage == "OWNER")
                 {
                     if (userRole != "OWNER")
-                        return ServiceResult.Fail("Only owner can reject");
+                        return ServiceResult.Fail("Only the owner can reject this stage");
                 }
-
-                else if (currentApproval.stage == "REQUESTING_MANAGER")
+                else if (currentApproval.stage == "SOURCE BRANCH MANAGER")
                 {
                     bool valid =
                         userRole == "MANAGER" &&
                         userBranchId == request.from_branch_id;
 
                     if (!valid)
-                        return ServiceResult.Fail("Only requesting branch manager can reject");
+                        return ServiceResult.Fail("Only the source branch manager can reject this stage");
                 }
-
-                else if (currentApproval.stage == "FULFILLING_MANAGER")
+                else if (currentApproval.stage == "DESTINATION BRANCH MANAGER")
                 {
                     bool valid =
                         userRole == "MANAGER" &&
                         userBranchId == request.to_branch_id;
 
                     if (!valid)
-                        return ServiceResult.Fail("Only fulfilling branch manager can reject");
+                        return ServiceResult.Fail("Only the destination branch manager can reject this stage");
                 }
 
                 currentApproval.status = "REJECTED";
@@ -243,6 +239,7 @@ namespace InventorySystemBackend.Services.RequestServices
 
                 await dbContext.SaveChangesAsync();
                 await transaction.CommitAsync();
+
 
                 return ServiceResult.Ok(new
                 {

@@ -23,7 +23,9 @@ namespace InventorySystemBackend.Services.RequestServices
             try
             {
                 var userId = int.Parse(claims.employeeId);
+                var userBranchId = int.Parse(claims.branchId);
                 var userRole = claims.role.ToUpper();
+                var ownerBranchId = 1;
 
                 var branches = await dbContext.Branches
                     .Where(b => b.branch_id == dto.FromBranch || b.branch_id == dto.ToBranch)
@@ -40,11 +42,11 @@ namespace InventorySystemBackend.Services.RequestServices
                 if(toBranch == fromBranch)
                     return ServiceResult.Fail("Source and destination branches cannot be the same");
 
-                var ownerBranchId = 1;
                 if(dto.ToBranch == ownerBranchId)
-                {
                     return ServiceResult.Fail("Destination branch cannot be the warehouse");
-                }
+
+                if (dto.ToBranch != userBranchId && dto.FromBranch != userBranchId)
+                    return ServiceResult.Fail("Cannot create a request that does not involve your branch");
 
                 var productIds = dto.Items.Select(i => i.ProductId).ToList();
 
@@ -103,53 +105,53 @@ namespace InventorySystemBackend.Services.RequestServices
                 dbContext.RequestItems.AddRange(requestItems);
 
                 var approvals = new List<RequestApprovals>();
+                int order = 1;
 
                 bool creatorIsOwner = userRole == "OWNER";
-                bool creatorIsManager = userRole == "MANAGER";
+                var creatorIsManager = userRole == "MANAGER";
 
-                var requestingApproval = new RequestApprovals
+                var sourceApproval = new RequestApprovals
                 {
                     request_id = request.request_id,
-                    stage = "REQUESTING_MANAGER",
-                    approval_order = 1,
+                    stage = "SOURCE BRANCH MANAGER",
+                    approval_order = order++,
                     status = "PENDING"
                 };
 
-                if (creatorIsOwner)
+                if (dto.FromBranch == ownerBranchId)
                 {
-                    requestingApproval.status = "APPROVED";
-                    requestingApproval.approver_id = userId;
-                    requestingApproval.approved_at = DateTime.UtcNow;
-                    requestingApproval.remarks = "Bypassed, owner created the request";
-                }
-                else if (creatorIsManager)
-                {
-                    requestingApproval.status = "APPROVED";
-                    requestingApproval.approver_id = userId;
-                    requestingApproval.approved_at = DateTime.UtcNow;
-                    requestingApproval.remarks = "Auto-approved, requester is the requesting manager";
+                    sourceApproval.status = "APPROVED";
+                    sourceApproval.approver_id = creatorIsOwner ? userId : null;
+                    sourceApproval.approved_at = DateTime.UtcNow;
+                    sourceApproval.remarks = "Bypassed, source branch is the warehouse.";
                 }
 
-                approvals.Add(requestingApproval);
+                approvals.Add(sourceApproval);
 
-
-                var fulfillingApproval = new RequestApprovals
+                var destinationApproval = new RequestApprovals
                 {
                     request_id = request.request_id,
-                    stage = "FULFILLING_MANAGER",
-                    approval_order = 2,
-                    status = "PENDING",
-                    remarks = "Requires fulfilling branch manager approval"
+                    stage = "DESTINATION BRANCH MANAGER",
+                    approval_order = order++,
+                    status = "PENDING"
                 };
 
-                approvals.Add(fulfillingApproval);
+                if (creatorIsManager && dto.ToBranch == int.Parse(claims.branchId))
+                {
+                    destinationApproval.status = "APPROVED";
+                    destinationApproval.approver_id = userId;
+                    destinationApproval.approved_at = DateTime.UtcNow;
+                    destinationApproval.remarks =
+                        "Bypassed, requester is the destination branch manager.";
+                }
 
+                approvals.Add(destinationApproval);
 
                 var ownerApproval = new RequestApprovals
                 {
                     request_id = request.request_id,
                     stage = "OWNER",
-                    approval_order = 3,
+                    approval_order = order++,
                     status = "PENDING"
                 };
 
@@ -158,7 +160,7 @@ namespace InventorySystemBackend.Services.RequestServices
                     ownerApproval.status = "APPROVED";
                     ownerApproval.approver_id = userId;
                     ownerApproval.approved_at = DateTime.UtcNow;
-                    ownerApproval.remarks = "Auto-approved, request created by owner";
+                    ownerApproval.remarks = "Bypassed, request created by owner.";
                 }
 
                 approvals.Add(ownerApproval);

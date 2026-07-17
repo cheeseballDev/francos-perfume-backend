@@ -13,11 +13,14 @@ namespace InventorySystemBackend.Services.DeliveryServices
             this.dbContext = dbContext;
         }
 
-        public async Task<string?> CancelDelivery(int deliveryId)
+        public async Task<ServiceResult> CancelDelivery(int deliveryId, ClaimsGetter claims)
         {
             await using var transaction =await dbContext.Database.BeginTransactionAsync();
             try
             {
+                var userBranch = Convert.ToInt32(claims.branchId);
+                var role = claims.role;
+
                 var delivery = await dbContext.Deliveries
                     .Include(d => d.DeliveryItems)
                         .ThenInclude(di => di.DeliveryBatchItems)
@@ -25,33 +28,44 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     .FirstOrDefaultAsync(d => d.delivery_id == deliveryId);
 
                 if (delivery == null)
-                    return "Delivery not found";
+                    return ServiceResult.Fail("Delivery not found");
+
+                if(delivery.to_branch_id != userBranch && delivery.from_branch_id != userBranch)
+                    return ServiceResult.Fail("Cannot cancel delivery that does not involve your branch");
 
                 if (delivery.delivery_status == "CANCELLED")
-                    return "Delivery already cancelled";
+                    return ServiceResult.Fail("Delivery already cancelled");
 
                 if (delivery.delivery_status == "COMPLETED")
-                    return "Delivered orders cannot be cancelled";
+                    return ServiceResult.Fail("Delivered orders cannot be cancelled");
 
-                foreach (var deliveryItem in delivery.DeliveryItems)
+                if(role.ToUpper() != "OWNER")
                 {
-                    foreach (var allocation in deliveryItem.DeliveryBatchItems)
+                    foreach (var deliveryItem in delivery.DeliveryItems)
                     {
-                        allocation.InventoryBatchItems.quantity += allocation.quantity;
+                        foreach (var allocation in deliveryItem.DeliveryBatchItems)
+                        {
+                            allocation.InventoryBatchItems.quantity += allocation.quantity;
+                        }
                     }
                 }
 
                 delivery.delivery_status = "CANCELLED";
+                
 
                 await dbContext.SaveChangesAsync();
                 await transaction.CommitAsync();
 
-                return null;
+                return ServiceResult.Ok(new 
+                {
+                    delivery.delivery_id,
+                    delivery.delivery_status
+                });
             }
             catch (Exception ex)
             {
                 await transaction.RollbackAsync();
-                return $"Failed to cancel delivery: {ex.Message}";
+                return ServiceResult.Fail(ex.Message);
             }
         }
     }

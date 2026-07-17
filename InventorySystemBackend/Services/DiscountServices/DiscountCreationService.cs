@@ -37,6 +37,7 @@ namespace InventorySystemBackend.Services.DiscountServices
                     discount_amount = dto.DiscountAmount,
                     discount_percent = percent,
                     discount_status = dto.DiscountStatus,
+                    discount_type = dto.DiscountType,
                     discount_created = DateTime.UtcNow,
                     discount_prefix = dto.DiscountPrefix
                 };

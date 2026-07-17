@@ -6,6 +6,7 @@
         public decimal DiscountPercent { get; set; } = 0;
         public decimal DiscountAmount { get; set; } = 0;
         public required string DiscountStatus { get; set; }
+        public required string DiscountType { get; set; }
         public required string DiscountPrefix { get; set; }
     }
 }

@@ -32,7 +32,16 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 if (delivery.delivery_status == "COMPLETED" || delivery.delivery_status == "PARTIAL")
                     return ServiceResult.Fail("Delivery already completed.");
 
+                if (delivery.delivery_status != "IN TRANSIT")
+                    return ServiceResult.Fail("Delivery is not yet in transit.");
+
+                if (delivery.DeliveryItems.Any(i => i.status != "IN TRANSIT"))
+                    return ServiceResult.Fail("One or more delivery items are not yet in transit.");
+
                 var branchId = int.Parse(claims.branchId);
+
+                if (branchId != delivery.to_branch_id)
+                    return ServiceResult.Fail("Only the receiving branch can receive this delivery.");
 
                 var batch = new InventoryBatch
                 {
@@ -101,14 +110,44 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 }
 
                 var allCompleteRequest = delivery.Request.RequestItems
-                    .All(r => r.item_status == "COMPLETE");
+                    .All(r => r.received_qty >= r.requested_qty);
+
+                var anyPartialRequest = delivery.Request.RequestItems
+                    .Any(r => r.received_qty > 0 && r.received_qty < r.requested_qty);
 
                 var allCompleteDeliveries = delivery.DeliveryItems
                     .All(d => d.status == "RECEIVED");
 
-                delivery.Request.request_status = allCompleteRequest ? "COMPLETED" : "PARTIAL";
+                var anyReceivedDeliveries = delivery.DeliveryItems
+                    .Any(d => d.status == "RECEIVED");
 
-                delivery.delivery_status = allCompleteDeliveries ? "COMPLETED" : "PARTIAL";
+
+                if (allCompleteRequest)
+                {
+                    delivery.Request.request_status = "COMPLETED";
+                }
+                else if (anyPartialRequest)
+                {
+                    delivery.Request.request_status = "PARTIAL";
+                }
+                else
+                {
+                    delivery.Request.request_status = "PENDING";
+                }
+
+
+                if (allCompleteDeliveries)
+                {
+                    delivery.delivery_status = "COMPLETED";
+                }
+                else if (anyReceivedDeliveries)
+                {
+                    delivery.delivery_status = "PARTIAL";
+                }
+                else
+                {
+                    delivery.delivery_status = "IN TRANSIT";
+                }
 
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
@@ -128,7 +167,16 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     delivery.delivery_display_id,
                     delivery.delivery_status,
                     batch.batch_id,
-                    batch.batch_display_id
+                    batch.batch_display_id,
+                    Items = delivery.Request.RequestItems.Select(r => new
+                    {
+                        r.request_item_id,
+                        r.product_id,
+                        r.requested_qty,
+                        r.received_qty,
+                        r.item_status,
+                        r.remarks
+                    })
                 });
             }
             catch (Exception ex)

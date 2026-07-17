@@ -22,10 +22,18 @@ namespace InventorySystemBackend.Services
             if (discount == null || discount.discount_status == "inactive")
                 return total;
 
-            var percent = discount.discount_percent == 0 ? 1 : discount.discount_percent;
-            var fixedAmount = discount.discount_amount;
-
-            return Math.Max(0, (total * percent) - fixedAmount);
+            if(discount.discount_type.ToLower() == "percentage")
+            {
+                return total * (1 - discount.discount_percent);
+            }
+            else if (discount.discount_type.ToLower() == "fixed")
+            {
+                return Math.Max(0, total - discount.discount_amount);
+            }
+            else
+            {
+                return total;
+            }
         }
     }
 }

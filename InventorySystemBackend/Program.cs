@@ -123,6 +123,7 @@ builder.Services.AddScoped<CreateFromRequestService>();
 builder.Services.AddScoped<ReceiveDeliveryService>();
 builder.Services.AddScoped<DeliveryDispatchService>();
 builder.Services.AddScoped<DeliveryInventoryService>();
+builder.Services.AddScoped<DeliveryCancelService>();
 builder.Services.AddScoped<CloseRequestService>();
 builder.Services.AddScoped<DiscountCreationService>();
 builder.Services.AddScoped<ArchiveListDisplayService>();

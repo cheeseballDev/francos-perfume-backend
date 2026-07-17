@@ -22,6 +22,7 @@ namespace InventorySystemBackend.Controllers
         private readonly CloseRequestService closeRequestService;
         private readonly DeliveryDispatchService deliveryDispatchService;
         private readonly DeliveryListDisplayService deliveryListDisplayService;
+        private readonly DeliveryCancelService deliveryCancelService;
 
         public DeliveriesController(
             DatabaseContext dbContext,
@@ -29,7 +30,8 @@ namespace InventorySystemBackend.Controllers
             ReceiveDeliveryService receiveDeliveryService,
             CloseRequestService closeRequestService,
             DeliveryDispatchService deliveryDispatchService,
-            DeliveryListDisplayService deliveryListDisplayService)
+            DeliveryListDisplayService deliveryListDisplayService,
+            DeliveryCancelService deliveryCancelService)
         {
             this.dbContext = dbContext;
             this.createFromRequestService = createFromRequestService;
@@ -37,6 +39,7 @@ namespace InventorySystemBackend.Controllers
             this.closeRequestService = closeRequestService;
             this.deliveryDispatchService = deliveryDispatchService;
             this.deliveryListDisplayService = deliveryListDisplayService;
+            this.deliveryCancelService = deliveryCancelService;
         }
 
         [HttpGet("displayAll")]
@@ -89,8 +92,7 @@ namespace InventorySystemBackend.Controllers
         [HttpPatch("closeRequest/{requestId:int}")]
         public async Task<IActionResult> CloseRequest(int requestId)
         {
-            var result = await closeRequestService
-                .CloseRequestAsync(requestId);
+            var result = await closeRequestService.CloseRequestAsync(requestId);
 
             if (!result.Success)
                 return BadRequest(result.Message);
@@ -109,5 +111,19 @@ namespace InventorySystemBackend.Controllers
                 return NotFound(new { message = result.Message });
             return Ok(result.Data);
         }
+
+        [HttpPost("cancel/{deliveryId:int}")]
+        public async Task<IActionResult> CancelDelivery(int deliveryId)
+        {
+            ClaimsGetter claims = new ClaimsGetter(User);
+
+            var result = await deliveryCancelService.CancelDelivery(deliveryId, claims);
+
+            if (!result.Success)
+                return BadRequest(result.Message);
+
+            return Ok(result.Data);
+        }
+
     }
 }
