@@ -32,15 +32,15 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 if (delivery.DeliveryStatus == "COMPLETED" || delivery.DeliveryStatus == "PARTIAL")
                     return ServiceResult.Fail("Delivery already completed.");
 
-                if (delivery.delivery_status != "IN TRANSIT")
+                if (delivery.DeliveryStatus != "IN TRANSIT")
                     return ServiceResult.Fail("Delivery is not yet in transit.");
 
-                if (delivery.DeliveryItems.Any(i => i.status != "IN TRANSIT"))
+                if (delivery.DeliveryItems.Any(i => i.Status != "IN TRANSIT"))
                     return ServiceResult.Fail("One or more delivery items are not yet in transit.");
 
                 var branchId = int.Parse(claims.branchId);
 
-                if (branchId != delivery.to_branch_id)
+                if (branchId != delivery.ToBranchId)
                     return ServiceResult.Fail("Only the receiving branch can receive this delivery.");
 
                 var batch = new InventoryBatch
@@ -110,43 +110,43 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 }
 
                 var allCompleteRequest = delivery.Request.RequestItems
-                    .All(r => r.received_qty >= r.requested_qty);
+                    .All(r => r.ReceivedQty >= r.RequestedQty);
 
                 var anyPartialRequest = delivery.Request.RequestItems
-                    .Any(r => r.received_qty > 0 && r.received_qty < r.requested_qty);
+                    .Any(r => r.ReceivedQty > 0 && r.ReceivedQty < r.RequestedQty);
 
                 var allCompleteDeliveries = delivery.DeliveryItems
                     .All(d => d.Status == "RECEIVED");
 
                 var anyReceivedDeliveries = delivery.DeliveryItems
-                    .Any(d => d.status == "RECEIVED");
+                    .Any(d => d.Status == "RECEIVED");
 
 
                 if (allCompleteRequest)
                 {
-                    delivery.Request.request_status = "COMPLETED";
+                    delivery.Request.RequestStatus = "COMPLETED";
                 }
                 else if (anyPartialRequest)
                 {
-                    delivery.Request.request_status = "PARTIAL";
+                    delivery.Request.RequestStatus = "PARTIAL";
                 }
                 else
                 {
-                    delivery.Request.request_status = "PENDING";
+                    delivery.Request.RequestStatus = "PENDING";
                 }
 
 
                 if (allCompleteDeliveries)
                 {
-                    delivery.delivery_status = "COMPLETED";
+                    delivery.DeliveryStatus = "COMPLETED";
                 }
                 else if (anyReceivedDeliveries)
                 {
-                    delivery.delivery_status = "PARTIAL";
+                    delivery.DeliveryStatus = "PARTIAL";
                 }
                 else
                 {
-                    delivery.delivery_status = "IN TRANSIT";
+                    delivery.DeliveryStatus = "IN TRANSIT";
                 }
 
                 dbContext.AuditLogs.Add(new AuditLogs
@@ -163,19 +163,19 @@ namespace InventorySystemBackend.Services.DeliveryServices
 
                 return ServiceResult.Ok(new
                 {
-                    delivery.delivery_id,
-                    delivery.delivery_display_id,
-                    delivery.delivery_status,
-                    batch.batch_id,
-                    batch.batch_display_id,
+                    delivery.DeliveryId,
+                    delivery.DeliveryDisplayId,
+                    delivery.DeliveryStatus,
+                    batch.BatchId,
+                    batch.BatchDisplayId,
                     Items = delivery.Request.RequestItems.Select(r => new
                     {
-                        r.request_item_id,
-                        r.product_id,
-                        r.requested_qty,
-                        r.received_qty,
-                        r.item_status,
-                        r.remarks
+                        r.RequestItemId,
+                        r.ProductId,
+                        r.RequestedQty,
+                        r.ReceivedQty,
+                        r.ItemStatus,
+                        r.Remarks
                     })
                 });
             }

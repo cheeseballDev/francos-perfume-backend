@@ -8,13 +8,13 @@ namespace InventorySystemBackend.Models.Entities
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public int discount_id { get; set; }
-        public required string discount_name { get; set; }
-        public decimal discount_percent { get; set; } = 0;
-        public decimal discount_amount { get; set; } = 0;
-        public required string discount_status { get; set; }
-        public required string discount_prefix { get; set; }
-        public required string discount_type { get; set; }
-        public DateTime discount_created { get; set; } = DateTime.UtcNow;
+        public int DiscountId { get; set; }
+        public required string DiscountName { get; set; }
+        public decimal DiscountPercent { get; set; }
+        public decimal DiscountAmount { get; set; }
+        public required string DiscountStatus { get; set; }
+        public required string DiscountPrefix { get; set; }
+        public required string DiscountType { get; set; }
+        public DateTime DiscountCreated { get; set; } = DateTime.UtcNow;
     }
 }

@@ -31,36 +31,36 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 if (delivery == null)
                     return ServiceResult.Fail("Delivery not found");
 
-                if (delivery.delivery_status == "IN TRANSIT")
+                if (delivery.DeliveryStatus == "IN TRANSIT")
                     return ServiceResult.Fail("Delivery has already been dispatched.");
 
-                if (delivery.delivery_status == "COMPLETED" ||
-                    delivery.delivery_status == "PARTIAL")
+                if (delivery.DeliveryStatus == "COMPLETED" ||
+                    delivery.DeliveryStatus == "PARTIAL")
                     return ServiceResult.Fail("Delivery has already been received.");
 
-                if (delivery.delivery_status != "PENDING DISPATCH")
+                if (delivery.DeliveryStatus != "PENDING DISPATCH")
                     return ServiceResult.Fail("Delivery is not ready for dispatch.");
 
-                if (delivery.from_branch_id != currentBranch)
+                if (delivery.FromBranchId != currentBranch)
                     return ServiceResult.Fail("Dispatch is only allowed by the delivery's source branch.");
 
                 var ownerBranchId = 1;
 
-                if (delivery.from_branch_id != ownerBranchId)
+                if (delivery.FromBranchId != ownerBranchId)
                 {
                     var productIds = delivery.DeliveryItems
-                        .Select(i => i.product_id)
+                        .Select(i => i.ProductId)
                         .ToList();
 
                     var inventoryTotals = await dbContext.InventoryBatchItems
                         .Where(b =>
-                            productIds.Contains(b.product_id) &&
-                            b.InventoryBatch.branch_id == delivery.from_branch_id)
-                        .GroupBy(b => b.product_id)
+                            productIds.Contains(b.ProductId) &&
+                            b.InventoryBatch.BranchId == delivery.FromBranchId)
+                        .GroupBy(b => b.ProductId)
                         .Select(g => new
                         {
                             ProductId = g.Key,
-                            TotalQty = g.Sum(x => x.quantity)
+                            TotalQty = g.Sum(x => x.Quantity)
                         })
                         .ToDictionaryAsync(
                             x => x.ProductId,
@@ -70,22 +70,22 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     foreach (var item in delivery.DeliveryItems)
                     {
                         inventoryTotals.TryGetValue(
-                            item.product_id,
+                            item.ProductId,
                             out var availableQty);
 
-                        if (availableQty < item.quantity)
+                        if (availableQty < item.Quantity)
                         {
                             return ServiceResult.Fail(
-                                $"Insufficient quantity for Product ID {item.product_id}");
+                                $"Insufficient quantity for Product ID {item.ProductId}");
                         }
                     }
                 }
 
-                if (delivery.from_branch_id != ownerBranchId)
+                if (delivery.FromBranchId != ownerBranchId)
                 {
                     var error = await inventoryService.ProcessDeliveryItems(
                         delivery.DeliveryItems.ToList(),
-                        delivery.from_branch_id);
+                        delivery.FromBranchId);
 
                     if (error != null)
                         return ServiceResult.Fail(error);

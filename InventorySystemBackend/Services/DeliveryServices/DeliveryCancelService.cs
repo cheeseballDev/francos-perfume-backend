@@ -30,13 +30,13 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 if (delivery == null)
                     return ServiceResult.Fail("Delivery not found");
 
-                if(delivery.to_branch_id != userBranch && delivery.from_branch_id != userBranch)
+                if(delivery.ToBranchId != userBranch && delivery.FromBranchId != userBranch)
                     return ServiceResult.Fail("Cannot cancel delivery that does not involve your branch");
 
-                if (delivery.delivery_status == "CANCELLED")
+                if (delivery.DeliveryStatus == "CANCELLED")
                     return ServiceResult.Fail("Delivery already cancelled");
 
-                if (delivery.delivery_status == "COMPLETED")
+                if (delivery.DeliveryStatus == "COMPLETED")
                     return ServiceResult.Fail("Delivered orders cannot be cancelled");
 
                 if(role.ToUpper() != "OWNER")
@@ -45,12 +45,12 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     {
                         foreach (var allocation in deliveryItem.DeliveryBatchItems)
                         {
-                            allocation.InventoryBatchItems.quantity += allocation.quantity;
+                            allocation.InventoryBatchItems.Quantity += allocation.Quantity;
                         }
                     }
                 }
 
-                delivery.delivery_status = "CANCELLED";
+                delivery.DeliveryStatus = "CANCELLED";
                 
 
                 await dbContext.SaveChangesAsync();
@@ -58,8 +58,8 @@ namespace InventorySystemBackend.Services.DeliveryServices
 
                 return ServiceResult.Ok(new 
                 {
-                    delivery.delivery_id,
-                    delivery.delivery_status
+                    delivery.DeliveryId,
+                    delivery.DeliveryStatus
                 });
             }
             catch (Exception ex)

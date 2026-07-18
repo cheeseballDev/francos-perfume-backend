@@ -33,13 +33,13 @@ namespace InventorySystemBackend.Services.DiscountServices
 
                 var discount = new Discounts
                 {
-                    discount_name = dto.DiscountName,
-                    discount_amount = dto.DiscountAmount,
-                    discount_percent = percent,
-                    discount_status = dto.DiscountStatus,
-                    discount_type = dto.DiscountType,
-                    discount_created = DateTime.UtcNow,
-                    discount_prefix = dto.DiscountPrefix
+                    DiscountName = dto.DiscountName,
+                    DiscountAmount = dto.DiscountAmount,
+                    DiscountPercent = percent,
+                    DiscountStatus = dto.DiscountStatus,
+                    DiscountType = dto.DiscountType,
+                    DiscountCreated = DateTime.UtcNow,
+                    DiscountPrefix = dto.DiscountPrefix
                 };
 
                 dbContext.Discounts.Add(discount);

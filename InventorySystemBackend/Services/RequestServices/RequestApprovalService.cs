@@ -62,7 +62,7 @@ namespace InventorySystemBackend.Services.RequestServices
                     if (userRole != "OWNER")
                         return ServiceResult.Fail("Only the owner can approve this stage");
                 }
-                else if (currentApproval.stage == "SOURCE BRANCH MANAGER")
+                else if (currentApproval.Stage == "SOURCE BRANCH MANAGER")
                 {
                     bool valid =
                         userRole == "MANAGER" &&
@@ -71,7 +71,7 @@ namespace InventorySystemBackend.Services.RequestServices
                     if (!valid)
                         return ServiceResult.Fail("Only the source branch manager can approve this stage");
                 }
-                else if (currentApproval.stage == "DESTINATION BRANCH MANAGER")
+                else if (currentApproval.Stage == "DESTINATION BRANCH MANAGER")
                 {
                     bool valid =
                         userRole == "MANAGER" &&
@@ -143,7 +143,7 @@ namespace InventorySystemBackend.Services.RequestServices
                             }
                         }
 
-                        var deliveryResult = await createFromRequestService.CreateFromRequestAsync(request.request_id, claims);
+                        var deliveryResult = await createFromRequestService.CreateFromRequestAsync(request.RequestId, claims);
 
 
                         if (!deliveryResult.Success)
@@ -157,8 +157,8 @@ namespace InventorySystemBackend.Services.RequestServices
 
                 return ServiceResult.Ok(new
                 {
-                    request.request_display_id,
-                    request.request_status,
+                    request.RequestDisplayId,
+                    request.RequestStatus,
                 });
             }
             catch (Exception ex)
@@ -201,7 +201,7 @@ namespace InventorySystemBackend.Services.RequestServices
                     if (userRole != "OWNER")
                         return ServiceResult.Fail("Only the owner can reject this stage");
                 }
-                else if (currentApproval.stage == "SOURCE BRANCH MANAGER")
+                else if (currentApproval.Stage == "SOURCE BRANCH MANAGER")
                 {
                     bool valid =
                         userRole == "MANAGER" &&
@@ -210,7 +210,7 @@ namespace InventorySystemBackend.Services.RequestServices
                     if (!valid)
                         return ServiceResult.Fail("Only the source branch manager can reject this stage");
                 }
-                else if (currentApproval.stage == "DESTINATION BRANCH MANAGER")
+                else if (currentApproval.Stage == "DESTINATION BRANCH MANAGER")
                 {
                     bool valid =
                         userRole == "MANAGER" &&
