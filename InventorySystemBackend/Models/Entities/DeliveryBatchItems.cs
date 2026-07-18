@@ -18,9 +18,9 @@ namespace InventorySystemBackend.Models.Entities
         public int Quantity { get; set; }
 
         [ForeignKey("delivery_item_id")]
-        public virtual DeliveryItems DeliveryItems { get; set; }
+        public virtual DeliveryItems? DeliveryItems { get; set; }
 
         [ForeignKey("batch_item_id")]
-        public virtual InventoryBatchItems InventoryBatchItems { get; set; }
+        public virtual InventoryBatchItems? InventoryBatchItems { get; set; }
     }
 }

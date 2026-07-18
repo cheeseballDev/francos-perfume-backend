@@ -14,14 +14,14 @@ namespace InventorySystemBackend.Models.Entities
         public int RequestedQty { get; set; }
         public int ReceivedQty { get; set; }
 
-        public string ItemStatus { get; set; }
+        public string? ItemStatus { get; set; }
 
         public string? Remarks { get; set; }
 
         [ForeignKey("request_id")]
-        public virtual Requests Request { get; set; }
+        public virtual Requests? Request { get; set; }
 
         [ForeignKey("product_id")]
-        public virtual Products Product { get; set; }
+        public virtual Products? Product { get; set; }
     }
 }

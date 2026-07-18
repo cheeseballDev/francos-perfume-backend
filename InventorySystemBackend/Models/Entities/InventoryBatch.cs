@@ -17,9 +17,9 @@ namespace InventorySystemBackend.Models.Entities
         public DateTime? ExpiryDate { get; set; }
 
         [ForeignKey("delivery_id")]
-        public virtual Delivery Delivery { get; set; }
+        public virtual Delivery? Delivery { get; set; }
 
         [ForeignKey("branch_id")]
-        public virtual Branches Branch { get; set; }
+        public virtual Branches? Branch { get; set; }
     }
 }

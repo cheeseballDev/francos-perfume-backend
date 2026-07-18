@@ -18,6 +18,6 @@ namespace InventorySystemBackend.Models.Entities
         public string? DiscountName { get; set; }
         public required string PaymentMethod { get; set; }
         [ForeignKey("sales_order_id")]
-        public virtual SalesOrder Sales { get; set; }
+        public virtual SalesOrder? Sales { get; set; }
     }
 }

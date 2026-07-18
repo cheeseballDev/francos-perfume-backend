@@ -14,8 +14,8 @@ namespace InventorySystemBackend.Models.Entities
         //tangina galing talaga ng autofill
 
         [ForeignKey("product_id")]
-        public virtual Products Products { get; set; }
+        public virtual Products? Products { get; set; }
         [ForeignKey("branch_id")]
-        public virtual Branches Branch { get; set; }
+        public virtual Branches? Branch { get; set; }
     }
 }

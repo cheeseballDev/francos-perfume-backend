@@ -30,7 +30,7 @@ namespace InventorySystemBackend.Models.Entities
         public string? EmployeeImageUrl { get; set; }
 
         [ForeignKey("branch_id")]
-        public virtual Branches Branch { get; set; }
-        public EmployeeAuths EmployeeAuths { get; set; }
+        public virtual Branches? Branch { get; set; }
+        public EmployeeAuths? EmployeeAuths { get; set; }
     }
 }

@@ -19,9 +19,9 @@ namespace InventorySystemBackend.Models.Entities
         public DateTime CreatedAt { get; set; }
 
         [ForeignKey("batch_id")]
-        public virtual InventoryBatch InventoryBatch { get; set; }
+        public virtual InventoryBatch? InventoryBatch { get; set; }
 
         [ForeignKey("product_id")]
-        public virtual Products Product { get; set; }
+        public virtual Products? Product { get; set; }
     }
 }

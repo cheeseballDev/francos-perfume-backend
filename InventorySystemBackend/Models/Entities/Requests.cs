@@ -11,32 +11,32 @@ namespace InventorySystemBackend.Models.Entities
         public int RequestId { get; set; }
 
         [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
-        public string RequestDisplayId { get; set; }
+        public string? RequestDisplayId { get; set; }
 
         public int FromBranchId { get; set; }
         public int ToBranchId { get; set; }
-        public string FromBranchName { get; set; }
-        public string ToBranchName { get; set; }
+        public string? FromBranchName { get; set; }
+        public string? ToBranchName { get; set; }
 
         public int EmployeeId { get; set; }
 
-        public string RequestStatus { get; set; }
+        public string? RequestStatus { get; set; }
 
-        public string RequestMessage { get; set; }
+        public string? RequestMessage { get; set; }
 
         public DateTime RequestDateSubmitted { get; set; }
         public string? RequestComment { get; set; }
 
         [ForeignKey("from_branch_id")]
-        public virtual Branches FromBranch { get; set; }
+        public virtual Branches? FromBranch { get; set; }
 
         [ForeignKey("to_branch_id")]
-        public virtual Branches ToBranch { get; set; }
+        public virtual Branches? ToBranch { get; set; }
 
         [ForeignKey("employee_id")]
-        public virtual EmployeeProfiles Employee { get; set; }
+        public virtual EmployeeProfiles? Employee { get; set; }
 
-        public virtual ICollection<RequestItems> RequestItems { get; set; }
+        public virtual ICollection<RequestItems> RequestItems { get; set; } = new List<RequestItems>();
         public virtual ICollection<RequestApprovals> RequestApprovals { get; set; } = new List<RequestApprovals>();
     }
 }
