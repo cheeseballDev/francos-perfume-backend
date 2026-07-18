@@ -131,6 +131,31 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 if (request == null)
                     return ServiceResult.Fail("Request not found");
 
+                var itemsList = request.RequestItems?
+                    .Select(i => new DisplayRequestItemDetailsDTO
+                    {
+                        RequestItemId = i.RequestItemId,
+                        ProductDisplayId = i.Product != null ? i.Product.ProductDisplayId : "Unknown",
+                        ProductName = i.Product != null ? i.Product.ProductName : "Unknown",
+                        RequestedQty = i.RequestedQty,
+                        ReceivedQty = i.ReceivedQty,
+                        ItemStatus = i.ItemStatus,
+                        Remarks = i.Remarks
+                    })
+                    .ToList() ?? new List<DisplayRequestItemDetailsDTO>();
+
+                var approvalsList = request.RequestApprovals?
+                    .OrderBy(a => a.ApprovalOrder)
+                    .Select(a => new DisplayRequestApprovalDetailsDTO
+                    {
+                        Stage = a.Stage,
+                        Status = a.Status,
+                        Remarks = a.Remarks,
+                        ApprovedAt = a.ApprovedAt,
+                        Approver = a.ApproverIdForeign?.EmployeeDisplayId
+                    })
+                    .ToList() ?? new List<DisplayRequestApprovalDetailsDTO>();
+
                 var result = new DisplayRequestDetailsDTO
                 {
                     RequestId = request.RequestId,
@@ -145,30 +170,8 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     RequestComment = request.RequestComment,
                     RequestDateSubmitted = request.RequestDateSubmitted,
 
-                    Items = request.RequestItems?
-                        .Select(i => new DisplayRequestItemDetailsDTO
-                        {
-                            RequestItemId = i.RequestItemId,
-                            ProductDisplayId = i.Product != null ? i.Product.ProductDisplayId : "Unknown",
-                            ProductName = i.Product != null ? i.Product.ProductName : "Unknown",
-                            RequestedQty = i.RequestedQty,
-                            ReceivedQty = i.ReceivedQty,
-                            ItemStatus = i.ItemStatus,
-                            Remarks = i.Remarks
-                        })
-                        .ToList() ?? new List<DisplayRequestItemDetailsDTO>(),
-
-                    Approvals = request.RequestApprovals?
-                        .OrderBy(a => a.ApprovalOrder)
-                        .Select(a => new DisplayRequestApprovalDetailsDTO
-                        {
-                            Stage = a.Stage,
-                            Status = a.Status,
-                            Remarks = a.Remarks,
-                            ApprovedAt = a.ApprovedAt,
-                            Approver = a.ApproverIdForeign?.EmployeeDisplayId
-                        })
-                        .ToList() ?? new List<DisplayRequestApprovalDetailsDTO>()
+                    Items = itemsList,
+                    Approvals = approvalsList
                 };
 
                 return ServiceResult.Ok(result);

@@ -4,18 +4,18 @@
     {
         public int DeliveryId { get; set; }
 
-        public string DeliveryDisplayId { get; set; }
+        public string DeliveryDisplayId { get; set; } = string.Empty;
 
-        public string DeliveryStatus { get; set; }
+        public string DeliveryStatus { get; set; } = string.Empty;
 
-        public string Direction { get; set; }
+        public string Direction { get; set; } = string.Empty;
 
-        public string FromBranchName { get; set; }
+        public string FromBranchName { get; set; } = string.Empty;
 
-        public string ToBranchName { get; set; }
+        public string ToBranchName { get; set; } = string.Empty;
 
         public DateTime CreatedAt { get; set; }
 
-        public List<DeliveryItemDTO> Items { get; set; }
+        public List<DeliveryItemDTO> Items { get; set; } = new List<DeliveryItemDTO>();
     }
 }

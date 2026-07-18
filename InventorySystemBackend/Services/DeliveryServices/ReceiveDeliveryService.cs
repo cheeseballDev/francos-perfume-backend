@@ -29,14 +29,18 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 if (delivery == null)
                     return ServiceResult.Fail("Delivery not found.");
 
-                if (delivery.DeliveryStatus == "COMPLETED" || delivery.DeliveryStatus == "PARTIAL")
+                if (string.Equals(delivery.DeliveryStatus, "COMPLETED", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(delivery.DeliveryStatus, "PARTIAL", StringComparison.OrdinalIgnoreCase))
                     return ServiceResult.Fail("Delivery already completed.");
 
-                if (delivery.DeliveryStatus != "IN TRANSIT")
+                if (!string.Equals(delivery.DeliveryStatus, "IN TRANSIT", StringComparison.OrdinalIgnoreCase))
                     return ServiceResult.Fail("Delivery is not yet in transit.");
 
-                if (delivery.DeliveryItems.Any(i => i.Status != "IN TRANSIT"))
+                if (delivery.DeliveryItems.Any(i => !string.Equals(i.Status, "IN TRANSIT", StringComparison.OrdinalIgnoreCase)))
                     return ServiceResult.Fail("One or more delivery items are not yet in transit.");
+
+                if (delivery.Request == null || delivery.Request.RequestItems == null)
+                    return ServiceResult.Fail("Associated request or request items not found for this delivery.");
 
                 var branchId = int.Parse(claims.branchId);
 
