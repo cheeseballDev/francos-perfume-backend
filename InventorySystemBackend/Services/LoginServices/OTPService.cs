@@ -63,7 +63,7 @@ namespace InventorySystemBackend.Services.LoginServices
                 accessToken = token,
                 email = account.Email,
                 role = account.EmployeeRole,
-                branch_id = employee.BranchId,
+                branchId = employee.BranchId,
                 requiresOTP = false,
                 requiresPasswordChange = false
             };

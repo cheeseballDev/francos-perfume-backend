@@ -22,8 +22,8 @@ namespace InventorySystemBackend.Models.Entities
         public virtual ICollection<Payment> Payments { get; set; } = new List<Payment>();
 
         [ForeignKey("employee_id")]
-        public EmployeeProfiles Employee { get; set; }
+        public EmployeeProfiles? Employee { get; set; }
         [ForeignKey("branch_id")]
-        public Branches Branch { get; set; }
+        public Branches? Branch { get; set; }
     }
 }

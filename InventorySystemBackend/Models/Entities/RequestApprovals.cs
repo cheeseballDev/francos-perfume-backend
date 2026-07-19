@@ -24,7 +24,7 @@ namespace InventorySystemBackend.Models.Entities
         public int ApprovalOrder { get; set; }
 
         [ForeignKey("request_id")]
-        public Requests Request { get; set; }
+        public Requests? Request { get; set; }
 
         [ForeignKey("approver_id")]
         public virtual EmployeeProfiles? ApproverIdForeign { get; set; }

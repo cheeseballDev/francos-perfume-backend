@@ -5,13 +5,13 @@ namespace InventorySystemBackend.DTOs.EmployeeDTOs
     public class DisplayEmployeeProfileDTO
     {
         public int EmployeeId { get; set; }
-        public string EmployeeDisplayId { get; set; }
+        public string? EmployeeDisplayId { get; set; }
         public int BranchId { get; set; }
-        public string BranchDisplayId { get; set; }
-        public string EmployeeFullName { get; set; }
-        public string ContactNumber { get; set; }
-        public string Address { get; set; }
-        public string EmployeeShift { get; set; }
+        public string? BranchDisplayId { get; set; }
+        public string? EmployeeFullName { get; set; }
+        public string? ContactNumber { get; set; }
+        public string? Address { get; set; }
+        public string? EmployeeShift { get; set; }
         public DateTime AccountCreated { get; set; }
         public string? EmployeeImageUrl { get; set; }
 

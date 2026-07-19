@@ -6,6 +6,6 @@ namespace InventorySystemBackend.DTOs.DeliveryDTOs
     {
         public DateTime ExpiryDate { get; set; }
 
-        public List<ReceiveDeliveryItemDTO> Items { get; set; }
+        public List<ReceiveDeliveryItemDTO> Items { get; set; } = new List<ReceiveDeliveryItemDTO>();
     }
 }
