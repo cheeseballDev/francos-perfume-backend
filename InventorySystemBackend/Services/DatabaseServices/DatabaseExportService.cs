@@ -122,11 +122,11 @@ namespace InventorySystemBackend.Services.DatabaseServices
                     var isIdentity = metaReader.IsDBNull(1) ? "NO" : metaReader.GetString(1);
                     var isGenerated = metaReader.IsDBNull(2) ? "NEVER" : metaReader.GetString(2);
 
-                    if (string.Equals(isIdentity, "YES", StringComparison.OrdinalIgnoreCase))
+                    if ((isIdentity ?? string.Empty).ToLower() == "yes")
                         identityColumns.Add(columnName);
 
-                    if (!string.Equals(isGenerated, "NEVER", StringComparison.OrdinalIgnoreCase)
-                        && !string.Equals(isIdentity, "YES", StringComparison.OrdinalIgnoreCase))
+                    if (!((isGenerated ?? string.Empty).ToLower() == "never")
+                        && !((isIdentity ?? string.Empty).ToLower() == "yes"))
                     {
                         generatedColumns.Add(columnName);
                     }

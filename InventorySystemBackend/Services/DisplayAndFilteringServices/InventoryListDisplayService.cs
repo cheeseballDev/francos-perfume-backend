@@ -16,8 +16,8 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
         public async Task<ServiceResult> DisplayInventoryItemDetails(int id, ClaimsGetter claims)
         {
-            var branchId = int.Parse(claims.branchId);
-            var role = claims.role;
+            var branchId = int.Parse(claims.BranchId);
+            var role = claims.Role;
 
             var query = dbContext.Inventories
                 .Include(i => i.Branch)
@@ -65,13 +65,13 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .Where(i => i.Products.ProductStatus == null || i.Products.ProductStatus.ToLower() != "archived")
                 .AsQueryable();
 
-            if (claims.role.ToUpper() != "OWNER" && claims.role.ToUpper() != "MANAGER")
+            if (claims.Role.ToUpper() != "OWNER" && claims.Role.ToUpper() != "MANAGER")
             {
-                query = query.Where(i => i.BranchId == Convert.ToInt32(claims.branchId));
+                query = query.Where(i => i.BranchId == Convert.ToInt32(claims.BranchId));
             }
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
-            {               
+            {
                 query = query.Where(i =>
                     EF.Functions.Like(i.Products.ProductDisplayId, $"%{filter.Search}%") ||
                     EF.Functions.Like(i.Products.ProductName, $"%{filter.Search}%") ||

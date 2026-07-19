@@ -18,10 +18,10 @@ namespace InventorySystemBackend.Models.Entities
 
         public string? Remarks { get; set; }
 
-        [ForeignKey("request_id")]
+        [ForeignKey("RequestId")]
         public virtual Requests? Request { get; set; }
 
-        [ForeignKey("product_id")]
+        [ForeignKey("ProductId")]
         public virtual Products? Product { get; set; }
     }
 }

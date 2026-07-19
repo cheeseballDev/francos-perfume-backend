@@ -18,10 +18,10 @@ namespace InventorySystemBackend.Models.Entities
 
         public string? Status { get; set; }
 
-        [ForeignKey("delivery_id")]
+        [ForeignKey("DeliveryId")]
         public virtual Delivery? Delivery { get; set; }
 
-        [ForeignKey("product_id")]
+        [ForeignKey("ProductId")]
         public virtual Products? Product { get; set; }
         public virtual ICollection<DeliveryBatchItems> DeliveryBatchItems { get; set; } = new List<DeliveryBatchItems>();
     }

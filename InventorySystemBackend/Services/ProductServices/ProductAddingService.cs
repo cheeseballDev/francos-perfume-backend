@@ -20,10 +20,10 @@ namespace InventorySystemBackend.Services.ProductServices
 
             try
             {
-                var role = claims.role;
-                var user = claims.employeeDisplayId;
-                var userBranch = claims.branchId;
-                var userBranchDisplayId = claims.branchDisplayId;
+                var role = claims.Role;
+                var user = claims.EmployeeDisplayId;
+                var userBranch = claims.BranchId;
+                var userBranchDisplayId = claims.BranchDisplayId;
 
                 var products = new Products
                 {

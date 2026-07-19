@@ -39,8 +39,8 @@ namespace InventorySystemBackend.Controllers
         public async Task<IActionResult> DisplayProducts([FromQuery] ProductFilterDTO filter)
         {
             var claims = new ClaimsGetter(User);
-            var branchId = int.Parse(claims.branchId);
-            var role = claims.role;
+            var branchId = int.Parse(claims.BranchId);
+            var role = claims.Role;
 
             var result = await productListDisplayService.DisplayProducts(filter);
 

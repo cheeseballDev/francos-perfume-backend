@@ -45,7 +45,7 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 employee.FirstName = dto.FirstName;
                 employee.LastName = dto.LastName;
                 employee.MiddleName = dto.MiddleName;
-                employee.BranchDisplayId = branch.BranchDisplayId;
+                employee.BranchDisplayId = branch.BranchDisplayId ?? string.Empty;
 
                 // Format the legacy full name string safely (guard against nulls)
                 var firstTrim = dto.FirstName?.Trim() ?? string.Empty;

@@ -17,11 +17,11 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
         {
             var query = dbContext.Deliveries.AsQueryable();
 
-            if (claims.role != "owner")
+            if (claims.Role != "owner")
             {
                 query = query.Where(d =>
-                    d.FromBranchId == Convert.ToInt32(claims.branchId) ||
-                    d.ToBranchId == Convert.ToInt32(claims.branchId));
+                    d.FromBranchId == Convert.ToInt32(claims.BranchId) ||
+                    d.ToBranchId == Convert.ToInt32(claims.BranchId));
             }
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
@@ -63,11 +63,11 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             {
                 if (filter.Direction == "INBOUND")
                 {
-                    query = query.Where(d => d.ToBranchId == Convert.ToInt32(claims.branchId));
+                    query = query.Where(d => d.ToBranchId == Convert.ToInt32(claims.BranchId));
                 }
                 else if (filter.Direction == "OUTBOUND")
                 {
-                    query = query.Where(d => d.FromBranchId == Convert.ToInt32(claims.branchId));
+                    query = query.Where(d => d.FromBranchId == Convert.ToInt32(claims.BranchId));
                 }
             }
 
@@ -75,6 +75,9 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             var totalDeliveryPages = (int)Math.Ceiling(
                 totalDeliveries / (double)filter.PageSize);
+
+            var branchIdInt = 0;
+            int.TryParse(claims.BranchId, out branchIdInt);
 
             var data = await query
                 .OrderByDescending(d => d.CreatedAt)
@@ -84,7 +87,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 {
                     DeliveryId = d.DeliveryId,
                     DeliveryDisplayId = d.DeliveryDisplayId ?? string.Empty,
-                    Direction = d.FromBranchId == Convert.ToInt32(claims.branchId) ? "OUTBOUND" : "INBOUND",
+                    Direction = d.FromBranchId == branchIdInt ? "OUTBOUND" : "INBOUND",
                     DeliveryStatus = d.DeliveryStatus ?? string.Empty,
                     FromBranchName = d.FromBranch ?? "Unknown",
                     ToBranchName = d.ToBranch ?? "Unknown",
@@ -98,7 +101,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                             ProductId = i.ProductId,
                             ProductName = i.Product != null ? i.Product.ProductName : "Unknown",
                             Quantity = i.Quantity,
-                            Status = i.Status
+                            Status = i.Status ?? string.Empty
                         })
                         .ToList()
                     : new List<DeliveryItemDTO>()
@@ -128,7 +131,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 DeliveryId = delivery.DeliveryId,
                 DeliveryDisplayId = delivery.DeliveryDisplayId,
                 DeliveryStatus = delivery.DeliveryStatus,
-                Direction = delivery.FromBranchId == Convert.ToInt32(claims.branchId) ? "OUTBOUND" : "INBOUND",
+                Direction = delivery.FromBranchId == Convert.ToInt32(claims.BranchId) ? "OUTBOUND" : "INBOUND",
                 FromBranchName = delivery.FromBranch,
                 ToBranchName = delivery.ToBranch,
                 CreatedAt = delivery.CreatedAt,

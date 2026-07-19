@@ -46,8 +46,8 @@ namespace InventorySystemBackend.Services.InventoryServices
 
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
-                    EmployeeDisplayId = claims.employeeDisplayId,
-                    BranchDisplayId = claims.branchDisplayId,
+                    EmployeeDisplayId = claims.EmployeeDisplayId,
+                    BranchDisplayId = claims.BranchDisplayId,
                     LogAction = $"Updated batch ({batchId} for product ({dto.ProductId}) - Reason: {dto.Reason}",
                     LogModule = "Inventory Management",
                     LogTimestamp = DateTime.UtcNow
@@ -69,9 +69,9 @@ namespace InventorySystemBackend.Services.InventoryServices
             using var transaction = await dbContext.Database.BeginTransactionAsync();
             try
             {
-                var branch_id = int.Parse(claims.branchId);
-                var user = claims.employeeDisplayId;
-                var userBranch = claims.branchDisplayId;
+                var branch_id = int.Parse(claims.BranchId);
+                var user = claims.EmployeeDisplayId;
+                var userBranch = claims.BranchDisplayId;
 
                 var existingInventory = await dbContext.Inventories
                     .FirstOrDefaultAsync(i =>

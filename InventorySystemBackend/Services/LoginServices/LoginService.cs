@@ -102,12 +102,12 @@ namespace InventorySystemBackend.Services.LoginServices
 
             return new LoginResponseModel
             {
-                employeeId = employee.EmployeeId,
-                accessToken = token,
-                email = account.Email,
-                role = account.EmployeeRole,
-                branchId = employee.BranchId,
-                requiresPasswordChange = false,
+                EmployeeId = employee.EmployeeId,
+                AccessToken = token,
+                Email = account.Email,
+                Role = account.EmployeeRole,
+                BranchId = employee.BranchId,
+                RequiresPasswordChange = false,
             };
         }
     }

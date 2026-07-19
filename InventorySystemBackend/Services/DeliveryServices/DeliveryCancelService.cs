@@ -18,8 +18,8 @@ namespace InventorySystemBackend.Services.DeliveryServices
             await using var transaction =await dbContext.Database.BeginTransactionAsync();
             try
             {
-                var userBranch = Convert.ToInt32(claims.branchId);
-                var role = claims.role;
+                var userBranch = Convert.ToInt32(claims.BranchId);
+                var role = claims.Role;
 
                 var delivery = await dbContext.Deliveries
                     .Include(d => d.DeliveryItems)

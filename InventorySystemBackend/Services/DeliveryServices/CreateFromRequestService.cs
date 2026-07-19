@@ -70,8 +70,8 @@ namespace InventorySystemBackend.Services.DeliveryServices
 
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
-                    EmployeeDisplayId = claims.employeeDisplayId,
-                    BranchDisplayId = claims.branchDisplayId,
+                    EmployeeDisplayId = claims.EmployeeDisplayId,
+                    BranchDisplayId = claims.BranchDisplayId,
                     LogAction = $"Created Delivery ({delivery.DeliveryDisplayId})",
                     LogModule = "Delivery",
                     LogTimestamp = DateTime.UtcNow

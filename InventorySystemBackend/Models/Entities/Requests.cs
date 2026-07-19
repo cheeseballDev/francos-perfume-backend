@@ -27,13 +27,13 @@ namespace InventorySystemBackend.Models.Entities
         public DateTime RequestDateSubmitted { get; set; }
         public string? RequestComment { get; set; }
 
-        [ForeignKey("from_branch_id")]
+        [ForeignKey("FromBranchId")]
         public virtual Branches? FromBranch { get; set; }
 
-        [ForeignKey("to_branch_id")]
+        [ForeignKey("ToBranchId")]
         public virtual Branches? ToBranch { get; set; }
 
-        [ForeignKey("employee_id")]
+        [ForeignKey("EmployeeId")]
         public virtual EmployeeProfiles? Employee { get; set; }
 
         public virtual ICollection<RequestItems> RequestItems { get; set; } = new List<RequestItems>();

@@ -20,8 +20,8 @@ namespace InventorySystemBackend.Services.DiscountServices
 
             try
             {
-                var user = claims.employeeDisplayId;
-                var userBranch = claims.branchDisplayId;
+                var user = claims.EmployeeDisplayId;
+                var userBranch = claims.BranchDisplayId;
 
                 if (dto.DiscountAmount < 0 || dto.DiscountPercent < 0)
                     return ServiceResult.Fail("Discount cannot be set to negative.");

@@ -26,16 +26,16 @@ namespace InventorySystemBackend.Models.Entities
         public int RequestId { get; set; }
         public string? RequestMessage { get; set; }
 
-        [ForeignKey("product_id")]
+        [ForeignKey("ProductId")]
         public virtual Products? Product { get; set; }
 
-        [ForeignKey("from_branch_id")]
+        [ForeignKey("FromBranchId")]
         public virtual Branches? FromBranchForeign { get; set; }
 
-        [ForeignKey("to_branch_id")]
+        [ForeignKey("ToBranchId")]
         public virtual Branches? ToBranchForeign { get; set; }
 
-        [ForeignKey("request_id")]
+        [ForeignKey("RequestId")]
         public virtual Requests? Request { get; set; }
         public virtual ICollection<DeliveryItems> DeliveryItems { get; set; } = new List<DeliveryItems>();
 

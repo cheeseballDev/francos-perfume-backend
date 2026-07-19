@@ -23,9 +23,9 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     on inv.ProductId equals batchItem.ProductId
                 join batch in dbContext.InventoryBatch
                     on batchItem.BatchId equals batch.BatchId
-                where inv.BranchId == Convert.ToInt32(claims.branchId)
-                      && batch.BranchId == Convert.ToInt32(claims.branchId)
-                      && inv.Products.ProductStatus != "ARCHIVED"
+                where inv.BranchId == Convert.ToInt32(claims.BranchId)
+                      && batch.BranchId == Convert.ToInt32(claims.BranchId)
+                      && (inv.Products == null || inv.Products.ProductStatus == null || inv.Products.ProductStatus != "archived")
                 group batchItem by new
                 {
                     inv.ProductId,

@@ -22,9 +22,9 @@ namespace InventorySystemBackend.Services.RequestServices
 
             try
             {
-                var userId = int.Parse(claims.employeeId);
-                var userBranchId = int.Parse(claims.branchId);
-                var userRole = claims.role.ToUpper();
+                var userId = int.Parse(claims.EmployeeId);
+                var userBranchId = int.Parse(claims.BranchId);
+                var userRole = claims.Role.ToUpper();
                 var ownerBranchId = 1;
 
                 var branches = await dbContext.Branches
@@ -136,7 +136,7 @@ namespace InventorySystemBackend.Services.RequestServices
                     Status = "PENDING"
                 };
 
-                if (creatorIsManager && dto.ToBranch == int.Parse(claims.branchId))
+                if (creatorIsManager && dto.ToBranch == int.Parse(claims.BranchId))
                 {
                     destinationApproval.Status = "APPROVED";
                     destinationApproval.ApproverId = userId;
@@ -169,12 +169,13 @@ namespace InventorySystemBackend.Services.RequestServices
 
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
-                    EmployeeDisplayId = claims.employeeDisplayId,
-                    BranchDisplayId = claims.branchDisplayId,
-                    LogAction = $"Created Request ({request.RequestDisplayId})",
-                    LogModule = "Request",
+                    EmployeeDisplayId = claims.EmployeeDisplayId ?? string.Empty,
+                    BranchDisplayId = claims.BranchDisplayId ?? string.Empty,
+                    LogAction = $"Created request ({request.RequestId})",
+                    LogModule = "Request Management",
                     LogTimestamp = DateTime.UtcNow
                 });
+
 
                 await dbContext.SaveChangesAsync();
                 await transaction.CommitAsync();

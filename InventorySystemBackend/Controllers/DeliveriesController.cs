@@ -104,7 +104,7 @@ namespace InventorySystemBackend.Controllers
         public async Task<IActionResult> GetDeliveryDetails(int deliveryId)
         {
             var claims = new ClaimsGetter(User);
-            var branchId = int.Parse(claims.branchId);
+            var branchId = int.Parse(claims.BranchId);
             var result = await deliveryListDisplayService.DisplayDeliveryDetails(deliveryId, claims);
 
             if (!result.Success)

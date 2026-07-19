@@ -16,10 +16,10 @@ namespace InventorySystemBackend.Models.Entities
         public int? DeliveryId { get; set; }
         public DateTime? ExpiryDate { get; set; }
 
-        [ForeignKey("delivery_id")]
+        [ForeignKey("DeliveryId")]
         public virtual Delivery? Delivery { get; set; }
 
-        [ForeignKey("branch_id")]
+        [ForeignKey("BranchId")]
         public virtual Branches? Branch { get; set; }
     }
 }

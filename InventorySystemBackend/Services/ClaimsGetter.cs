@@ -6,35 +6,32 @@ namespace InventorySystemBackend.Services
     {
         private readonly ClaimsPrincipal user;
 
-        public ClaimsGetter(ClaimsPrincipal user)
-        {   
-            this.user = user;
-        }
+        public ClaimsGetter(ClaimsPrincipal user) => this.user = user;
 
-        public string role =>
+        public string Role =>
             user.FindFirst(ClaimTypes.Role)?.Value?.ToLower()
             ?? throw new UnauthorizedAccessException("Role claim missing");
 
-        public string employeeId =>
+        public string EmployeeId =>
             user.FindFirst("employee_id")?.Value
             ?? throw new UnauthorizedAccessException("Employee ID claim missing");
 
-        public string employeeDisplayId =>
+        public string EmployeeDisplayId =>
             user.FindFirst("employee_display_id")?.Value
             ?? throw new UnauthorizedAccessException("Employee display ID missing");
 
-        public string branchId =>
+        public string BranchId =>
             user.FindFirst("branch_id")?.Value
             ?? throw new UnauthorizedAccessException("Branch ID missing");
 
-        public string branchDisplayId
+        public string BranchDisplayId
         {
             get
             {
-                if (role == "admin")
+                if (Role == "admin")
                     return "admin";
 
-                if(role == "owner")
+                if(Role == "owner")
                     return "owner";
 
                 return user.FindFirst("branch_display_id")?.Value
@@ -42,11 +39,11 @@ namespace InventorySystemBackend.Services
             }
         }
 
-        public string employeeName =>
+        public string EmployeeName =>
             user.FindFirst("employee_name")?.Value
             ?? throw new UnauthorizedAccessException("Employee name missing");
 
-        public string employeeEmail =>
+        public string EmployeeEmail =>
             user.FindFirst("employee_email")?.Value
             ?? throw new UnauthorizedAccessException("Employee email missing");
     }

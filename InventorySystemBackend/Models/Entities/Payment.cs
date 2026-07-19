@@ -17,7 +17,7 @@ namespace InventorySystemBackend.Models.Entities
         public decimal ChangeAmount { get; set; }
         public string? DiscountName { get; set; }
         public required string PaymentMethod { get; set; }
-        [ForeignKey("sales_order_id")]
+        [ForeignKey("SalesOrderId")]
         public virtual SalesOrder? Sales { get; set; }
     }
 }
