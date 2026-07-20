@@ -79,5 +79,44 @@ namespace InventorySystemBackend.Services.ArchivingServices
                 return ServiceResult.Fail(ex.ToString());
             }
         }
+
+        public async Task<ServiceResult> RestoreAccount(int id, ClaimsGetter claims)
+        {
+            using var transaction = await dbContext.Database.BeginTransactionAsync();
+            try
+            {
+                var employeeId = Convert.ToInt32(claims.employeeId);
+                var profile = dbContext.EmployeeProfiles.FirstOrDefault(x => x.EmployeeId == employeeId);
+                var auth = await dbContext.EmployeeAuths
+                    .Include(x => x.Employee)
+                    .FirstOrDefaultAsync(x => x.EmployeeId == id);
+                if (auth == null)
+                    return ServiceResult.Fail("Auth record not found");
+                if (auth.AccountStatus == "active")
+                    return ServiceResult.Fail("Account is already active");
+                auth.AccountStatus = "active";
+                var audit = new AuditLogs
+                {
+                    EmployeeDisplayId = profile.EmployeeDisplayId,
+                    BranchDisplayId = profile.Branch.BranchDisplayId,
+                    LogAction = $"Restored account ({auth.Employee.EmployeeDisplayId})",
+                    LogModule = "Employee Management",
+                    LogTimestamp = DateTime.UtcNow
+                };
+                dbContext.AuditLogs.Add(audit);
+                await dbContext.SaveChangesAsync();
+                await transaction.CommitAsync();
+                return ServiceResult.Ok(new
+                {
+                    auth.EmployeeId,
+                    auth.AccountStatus
+                });
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                return ServiceResult.Fail(ex.ToString());
+            }
+        }
     }
 }

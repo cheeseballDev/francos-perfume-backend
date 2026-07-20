@@ -106,6 +106,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 TransactionDate = i.SalesTimestamp,
                 Amount = i.TotalAmount,
                 DiscountName = i.Payments.FirstOrDefault()?.DiscountName ?? "N/A",
+                PaymentMethod = i.Payments.FirstOrDefault()?.PaymentMethod ?? "N/A",
                 ProductList = i.Items.Select(item => new TransactionItemDTO
                 {
                     ProductName = item.Products?.ProductName ?? "Unknown",

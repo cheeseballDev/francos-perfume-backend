@@ -94,5 +94,31 @@ namespace InventorySystemBackend.Controllers
                 return BadRequest(new { message = result.Message });
             return Ok(new { message = result.Message });
         }
+
+        [HttpPut("restoreAccount/{id:int}")]
+        public async Task<IActionResult> RestoreAccount(int id)
+        {
+            var claims = new ClaimsGetter(User);
+
+            var result = await accountArchivingService.RestoreAccount(id, claims);
+
+            if (!result.Success)
+                return BadRequest(result.Message);
+
+            return Ok(result.Data);
+        }
+
+        [HttpPut("restoreProduct/{id:int}")]
+        public async Task<IActionResult> RestoreProduct(int id)
+        {
+            var claims = new ClaimsGetter(User);
+
+            var result = await productArchivingService.RestoreProduct(id, claims);
+
+            if (!result.Success)
+                return BadRequest(result.Message);
+
+            return Ok(result.Data);
+        }
     }
 }
