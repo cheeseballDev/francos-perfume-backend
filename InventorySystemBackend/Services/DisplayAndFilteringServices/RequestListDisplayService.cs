@@ -25,11 +25,11 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .Include(r => r.RequestItems)
                 .AsQueryable();
 
-            if (claims.role != "OWNER")
+            if (claims.Role != "OWNER")
             {
                 query = query.Where(r =>
-                    r.FromBranchId == Convert.ToInt32(claims.branchId) ||
-                    r.ToBranchId == Convert.ToInt32(claims.branchId));
+                    r.FromBranchId == Convert.ToInt32(claims.BranchId) ||
+                    r.ToBranchId == Convert.ToInt32(claims.BranchId));
             }
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
@@ -63,11 +63,11 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             {
                 if (filter.Direction == "INBOUND")
                 {
-                    query = query.Where(r => r.ToBranchId == Convert.ToInt32(claims.branchId));
+                    query = query.Where(r => r.ToBranchId == Convert.ToInt32(claims.BranchId));
                 }
                 else if (filter.Direction == "OUTBOUND")
                 {
-                    query = query.Where(r => r.FromBranchId == Convert.ToInt32(claims.branchId));
+                    query = query.Where(r => r.FromBranchId == Convert.ToInt32(claims.BranchId));
                 }
             }
 
@@ -89,13 +89,13 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     RequestedFrom = r.FromBranch != null ? (r.FromBranch.BranchLocation ?? "Unknown") : "Unknown",
                     DeliveredTo = r.ToBranch != null ? (r.ToBranch.BranchLocation ?? "Unknown") : "Unknown",
                     EmployeeDisplayId = r.Employee != null ? (r.Employee.EmployeeDisplayId ?? "Unknown") : "Unknown",
-                    RequestStatus = r.RequestStatus,
+                    RequestStatus = r.RequestStatus ?? string.Empty,
                     RequestStage = (r.RequestApprovals != null && r.RequestApprovals.Any(a => a.Status == "PENDING"))
                         ? r.RequestApprovals
                             .Where(a => a.Status == "PENDING")
                             .OrderBy(a => a.ApprovalOrder)
                             .Select(a => a.Stage)
-                            .FirstOrDefault()
+                            .FirstOrDefault() ?? string.Empty
                         : "APPROVED",
                     RequestMessage = r.RequestMessage,
                     RequestComment = r.RequestComment,
@@ -131,6 +131,31 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 if (request == null)
                     return ServiceResult.Fail("Request not found");
 
+                var itemsList = request.RequestItems?
+                    .Select(i => new DisplayRequestItemDetailsDTO
+                    {
+                        RequestItemId = i.RequestItemId,
+                        ProductDisplayId = i.Product != null ? i.Product.ProductDisplayId : "Unknown",
+                        ProductName = i.Product != null ? i.Product.ProductName : "Unknown",
+                        RequestedQty = i.RequestedQty,
+                        ReceivedQty = i.ReceivedQty,
+                        ItemStatus = i.ItemStatus,
+                        Remarks = i.Remarks
+                    })
+                    .ToList() ?? new List<DisplayRequestItemDetailsDTO>();
+
+                var approvalsList = request.RequestApprovals?
+                    .OrderBy(a => a.ApprovalOrder)
+                    .Select(a => new DisplayRequestApprovalDetailsDTO
+                    {
+                        Stage = a.Stage,
+                        Status = a.Status,
+                        Remarks = a.Remarks,
+                        ApprovedAt = a.ApprovedAt,
+                        Approver = a.ApproverIdForeign?.EmployeeDisplayId
+                    })
+                    .ToList() ?? new List<DisplayRequestApprovalDetailsDTO>();
+
                 var result = new DisplayRequestDetailsDTO
                 {
                     RequestId = request.RequestId,
@@ -140,35 +165,13 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     RequestedFrom = request.FromBranch?.BranchLocation ?? "Unknown",
                     DeliveredTo = request.ToBranch?.BranchLocation ?? "Unknown",
                     EmployeeDisplayId = request.Employee?.EmployeeDisplayId ?? "Unknown",
-                    RequestStatus = request.RequestStatus,
-                    RequestMessage = request.RequestMessage,
-                    RequestComment = request.RequestComment,
+                    RequestStatus = request.RequestStatus ?? string.Empty,
+                    RequestMessage = request.RequestMessage ?? string.Empty,
+                    RequestComment = request.RequestComment ?? string.Empty,
                     RequestDateSubmitted = request.RequestDateSubmitted,
 
-                    Items = request.RequestItems?
-                        .Select(i => new DisplayRequestItemDetailsDTO
-                        {
-                            RequestItemId = i.RequestItemId,
-                            ProductDisplayId = i.Product != null ? i.Product.ProductDisplayId : "Unknown",
-                            ProductName = i.Product != null ? i.Product.ProductName : "Unknown",
-                            RequestedQty = i.RequestedQty,
-                            ReceivedQty = i.ReceivedQty,
-                            ItemStatus = i.ItemStatus,
-                            Remarks = i.Remarks
-                        })
-                        .ToList() ?? new List<DisplayRequestItemDetailsDTO>(),
-
-                    Approvals = request.RequestApprovals?
-                        .OrderBy(a => a.ApprovalOrder)
-                        .Select(a => new DisplayRequestApprovalDetailsDTO
-                        {
-                            Stage = a.Stage,
-                            Status = a.Status,
-                            Remarks = a.Remarks,
-                            ApprovedAt = a.ApprovedAt,
-                            Approver = a.ApproverIdForeign?.EmployeeDisplayId
-                        })
-                        .ToList() ?? new List<DisplayRequestApprovalDetailsDTO>()
+                    Items = itemsList,
+                    Approvals = approvalsList
                 };
 
                 return ServiceResult.Ok(result);

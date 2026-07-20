@@ -35,9 +35,9 @@ namespace InventorySystemBackend.Services.RequestServices
             using var transaction = await dbContext.Database.BeginTransactionAsync();
             try
             {
-                var userId = int.Parse(claims.employeeId);
-                var userRole = claims.role.ToUpper();
-                var userBranchId = int.Parse(claims.branchId);
+                var userId = int.Parse(claims.EmployeeId);
+                var userRole = claims.Role.ToUpper();
+                var userBranchId = int.Parse(claims.BranchId);
 
                 var request = await dbContext.Requests
                     .Include(r => r.RequestApprovals)
@@ -90,8 +90,8 @@ namespace InventorySystemBackend.Services.RequestServices
 
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
-                    EmployeeDisplayId = claims.employeeDisplayId,
-                    BranchDisplayId = claims.branchDisplayId,
+                    EmployeeDisplayId = claims.EmployeeDisplayId,
+                    BranchDisplayId = claims.BranchDisplayId,
                     LogAction = $"Approved Request {request.RequestDisplayId}",
                     LogModule = "Request Approval",
                     LogTimestamp = DateTime.UtcNow
@@ -177,9 +177,9 @@ namespace InventorySystemBackend.Services.RequestServices
             using var transaction = await dbContext.Database.BeginTransactionAsync();
             try
             {
-                var userId = int.Parse(claims.employeeId);
-                var userRole = claims.role.ToUpper();
-                var userBranchId = int.Parse(claims.branchId);
+                var userId = int.Parse(claims.EmployeeId);
+                var userRole = claims.Role.ToUpper();
+                var userBranchId = int.Parse(claims.BranchId);
 
                 var request = await dbContext.Requests
                     .Include(r => r.RequestApprovals)
@@ -230,8 +230,8 @@ namespace InventorySystemBackend.Services.RequestServices
 
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
-                    EmployeeDisplayId = claims.employeeDisplayId,
-                    BranchDisplayId = claims.branchDisplayId,
+                    EmployeeDisplayId = claims.EmployeeDisplayId,
+                    BranchDisplayId = claims.BranchDisplayId,
                     LogAction = $"Rejected Request {request.RequestDisplayId}",
                     LogModule = "Request Approval",
                     LogTimestamp = DateTime.UtcNow

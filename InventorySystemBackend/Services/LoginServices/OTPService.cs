@@ -60,12 +60,12 @@ namespace InventorySystemBackend.Services.LoginServices
 
             return new LoginResponseModel
             {
-                accessToken = token,
-                email = account.Email,
-                role = account.EmployeeRole,
-                branch_id = employee.BranchId,
-                requiresOTP = false,
-                requiresPasswordChange = false
+                AccessToken = token,
+                Email = account.Email,
+                Role = account.EmployeeRole,
+                BranchId = employee.BranchId,
+                RequiresOtp = false,
+                RequiresPasswordChange = false
             };
         }
     }

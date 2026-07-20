@@ -18,10 +18,10 @@ namespace InventorySystemBackend.Models.Entities
         public int Quantity { get; set; }
         public DateTime CreatedAt { get; set; }
 
-        [ForeignKey("batch_id")]
-        public virtual InventoryBatch InventoryBatch { get; set; }
+        [ForeignKey("BatchId")]
+        public virtual InventoryBatch? InventoryBatch { get; set; }
 
-        [ForeignKey("product_id")]
-        public virtual Products Product { get; set; }
+        [ForeignKey("ProductId")]
+        public virtual Products? Product { get; set; }
     }
 }

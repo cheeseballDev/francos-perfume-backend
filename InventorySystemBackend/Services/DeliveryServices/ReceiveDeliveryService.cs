@@ -29,19 +29,30 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 if (delivery == null)
                     return ServiceResult.Fail("Delivery not found.");
 
-                if (delivery.DeliveryStatus == "COMPLETED" || delivery.DeliveryStatus == "PARTIAL")
+                if (((delivery.DeliveryStatus ?? string.Empty).ToLower() == "completed") ||
+                    ((delivery.DeliveryStatus ?? string.Empty).ToLower() == "partial"))
                     return ServiceResult.Fail("Delivery already completed.");
 
-                if (delivery.DeliveryStatus != "IN TRANSIT")
+                if (!((delivery.DeliveryStatus ?? string.Empty).ToLower() == "in transit"))
                     return ServiceResult.Fail("Delivery is not yet in transit.");
 
-                if (delivery.DeliveryItems.Any(i => i.Status != "IN TRANSIT"))
+                if (delivery.DeliveryItems.Any(i => (i.Status ?? string.Empty).ToLower() != "in transit"))
                     return ServiceResult.Fail("One or more delivery items are not yet in transit.");
 
-                var branchId = int.Parse(claims.branchId);
+                if (delivery.Request == null || delivery.Request.RequestItems == null)
+                    return ServiceResult.Fail("Associated request or request items not found for this delivery.");
+
+                if (!int.TryParse(claims.BranchId, out var branchId))
+                {
+                    await transaction.RollbackAsync();
+                    return ServiceResult.Fail("Invalid branch id in claims.");
+                }
 
                 if (branchId != delivery.ToBranchId)
+                {
+                    await transaction.RollbackAsync();
                     return ServiceResult.Fail("Only the receiving branch can receive this delivery.");
+                }
 
                 var batch = new InventoryBatch
                 {
@@ -54,6 +65,12 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 dbContext.InventoryBatch.Add(batch);
 
                 await dbContext.SaveChangesAsync();
+
+                if (dto?.Items == null)
+                {
+                    await transaction.RollbackAsync();
+                    return ServiceResult.Fail("No items provided to receive.");
+                }
 
                 foreach (var item in dto.Items)
                 {
@@ -109,17 +126,21 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     });
                 }
 
-                var allCompleteRequest = delivery.Request.RequestItems
+                var requestItems = delivery.Request?.RequestItems ?? new List<RequestItems>();
+
+                var allCompleteRequest = requestItems
                     .All(r => r.ReceivedQty >= r.RequestedQty);
 
-                var anyPartialRequest = delivery.Request.RequestItems
+                var anyPartialRequest = requestItems
                     .Any(r => r.ReceivedQty > 0 && r.ReceivedQty < r.RequestedQty);
 
-                var allCompleteDeliveries = delivery.DeliveryItems
-                    .All(d => d.Status == "RECEIVED");
+                var deliveryItems = delivery.DeliveryItems ?? new List<DeliveryItems>();
 
-                var anyReceivedDeliveries = delivery.DeliveryItems
-                    .Any(d => d.Status == "RECEIVED");
+                var allCompleteDeliveries = deliveryItems
+                    .All(d => (d.Status ?? string.Empty).ToLower() == "received");
+
+                var anyReceivedDeliveries = deliveryItems
+                    .Any(d => (d.Status ?? string.Empty).ToLower() == "received");
 
 
                 if (allCompleteRequest)
@@ -151,8 +172,8 @@ namespace InventorySystemBackend.Services.DeliveryServices
 
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
-                    EmployeeDisplayId = claims.employeeDisplayId,
-                    BranchDisplayId = claims.branchDisplayId,
+                    EmployeeDisplayId = claims.EmployeeDisplayId,
+                    BranchDisplayId = claims.BranchDisplayId,
                     LogAction = $"Received Delivery ({delivery.DeliveryDisplayId})",
                     LogModule = "Delivery",
                     LogTimestamp = DateTime.UtcNow

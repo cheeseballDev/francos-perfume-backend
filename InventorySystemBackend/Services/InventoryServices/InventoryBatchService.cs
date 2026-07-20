@@ -15,15 +15,15 @@ namespace InventorySystemBackend.Services.InventoryServices
 
         public async Task<ServiceResult> DisplayInventoryBatches(DisplayInventoryBatchDTO dto, ClaimsGetter claims)
         {
-            var role = claims.role;
+            var role = claims.Role;
 
             var batchQuery = dbContext.InventoryBatchItems
                 .Include(b => b.InventoryBatch)
                 .Where(b => b.ProductId == dto.ProductId);
 
-            if (claims.role.ToUpper() != "OWNER" && claims.role.ToUpper() != "MANAGER")
+            if (claims.Role.ToUpper() != "OWNER" && claims.Role.ToUpper() != "MANAGER")
             {
-                batchQuery = batchQuery.Where(b => b.InventoryBatch.BranchId == Convert.ToInt32(claims.branchId));
+                batchQuery = batchQuery.Where(b => b.InventoryBatch.BranchId == Convert.ToInt32(claims.BranchId));
             } else
             {
                 batchQuery = batchQuery.Where(b => b.InventoryBatch.BranchId == dto.BranchId);

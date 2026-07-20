@@ -21,7 +21,7 @@ namespace InventorySystemBackend.Models.Entities
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;    
         public required string PasswordStatus { get; set; }
         public required string AccountStatus { get; set; }
-        [ForeignKey("employee_id")]
-        public EmployeeProfiles Employee { get; set; }
+        [ForeignKey("EmployeeId")]
+        public EmployeeProfiles? Employee { get; set; }
     }
 }

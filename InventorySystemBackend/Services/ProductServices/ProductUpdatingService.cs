@@ -20,9 +20,9 @@ namespace InventorySystemBackend.Services.ProductServices
 
             try
             {
-                var role = claims.role;
-                var user = claims.employeeDisplayId;
-                var userBranch = claims.branchDisplayId;
+                var role = claims.Role;
+                var user = claims.EmployeeDisplayId;
+                var userBranch = claims.BranchDisplayId;
                 var products = await dbContext.Products.FindAsync(id);
 
                 if (products == null)

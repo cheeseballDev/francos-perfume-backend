@@ -24,8 +24,8 @@ namespace InventorySystemBackend.Services.EmployeeServices
 
             try
             {
-                var user = claims.employeeDisplayId;
-                var userBranch = claims.branchDisplayId;
+                var user = claims.EmployeeDisplayId;
+                var userBranch = claims.BranchDisplayId;
 
                 // FIXED: Only search by employee_id, never by auth_id primary key
                 var auth = await dbContext.EmployeeAuths
@@ -88,8 +88,8 @@ namespace InventorySystemBackend.Services.EmployeeServices
 
                 var audit = new AuditLogs
                 {
-                    EmployeeDisplayId = claims.employeeDisplayId,
-                    BranchDisplayId = claims.branchDisplayId,
+                    EmployeeDisplayId = claims.EmployeeDisplayId,
+                    BranchDisplayId = claims.BranchDisplayId,
                     LogAction = $"Updated custom password for ({auth.Employee.EmployeeDisplayId})",
                     LogModule = "Employee Management",
                     LogTimestamp = DateTime.UtcNow
@@ -113,9 +113,9 @@ namespace InventorySystemBackend.Services.EmployeeServices
             using var transaction = await dbContext.Database.BeginTransactionAsync();
             try
             {
-                var role = claims.role;
-                var user = claims.employeeDisplayId;
-                var userBranch = claims.branchDisplayId;
+                var role = claims.Role;
+                var user = claims.EmployeeDisplayId;
+                var userBranch = claims.BranchDisplayId;
                 var auth = await dbContext.EmployeeAuths
                     .Include(a => a.Employee)
                     .FirstOrDefaultAsync(x => x.EmployeeId == id);
@@ -162,9 +162,9 @@ namespace InventorySystemBackend.Services.EmployeeServices
             using var transaction = await dbContext.Database.BeginTransactionAsync();
             try
             {
-                var role = claims.role;
-                var user = claims.employeeDisplayId;
-                var userBranch = claims.branchDisplayId;
+                var role = claims.Role;
+                var user = claims.EmployeeDisplayId;
+                var userBranch = claims.BranchDisplayId;
                 var auth = await dbContext.EmployeeAuths
                     .Include(a => a.Employee)
                     .FirstOrDefaultAsync(x => x.EmployeeId == id);

@@ -23,7 +23,7 @@ namespace InventorySystemBackend.Services.DeliveryServices
 
             try
             {
-                var currentBranch = Convert.ToInt32(claims.branchId);
+                var currentBranch = Convert.ToInt32(claims.BranchId);
                 var delivery = await dbContext.Deliveries
                     .Include(d => d.DeliveryItems)
                     .FirstOrDefaultAsync(d => d.DeliveryId == deliveryId);
@@ -112,8 +112,8 @@ namespace InventorySystemBackend.Services.DeliveryServices
 
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
-                    EmployeeDisplayId = claims.employeeDisplayId,
-                    BranchDisplayId = claims.branchDisplayId,
+                    EmployeeDisplayId = claims.EmployeeDisplayId,
+                    BranchDisplayId = claims.BranchDisplayId,
                     LogAction = $"Dispatched Delivery {delivery.DeliveryDisplayId}",
                     LogModule = "Delivery",
                     LogTimestamp = DateTime.UtcNow

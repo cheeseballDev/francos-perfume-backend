@@ -2,9 +2,9 @@
 {
     public class DisplayTransactionDTO
     {
-        public string SalesOrderId { get; set; }
-        public List<TransactionItemDTO> ProductList { get; set; }
-        public string ProcessedBy { get; set; }
+        public string SalesOrderId { get; set; } = string.Empty;
+        public List<TransactionItemDTO> ProductList { get; set; } = new List<TransactionItemDTO>();
+        public string ProcessedBy { get; set; } = string.Empty;
         public decimal Amount { get; set; }
         public DateTime TransactionDate { get; set; }
         public string? DiscountName { get; set; }

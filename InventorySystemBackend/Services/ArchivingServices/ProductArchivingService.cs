@@ -22,7 +22,7 @@ namespace InventorySystemBackend.Services.ArchivingServices
 
             try
             {
-                var employeeId = Convert.ToInt32(claims.employeeDisplayId);
+                var employeeId = Convert.ToInt32(claims.EmployeeDisplayId);
                 var profile = dbContext.EmployeeProfiles.FirstOrDefault(x => x.EmployeeId == employeeId);
 
                 var product = await dbContext.Products
@@ -41,7 +41,7 @@ namespace InventorySystemBackend.Services.ArchivingServices
                 if(productQty > 0)
                     return ServiceResult.Fail("Product cannot be archived because it has remaining stock");
 
-                var archivedBy = profile.EmployeeDisplayId ?? "Jeffrey Epstein";
+                var archivedBy = profile?.EmployeeDisplayId ?? "Jeffrey Epstein";
 
                 var archive = new ArchivedProducts
                 {

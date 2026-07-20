@@ -17,9 +17,9 @@ namespace InventorySystemBackend.Models.Entities
         public int Quantity { get; set; }
         public decimal UnitPrice { get; set; }
 
-        [ForeignKey("product_id")]
-        public virtual Products Products { get; set; }
-        [ForeignKey("sales_order_id")]
-        public virtual SalesOrder Sales { get; set; }
+        [ForeignKey("ProductId")]
+        public virtual Products? Products { get; set; }
+        [ForeignKey("SalesOrderId")]
+        public virtual SalesOrder? Sales { get; set; }
     }
 }

@@ -2,8 +2,8 @@
 {
     public class DisplayRequestApprovalDetailsDTO
     {
-        public string Stage { get; set; }
-        public string Status { get; set; }
+        public string Stage { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
 
         public string? Remarks { get; set; }
 

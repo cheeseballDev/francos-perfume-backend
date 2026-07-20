@@ -23,10 +23,10 @@ namespace InventorySystemBackend.Models.Entities
         public DateTime? ApprovedAt { get; set; }
         public int ApprovalOrder { get; set; }
 
-        [ForeignKey("request_id")]
-        public Requests Request { get; set; }
+        [ForeignKey("RequestId")]
+        public Requests? Request { get; set; }
 
-        [ForeignKey("approver_id")]
+        [ForeignKey("ApproverId")]
         public virtual EmployeeProfiles? ApproverIdForeign { get; set; }
     }
 }

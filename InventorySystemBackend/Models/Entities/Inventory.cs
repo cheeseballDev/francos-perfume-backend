@@ -13,9 +13,9 @@ namespace InventorySystemBackend.Models.Entities
         //quantity will now be based on the sum of all batch items within different batches
         //tangina galing talaga ng autofill
 
-        [ForeignKey("product_id")]
-        public virtual Products Products { get; set; }
-        [ForeignKey("branch_id")]
-        public virtual Branches Branch { get; set; }
+        [ForeignKey("ProductId")]
+        public virtual Products? Products { get; set; }
+        [ForeignKey("BranchId")]
+        public virtual Branches? Branch { get; set; }
     }
 }

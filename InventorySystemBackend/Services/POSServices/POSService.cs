@@ -26,7 +26,7 @@ public class POSService
         if (posdto.AmountPaid <= 0)
             return ServiceResult.Fail("Invalid payment amount");
 
-        if (claims.role.ToUpper() == "OWNER" || claims.role.ToUpper() == "ADMIN")
+        if (claims.Role.ToUpper() == "OWNER" || claims.Role.ToUpper() == "ADMIN")
         {
             return ServiceResult.Fail("Current role cannot use POS");
         }
@@ -35,11 +35,11 @@ public class POSService
 
         try
         {
-            int employeeId = Convert.ToInt32(claims.employeeId);
-            int branchId = Convert.ToInt32(claims.branchId);
-            string employeeDisplayId = claims.employeeDisplayId;
-            string branchDisplayId = claims.branchDisplayId;
-            string employeeName = claims.employeeName;
+            int employeeId = Convert.ToInt32(claims.EmployeeId);
+            int branchId = Convert.ToInt32(claims.BranchId);
+            string employeeDisplayId = claims.EmployeeDisplayId;
+            string branchDisplayId = claims.BranchDisplayId;
+            string employeeName = claims.EmployeeName;
 
             var order = new SalesOrder
             {

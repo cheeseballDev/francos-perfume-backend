@@ -23,9 +23,9 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .Include(e => e.Branch)
                 .AsQueryable();
 
-            if (claims.role != "owner" && claims.role != "admin")
+            if (claims.Role != "owner" && claims.Role != "admin")
             {
-                query = query.Where(i => i.BranchId == Convert.ToInt32(claims.branchId));
+                query = query.Where(i => i.BranchId == Convert.ToInt32(claims.BranchId));
             }
 
             if (!string.IsNullOrEmpty(filter.Search))
@@ -139,7 +139,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
         public async Task<ServiceResult> GetProfile(ClaimsGetter claims)
         {
-            var employeeId = Convert.ToInt32(claims.employeeId);
+            var employeeId = Convert.ToInt32(claims.EmployeeId);
 
             var displayProfile = await dbContext.EmployeeProfiles
                 .Include(i => i.EmployeeAuths)

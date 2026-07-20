@@ -18,15 +18,15 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
         public async Task<byte[]> GenerateTransactionPDF (TransactionFilterDTO filter, ClaimsGetter claims)
         {
-            var role = claims.role;
-            var userBranchId = int.Parse(claims.branchId);
+            var role = claims.Role;
+            var userBranchId = int.Parse(claims.BranchId);
             var query = dbContext.SalesOrders
                 .Include(i => i.Employee)
                 .Include(i => i.Items)
                     .ThenInclude(i => i.Products)
-                .AsQueryable();
+            .AsQueryable();
 
-            if (!string.Equals(role, "admin", StringComparison.OrdinalIgnoreCase) && !string.Equals(role, "owner", StringComparison.OrdinalIgnoreCase))
+            if (!role.Equals("admin", StringComparison.OrdinalIgnoreCase) && !role.Equals("owner", StringComparison.OrdinalIgnoreCase))
             {
                 query = query.Where(so => so.BranchId == userBranchId);
             }
@@ -63,9 +63,9 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     .ThenInclude(i => i.Products)
                 .AsQueryable();
 
-            if (claims.role != "ADMIN" && claims.role != "OWNER")
+            if (claims.Role != "ADMIN" && claims.Role != "OWNER")
             {
-                query = query.Where(i => i.BranchId == Convert.ToInt32(claims.branchId));
+                query = query.Where(i => i.BranchId == Convert.ToInt32(claims.BranchId));
             }
 
             if (!string.IsNullOrEmpty(filter.Search))

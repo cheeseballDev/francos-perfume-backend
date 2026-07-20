@@ -22,9 +22,9 @@ namespace InventorySystemBackend.Services.EmployeeServices
             using var transaction = await dbContext.Database.BeginTransactionAsync();
             try
             {
-                var role = claims.role;
-                var user = claims.employeeDisplayId;
-                var userBranch = claims.branchDisplayId;
+                var role = claims.Role;
+                var user = claims.EmployeeDisplayId;
+                var userBranch = claims.BranchDisplayId;
 
 
                 if (await dbContext.EmployeeAuths.AnyAsync(x => x.Email == dto.Email))
