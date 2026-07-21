@@ -36,6 +36,7 @@ namespace InventorySystemBackend.Services.ArchivingServices
                     return ServiceResult.Fail("Account is already archived");
 
                 var archivedBy = profile.EmployeeDisplayId ?? "Jeffrey Epstein";
+                // congratulations, you found the egg of the easters
 
                 var archive = new ArchivedAccounts
                 {
@@ -45,6 +46,7 @@ namespace InventorySystemBackend.Services.ArchivingServices
                     Email = auth.Email,
                     EmployeeRole = auth.EmployeeRole,
                     BranchId = auth.Employee.BranchId,
+                    BranchAddress = auth.Employee.Branch.BranchLocation,
                     ArchivedBy = archivedBy,
                     DateArchived = DateTime.UtcNow
                 };

@@ -63,7 +63,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     .ThenInclude(i => i.Products)
                 .AsQueryable();
 
-            if (claims.Role != "ADMIN" && claims.Role != "OWNER")
+            if (claims.Role.ToUpper() != "ADMIN" && claims.Role.ToUpper() != "OWNER")
             {
                 query = query.Where(i => i.BranchId == Convert.ToInt32(claims.BranchId));
             }

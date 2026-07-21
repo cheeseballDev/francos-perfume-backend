@@ -52,7 +52,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             var data = await query
                 .OrderByDescending(a => a.LogTimestamp)
-                .Skip((filter.Page - 1) * filter.PageSize)
+                .Skip((filter.PageCount - 1) * filter.PageSize)
                 .Take(filter.PageSize)
                 .Select(a => new AuditLogDisplayDTO
                 {
@@ -70,7 +70,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             {
                 totalAuditLogs,
                 totalAuditPages,
-                filter.Page,
+                filter.PageCount,
                 filter.PageSize,
                 data
             });

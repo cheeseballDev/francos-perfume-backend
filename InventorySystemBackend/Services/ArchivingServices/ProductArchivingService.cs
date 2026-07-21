@@ -90,7 +90,7 @@ namespace InventorySystemBackend.Services.ArchivingServices
             using var transaction = await dbContext.Database.BeginTransactionAsync();
             try
             {
-                var employeeId = Convert.ToInt32(claims.employeeDisplayId);
+                var employeeId = Convert.ToInt32(claims.EmployeeDisplayId);
                 var profile = dbContext.EmployeeProfiles.FirstOrDefault(x => x.EmployeeId == employeeId);
                 var product = await dbContext.Products
                     .FirstOrDefaultAsync(x => x.ProductId == id);
