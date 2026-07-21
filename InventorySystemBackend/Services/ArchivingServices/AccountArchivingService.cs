@@ -85,7 +85,7 @@ namespace InventorySystemBackend.Services.ArchivingServices
             using var transaction = await dbContext.Database.BeginTransactionAsync();
             try
             {
-                var employeeId = Convert.ToInt32(claims.employeeId);
+                var employeeId = Convert.ToInt32(claims.EmployeeId);
                 var profile = dbContext.EmployeeProfiles.FirstOrDefault(x => x.EmployeeId == employeeId);
                 var auth = await dbContext.EmployeeAuths
                     .Include(x => x.Employee)
