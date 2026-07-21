@@ -16,6 +16,9 @@ namespace InventorySystemBackend.Models.Entities
         public decimal AmountPaid { get; set; }
         public decimal ChangeAmount { get; set; }
         public string? DiscountName { get; set; }
+        public string? DiscountType { get; set; }
+        public string? DiscountAmount { get; set; }
+        public string? DiscountPercent { get; set; }
         public required string PaymentMethod { get; set; }
         [ForeignKey("SalesOrderId")]
         public virtual SalesOrder? Sales { get; set; }
