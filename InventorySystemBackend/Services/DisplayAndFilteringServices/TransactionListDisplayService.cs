@@ -105,7 +105,14 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 ProcessedBy = i.Employee?.EmployeeFullName ?? "Unknown",
                 TransactionDate = i.SalesTimestamp,
                 Amount = i.TotalAmount,
-                DiscountName = i.Payments.FirstOrDefault()?.DiscountName ?? "N/A",
+                PaymentMethod = dbContext.Payments
+                    .Where(p => p.SalesOrderId == i.SalesOrderId)
+                    .Select(p => p.PaymentMethod)
+                    .FirstOrDefault() ?? "Unknown",
+                DiscountName = dbContext.Payments
+                    .Where(p => p.SalesOrderId == i.SalesOrderId)
+                    .Select(p => p.DiscountName)
+                    .FirstOrDefault() ?? "N/A",
                 ProductList = i.Items.Select(item => new TransactionItemDTO
                 {
                     ProductName = item.Products?.ProductName ?? "Unknown",
