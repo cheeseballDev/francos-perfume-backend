@@ -85,5 +85,42 @@ namespace InventorySystemBackend.Services.ArchivingServices
                 return ServiceResult.Fail(ex.ToString());
             }
         }
+        public async Task<ServiceResult> RestoreProduct(int id, ClaimsGetter claims)
+        {
+            using var transaction = await dbContext.Database.BeginTransactionAsync();
+            try
+            {
+                var employeeId = Convert.ToInt32(claims.employeeDisplayId);
+                var profile = dbContext.EmployeeProfiles.FirstOrDefault(x => x.EmployeeId == employeeId);
+                var product = await dbContext.Products
+                    .FirstOrDefaultAsync(x => x.ProductId == id);
+                if (product == null)
+                    return ServiceResult.Fail("Product not found");
+                if (product.ProductStatus != "archived")
+                    return ServiceResult.Fail("Product is not archived");
+                product.ProductStatus = "active";
+                var audit = new AuditLogs
+                {
+                    EmployeeDisplayId = profile.EmployeeDisplayId,
+                    BranchDisplayId = profile.Branch.BranchDisplayId,
+                    LogAction = $"Restored product ({product.ProductDisplayId})",
+                    LogModule = "Product Management",
+                    LogTimestamp = DateTime.UtcNow
+                };
+                dbContext.AuditLogs.Add(audit);
+                await dbContext.SaveChangesAsync();
+                await transaction.CommitAsync();
+                return ServiceResult.Ok(new
+                {
+                    product.ProductId,
+                    product.ProductStatus
+                });
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                return ServiceResult.Fail(ex.ToString());
+            }
+        }
     }
 }
