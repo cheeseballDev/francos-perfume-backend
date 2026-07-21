@@ -52,7 +52,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             var totalAccountsPages = (int)Math.Ceiling(
                 totalAccounts / (double)filter.PageSize);
-
+                        
             var data = await query
                 .OrderByDescending(a => a.DateArchived)
                 .Skip((filter.PageCount - 1) * filter.PageSize)
@@ -63,6 +63,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     AccountArchiveDisplayId = a.AccountArchiveDisplayId,
                     EmployeeDisplayId = a.EmployeeDisplayId ?? string.Empty,
                     BranchId = a.BranchId,
+                    BranchDisplayId = a.BranchDisplayId,
                     Email = a.Email ?? string.Empty,
                     EmployeeRole = a.EmployeeRole ?? string.Empty,
                     ArchivedBy = a.ArchivedBy ?? string.Empty,
