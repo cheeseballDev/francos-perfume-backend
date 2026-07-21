@@ -45,6 +45,7 @@ namespace InventorySystemBackend.Services.ArchivingServices
                     Email = auth.Email,
                     EmployeeRole = auth.EmployeeRole,
                     BranchId = auth.Employee.BranchId,
+                    BranchAddress = auth.Employee.Branch.BranchLocation,
                     ArchivedBy = archivedBy,
                     DateArchived = DateTime.UtcNow
                 };
@@ -85,7 +86,7 @@ namespace InventorySystemBackend.Services.ArchivingServices
             using var transaction = await dbContext.Database.BeginTransactionAsync();
             try
             {
-                var employeeId = Convert.ToInt32(claims.employeeId);
+                var employeeId = Convert.ToInt32(claims.EmployeeId);
                 var profile = dbContext.EmployeeProfiles.FirstOrDefault(x => x.EmployeeId == employeeId);
                 var auth = await dbContext.EmployeeAuths
                     .Include(x => x.Employee)

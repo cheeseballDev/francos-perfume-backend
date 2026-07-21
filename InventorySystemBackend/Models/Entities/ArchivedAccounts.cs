@@ -22,6 +22,7 @@ namespace InventorySystemBackend.Models.Entities
         public required string EmployeeRole { get; set; }
 
         public int BranchId { get; set; }
+        public required string BranchAddress { get; set; }
         public required string ArchivedBy { get; set; }
 
         public DateTime DateArchived { get; set; } = DateTime.UtcNow;

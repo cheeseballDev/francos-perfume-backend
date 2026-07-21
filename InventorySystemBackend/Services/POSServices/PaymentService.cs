@@ -21,6 +21,10 @@ namespace InventorySystemBackend.Services
                 PaymentMethod = dto.PaymentMethod,
                 AmountPaid = dto.AmountPaid,
                 ChangeAmount = dto.AmountPaid - total,
+                DiscountName = dto.DiscountId > 0 ? dbContext.Discounts.FirstOrDefault(d => d.DiscountId == dto.DiscountId)?.DiscountName : null,
+                DiscountType = dto.DiscountId > 0 ? dbContext.Discounts.FirstOrDefault(d => d.DiscountId == dto.DiscountId)?.DiscountType : null,
+                DiscountAmount = dto.DiscountId > 0 ? dbContext.Discounts.FirstOrDefault(d => d.DiscountId == dto.DiscountId)?.DiscountAmount.ToString() : null,
+                DiscountPercent = dto.DiscountId > 0 ? dbContext.Discounts.FirstOrDefault(d => d.DiscountId == dto.DiscountId)?.DiscountPercent.ToString() : null,
                 PaymentDate = DateTime.UtcNow
             };
 
