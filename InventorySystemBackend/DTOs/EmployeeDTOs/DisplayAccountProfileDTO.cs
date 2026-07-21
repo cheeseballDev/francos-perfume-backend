@@ -2,7 +2,7 @@
 
 namespace InventorySystemBackend.DTOs.EmployeeDTOs
 {
-    public class DisplayEmployeeProfileDTO
+    public class DisplayAccountProfileDTO
     {
         public int EmployeeId { get; set; }
         public string? EmployeeDisplayId { get; set; }

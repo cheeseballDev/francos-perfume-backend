@@ -108,9 +108,9 @@ builder.Services.AddAuthorization(options =>
 
 builder.Services.AddScoped<AccountArchivingService>();
 builder.Services.AddScoped<ProductArchivingService>();
-builder.Services.AddScoped<EmployeeCreationService>();
-builder.Services.AddScoped<EmployeeUpdateAuthService>();
-builder.Services.AddScoped<EmployeeUpdateProfileService>();
+builder.Services.AddScoped<AccountCreationService>();
+builder.Services.AddScoped<AccountUpdateAuthService>();
+builder.Services.AddScoped<AccountUpdateProfileService>();
 builder.Services.AddScoped<DiscountApplyingService>();
 builder.Services.AddScoped<POSInventoryService>();
 builder.Services.AddScoped<PaymentService>();
@@ -130,7 +130,7 @@ builder.Services.AddScoped<ArchiveListDisplayService>();
 builder.Services.AddScoped<AuditLogListDisplayService>();
 builder.Services.AddScoped<DeliveryListDisplayService>();
 builder.Services.AddScoped<DiscountListDisplayService>();
-builder.Services.AddScoped<EmployeeListDisplayService>();
+builder.Services.AddScoped<AccountListDisplayService>();
 builder.Services.AddScoped<InventoryListDisplayService>();
 builder.Services.AddScoped<InventoryMutationService>();
 builder.Services.AddScoped<InventoryBatchService>();

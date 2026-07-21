@@ -7,12 +7,12 @@ using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace InventorySystemBackend.Services.EmployeeServices
 {
-    public class EmployeeUpdateAuthService
+    public class AccountUpdateAuthService
     {
         private readonly DatabaseContext dbContext;
         private readonly IConfiguration configuration;
 
-        public EmployeeUpdateAuthService(DatabaseContext dbContext, IConfiguration configuration)
+        public AccountUpdateAuthService(DatabaseContext dbContext, IConfiguration configuration)
         {
             this.dbContext = dbContext;
             this.configuration = configuration;

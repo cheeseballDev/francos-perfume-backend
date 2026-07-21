@@ -7,16 +7,16 @@ using System.Data;
 
 namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 {
-    public class EmployeeListDisplayService
+    public class AccountListDisplayService
     {
         private readonly DatabaseContext dbContext;
 
-        public EmployeeListDisplayService(DatabaseContext dbContext)
+        public AccountListDisplayService(DatabaseContext dbContext)
         {
             this.dbContext = dbContext;
         }
 
-        public async Task<ServiceResult> DisplayEmployees(EmployeeFilterDTO filter, ClaimsGetter claims)
+        public async Task<ServiceResult> DisplayAccounts(AccountFilterDTO filter, ClaimsGetter claims)
         {
             var query = dbContext.EmployeeProfiles
                 .Include(e => e.EmployeeAuths)
@@ -68,11 +68,11 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             var employees = await query
                 .OrderBy(i => i.EmployeeId)
-                .Skip((filter.Page - 1) * filter.PageSize)
+                .Skip((filter.PageCount - 1) * filter.PageSize)
                 .Take(filter.PageSize)
                 .ToListAsync();
 
-            var data = employees.Select(e => new DisplayEmployeeProfileDTO
+            var data = employees.Select(e => new DisplayAccountProfileDTO
             {
                 EmployeeId = e.EmployeeId,
                 EmployeeDisplayId = e.EmployeeDisplayId ?? string.Empty,
@@ -97,55 +97,19 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             {
                 totalEmployees,
                 totalEmployeesPages,
-                filter.Page,
+                filter.PageCount,
                 filter.PageSize,
                 data
             });
         }
 
-        public async Task<ServiceResult> DisplayEmployeeById(int id)
+        public async Task<ServiceResult> DisplayAccountById(int id)
         {
             var displayProfile = await dbContext.EmployeeProfiles
                 .Include(i => i.EmployeeAuths)
                 .Include(i => i.Branch)
                 .Where(i => i.EmployeeId == id)
-                .Select(i => new DisplayEmployeeProfileDTO
-                {
-                    EmployeeId = i.EmployeeId,
-                    EmployeeDisplayId = i.EmployeeDisplayId ?? string.Empty,
-                    BranchId = i.BranchId,
-                    BranchDisplayId = i.Branch != null ? i.Branch.BranchDisplayId : string.Empty,
-                    EmployeeFullName = i.EmployeeFullName,
-                    ContactNumber = i.ContactNumber,
-                    Address = i.Address,
-                    EmployeeShift = i.EmployeeShift,
-                    AccountCreated = i.AccountCreated,
-                    EmployeeImageUrl = i.EmployeeImageUrl,
-
-                    // MAPPED NEW COLUMNS
-                    FirstName = i.FirstName,
-                    LastName = i.LastName,
-                    MiddleName = i.MiddleName,
-                    Email = i.EmployeeAuths != null ? i.EmployeeAuths.Email : null,
-                    EmployeeRole = i.EmployeeAuths != null ? i.EmployeeAuths.EmployeeRole : null
-                })
-                .FirstOrDefaultAsync();
-
-            if (displayProfile == null)
-                return ServiceResult.Fail("Profile not found");
-
-            return ServiceResult.Ok(displayProfile);
-        }
-
-        public async Task<ServiceResult> GetProfile(ClaimsGetter claims)
-        {
-            var employeeId = Convert.ToInt32(claims.EmployeeId);
-
-            var displayProfile = await dbContext.EmployeeProfiles
-                .Include(i => i.EmployeeAuths)
-                .Include(i => i.Branch)
-                .Where(i => i.EmployeeId == employeeId)
-                .Select(i => new DisplayEmployeeProfileDTO
+                .Select(i => new DisplayAccountProfileDTO
                 {
                     EmployeeId = i.EmployeeId,
                     EmployeeDisplayId = i.EmployeeDisplayId ?? string.Empty,

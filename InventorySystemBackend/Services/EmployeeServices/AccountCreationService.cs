@@ -6,12 +6,12 @@ using Microsoft.AspNetCore.Identity;
 
 namespace InventorySystemBackend.Services.EmployeeServices
 {
-    public class EmployeeCreationService
+    public class AccountCreationService
     {
         private readonly DatabaseContext dbContext;
         private readonly IConfiguration configuration;
 
-        public EmployeeCreationService(DatabaseContext dbContext, IConfiguration configuration)
+        public AccountCreationService(DatabaseContext dbContext, IConfiguration configuration)
         {
             this.dbContext = dbContext;
             this.configuration = configuration;

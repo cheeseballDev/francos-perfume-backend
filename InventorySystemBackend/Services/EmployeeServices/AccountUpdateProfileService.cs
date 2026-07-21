@@ -8,11 +8,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace InventorySystemBackend.Services.EmployeeServices
 {
-    public class EmployeeUpdateProfileService
+    public class AccountUpdateProfileService
     {
         private readonly DatabaseContext dbContext;
 
-        public EmployeeUpdateProfileService(DatabaseContext dbContext)
+        public AccountUpdateProfileService(DatabaseContext dbContext)
         {
             this.dbContext = dbContext;
         }
