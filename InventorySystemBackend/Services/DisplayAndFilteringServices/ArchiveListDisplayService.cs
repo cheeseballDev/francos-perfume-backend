@@ -52,10 +52,10 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             var totalAccountsPages = (int)Math.Ceiling(
                 totalAccounts / (double)filter.PageSize);
-
+                        
             var data = await query
                 .OrderByDescending(a => a.DateArchived)
-                .Skip((filter.Page - 1) * filter.PageSize)
+                .Skip((filter.PageCount - 1) * filter.PageSize)
                 .Take(filter.PageSize)
                 .Select(a => new DisplayArchivedAccountsDTO
                 {
@@ -74,7 +74,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             {
                 totalAccounts,
                 totalAccountsPages,
-                filter.Page,
+                filter.PageCount,
                 filter.PageSize,
                 data
             });

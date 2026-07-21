@@ -1,16 +1,9 @@
 ﻿using InventorySystemBackend.Data;
-using InventorySystemBackend.DTOs.ArchiveDisplayDTOs;
-using InventorySystemBackend.DTOs.EmployeeDTOs;
 using InventorySystemBackend.DTOs.FilterDTOs;
-using InventorySystemBackend.Models.Entities;
 using InventorySystemBackend.Services;
 using InventorySystemBackend.Services.ArchivingServices;
 using InventorySystemBackend.Services.DisplayAndFilteringServices;
-using InventorySystemBackend.Services.InventoryServices;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.EntityFrameworkCore;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace InventorySystemBackend.Controllers
 {
@@ -34,7 +27,25 @@ namespace InventorySystemBackend.Controllers
             this.archiveDisplayService = archiveDisplayService;
         }
 
-        [HttpPut("archiveAccount/{id:int}")]
+        [HttpGet("account")]
+        public async Task<IActionResult> DisplayArchivedAccounts([FromQuery] ArchiveAccountFilterDTO filter)
+        {
+            var result = await archiveDisplayService.DisplayArchivedAccounts(filter);
+            if (!result.Success)
+                return BadRequest(new { message = result.Message });
+            return Ok(result.Data);
+        }
+
+        [HttpGet("product")]
+        public async Task<IActionResult> DisplayArchivedProducts([FromQuery] ArchiveProductFilterDTO filter)
+        {
+            var result = await archiveDisplayService.DisplayArchivedProducts(filter);
+            if (!result.Success)
+                return BadRequest(new { message = result.Message });
+            return Ok(result.Data);
+        }
+
+        [HttpPut("account/{id:int}")]
         public async Task<IActionResult> ArchiveAccount(int id)
         {
             var claims = new ClaimsGetter(User);
@@ -47,7 +58,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpPut("archiveProduct/{id:int}")]
+        [HttpPut("product/{id:int}")]
         public async Task<IActionResult> ArchiveProduct(int id)
         {
             var claims = new ClaimsGetter(User);
@@ -59,7 +70,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpGet("archivedAccountDetails/{id:int}")]
+        [HttpGet("account/{id:int}")]
         public async Task<IActionResult> ArchiveAccountDetails(int id)
         {
             var result = await archiveDisplayService.DisplayArchiveAccountDetails(id);
@@ -68,7 +79,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(new { message = result.Message });
         }
 
-        [HttpGet("archivedProductDetails/{id:int}")]
+        [HttpGet("product/{id:int}")]
         public async Task<IActionResult> ArchiveProductDetails(int id)
         {
             var result = await archiveDisplayService.DisplayArchiveProductDetails(id);
@@ -77,48 +88,6 @@ namespace InventorySystemBackend.Controllers
             return Ok(new { message = result.Message });
         }
 
-        [HttpGet("displayArchivedAccounts")]
-        public async Task<IActionResult> DisplayArchivedAccounts([FromQuery] ArchiveAccountFilterDTO filter)
-        {
-            var result = await archiveDisplayService.DisplayArchivedAccounts(filter);
-            if (!result.Success)
-                return BadRequest(new { message = result.Message });
-            return Ok(new { message = result.Message });
-        }
-
-        [HttpGet("displayArchivedProducts")]
-        public async Task<IActionResult> DisplayArchivedProducts([FromQuery] ArchiveProductFilterDTO filter)
-        {
-            var result = await archiveDisplayService.DisplayArchivedProducts(filter);
-            if (!result.Success)
-                return BadRequest(new { message = result.Message });
-            return Ok(new { message = result.Message });
-        }
-
-        [HttpPut("restoreAccount/{id:int}")]
-        public async Task<IActionResult> RestoreAccount(int id)
-        {
-            var claims = new ClaimsGetter(User);
-
-            var result = await accountArchivingService.RestoreAccount(id, claims);
-
-            if (!result.Success)
-                return BadRequest(result.Message);
-
-            return Ok(result.Data);
-        }
-
-        [HttpPut("restoreProduct/{id:int}")]
-        public async Task<IActionResult> RestoreProduct(int id)
-        {
-            var claims = new ClaimsGetter(User);
-
-            var result = await productArchivingService.RestoreProduct(id, claims);
-
-            if (!result.Success)
-                return BadRequest(result.Message);
-
-            return Ok(result.Data);
-        }
+        
     }
 }
