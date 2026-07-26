@@ -17,7 +17,7 @@ namespace InventorySystemBackend.Services.EmployeeServices
             this.dbContext = dbContext;
         }
 
-        public async Task<ServiceResult> UpdateProfileAsync(int id, UpdateEmployeeProfileDTO dto, ClaimsGetter claims)
+        public async Task<ServiceResult> UpdateAccountDetailsAsync(int id, UpdateEmployeeProfileDTO dto, ClaimsGetter claims)
         {
             using var transaction = await dbContext.Database.BeginTransactionAsync();
 

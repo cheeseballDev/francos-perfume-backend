@@ -50,7 +50,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpGet("/{id}")]
+        [HttpGet("{id:int}")]
         public async Task<IActionResult> DisplayOneAccount(int id)
         {
             var result = await accountListDisplayService.DisplayAccountById(id);
@@ -63,10 +63,10 @@ namespace InventorySystemBackend.Controllers
 
         [AllowAnonymous]
         [HttpPost("")]
-        public async Task<IActionResult> AddAccount(AddEmployeeDTO dto)
+        public async Task<IActionResult> AddNewAccount(AddEmployeeDTO dto)
         {
             var claims = new ClaimsGetter(User);
-            var result = await accountCreationService.AddProfileAsync(dto, claims);
+            var result = await accountCreationService.AddNewAccountAsync(dto, claims);
 
             if (!result.Success)
                 return BadRequest(result.Message);
@@ -75,10 +75,10 @@ namespace InventorySystemBackend.Controllers
         }
 
         [HttpPatch("update/{id:int}")]
-        public async Task<IActionResult> UpdateAccountProfile(int id, UpdateEmployeeProfileDTO dto)
+        public async Task<IActionResult> UpdateAccountDetails(int id, UpdateEmployeeProfileDTO dto)
         {
             var claims = new ClaimsGetter(User);
-            var result = await accountUpdateProfileService.UpdateProfileAsync(id, dto, claims);
+            var result = await accountUpdateProfileService.UpdateAccountDetailsAsync(id, dto, claims);
 
             if (!result.Success)
                 return BadRequest(result.Message);
@@ -87,10 +87,10 @@ namespace InventorySystemBackend.Controllers
         }
 
         [HttpPatch("update/password/{id:int}")]
-        public async Task<IActionResult> UpdatePassword(int id, [FromBody] UpdatePasswordDTO dto)
+        public async Task<IActionResult> UpdateAccountPassword(int id, [FromBody] UpdatePasswordDTO dto)
         {
             var claims = new ClaimsGetter(User);
-            var result = await accountUpdateAuthService.UpdatePasswordAsync(id, dto, claims);
+            var result = await accountUpdateAuthService.UpdateAccountPasswordAsync(id, dto, claims);
 
             if (!result.Success)
                 return BadRequest(result.Message);
@@ -111,10 +111,10 @@ namespace InventorySystemBackend.Controllers
         }
 
         [HttpPatch("reset/password/{id:int}")]
-        public async Task<IActionResult> ResetPassword(int id)
+        public async Task<IActionResult> ResetAccountPassword(int id)
         {
             var claims = new ClaimsGetter(User);
-            var result = await accountUpdateAuthService.ResetPasswordAsync(id, claims);
+            var result = await accountUpdateAuthService.ResetAccountPasswordAsync(id, claims);
 
             if (!result.Success)
                 return BadRequest(result.Message);

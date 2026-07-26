@@ -69,7 +69,7 @@ namespace InventorySystemBackend.Services.EmployeeServices
             }
         }
 
-        public async Task<ServiceResult> UpdatePasswordAsync(int id, UpdatePasswordDTO dto, ClaimsGetter claims)
+        public async Task<ServiceResult> UpdateAccountPasswordAsync(int id, UpdatePasswordDTO dto, ClaimsGetter claims)
         {
             using var transaction = await dbContext.Database.BeginTransactionAsync();
             try
@@ -108,7 +108,7 @@ namespace InventorySystemBackend.Services.EmployeeServices
             }
         }
 
-        public async Task<ServiceResult> ResetPasswordAsync(int id, ClaimsGetter claims)
+        public async Task<ServiceResult> ResetAccountPasswordAsync(int id, ClaimsGetter claims)
         {
             using var transaction = await dbContext.Database.BeginTransactionAsync();
             try

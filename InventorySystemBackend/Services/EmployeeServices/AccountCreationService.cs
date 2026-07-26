@@ -17,7 +17,7 @@ namespace InventorySystemBackend.Services.EmployeeServices
             this.configuration = configuration;
         }
 
-        public async Task<ServiceResult> AddProfileAsync(AddEmployeeDTO dto, ClaimsGetter claims)
+        public async Task<ServiceResult> AddNewAccountAsync(AddEmployeeDTO dto, ClaimsGetter claims)
         {
             using var transaction = await dbContext.Database.BeginTransactionAsync();
             try
