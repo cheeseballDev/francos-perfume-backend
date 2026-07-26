@@ -34,24 +34,19 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 if (branch == null)
                     return ServiceResult.Fail("Branch not found");
 
-                // Map standard data
                 employee.BranchId = dto.BranchId;
                 employee.ContactNumber = dto.ContactNumber;
                 employee.Address = dto.Address;
                 employee.EmployeeShift = dto.EmployeeShift;
                 employee.EmployeeImageUrl = dto.EmployeeImageUrl;
-
-                // Map the newly added physical database columns
                 employee.FirstName = dto.FirstName;
                 employee.LastName = dto.LastName;
                 employee.MiddleName = dto.MiddleName;
                 employee.BranchDisplayId = branch.BranchDisplayId ?? string.Empty;
 
-                // Format the legacy full name string safely (guard against nulls)
                 var firstTrim = dto.FirstName?.Trim() ?? string.Empty;
                 var lastTrim = dto.LastName?.Trim() ?? string.Empty;
                 var middleTrim = string.IsNullOrWhiteSpace(dto.MiddleName) ? string.Empty : " " + (dto.MiddleName?.Trim() ?? string.Empty);
-                employee.EmployeeFullName = $"{firstTrim}{middleTrim} {lastTrim}".Trim();
 
                 await dbContext.SaveChangesAsync();
                 await transaction.CommitAsync();
@@ -59,7 +54,7 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 return ServiceResult.Ok(new
                 {
                     employee.EmployeeDisplayId,
-                    employee.EmployeeFullName,
+                    FullName = $"{employee.FirstName} {employee.MiddleName} {employee.LastName}".Replace("  ", " ").Trim(),
                 });
             }
             catch (Exception ex)

@@ -31,7 +31,9 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             if (!string.IsNullOrEmpty(filter.Search))
             {
                 query = query.Where(i =>
-                    EF.Functions.Like(i.EmployeeFullName, $"%{filter.Search}%") ||
+                    EF.Functions.Like(i.FirstName, $"%{filter.Search}%") || 
+                    EF.Functions.Like(i.MiddleName, $"%{filter.Search}%") ||
+                    EF.Functions.Like(i.LastName, $"%{filter.Search}%") ||
                     EF.Functions.Like(i.EmployeeAuths.Email, $"%{filter.Search}%") ||
                     EF.Functions.Like(i.EmployeeDisplayId, $"%{filter.Search}%"));
             }
@@ -78,14 +80,11 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 EmployeeDisplayId = e.EmployeeDisplayId ?? string.Empty,
                 BranchId = e.BranchId,
                 BranchDisplayId = e.Branch?.BranchDisplayId ?? string.Empty,
-                EmployeeFullName = e.EmployeeFullName,
                 ContactNumber = e.ContactNumber,
                 Address = e.Address,
                 EmployeeShift = e.EmployeeShift,
                 AccountCreated = e.AccountCreated,
                 EmployeeImageUrl = e.EmployeeImageUrl,
-
-                // MAPPED NEW COLUMNS
                 FirstName = e.FirstName,
                 LastName = e.LastName,
                 MiddleName = e.MiddleName,
@@ -115,14 +114,11 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     EmployeeDisplayId = i.EmployeeDisplayId ?? string.Empty,
                     BranchId = i.BranchId,
                     BranchDisplayId = i.Branch != null ? i.Branch.BranchDisplayId : string.Empty,
-                    EmployeeFullName = i.EmployeeFullName,
                     ContactNumber = i.ContactNumber,
                     Address = i.Address,
                     EmployeeShift = i.EmployeeShift,
                     AccountCreated = i.AccountCreated,
                     EmployeeImageUrl = i.EmployeeImageUrl,
-
-                    // MAPPED NEW COLUMNS
                     FirstName = i.FirstName,
                     LastName = i.LastName,
                     MiddleName = i.MiddleName,

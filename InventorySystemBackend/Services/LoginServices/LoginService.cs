@@ -30,15 +30,8 @@ namespace InventorySystemBackend.Services.LoginServices
 
         public async Task<LoginResponseModel?> Login(LoginDTO login)
         {
-            Console.WriteLine("\n--- LOGIN DIAGNOSTIC START ---");
-            Console.WriteLine($"Email received from React: '{login.Email}'");
-            Console.WriteLine($"Password received from React: '{login.Password}'");
-
             if (string.IsNullOrWhiteSpace(login.Email) || string.IsNullOrWhiteSpace(login.Password))
-            {
-                Console.WriteLine("REJECTED: The frontend sent a blank email or password.");
                 return null;
-            }
 
             var normalizedEmail = login.Email.Trim().ToLower();
 
@@ -46,45 +39,31 @@ namespace InventorySystemBackend.Services.LoginServices
                 .FirstOrDefaultAsync(x => x.Email != null && x.Email.ToLower() == normalizedEmail);
 
             if (account == null)
-            {
-                Console.WriteLine($"REJECTED: Could not find any account in the database with the email '{normalizedEmail}'.");
                 return null;
-            }
 
             if (account.AccountStatus == "archived")
-            {
-                Console.WriteLine("REJECTED: Account is archived.");
                 return null;
-            }
 
             var hasher = new PasswordHasher<object>();
             var phUser = new object();
 
             if (string.IsNullOrEmpty(account.PasswordHash))
-            {
-                Console.WriteLine("REJECTED: Account password hash is missing.");
                 return null;
-            }
-
+          
             var result = hasher.VerifyHashedPassword(phUser, account.PasswordHash, login.Password);
 
             if (result == PasswordVerificationResult.Failed)
-            {
-                Console.WriteLine("REJECTED: The email was found, but the password hash in the database does not match the password provided.");
+
                 return null;
-            }
 
             var employee = await dbContext.EmployeeProfiles
                 .Include(x => x.Branch)
                 .FirstOrDefaultAsync(x => x.EmployeeId == account.EmployeeId);
 
             if (employee == null)
-            {
-                Console.WriteLine("REJECTED: Auth record exists, but the Employee Profile is missing.");
                 return null;
-            }
 
-            Console.WriteLine("SUCCESS: Credentials verified. Processing login...");
+
 
             if (account.PasswordStatus == "temporary")
             {
@@ -97,9 +76,6 @@ namespace InventorySystemBackend.Services.LoginServices
             }
 
             var token = jwtGenerationService.GenerateJWT(account, employee);
-
-            Console.WriteLine("--- LOGIN DIAGNOSTIC END ---\n");
-
             return new LoginResponseModel
             {
                 EmployeeId = employee.EmployeeId,
