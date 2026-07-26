@@ -38,7 +38,7 @@ namespace InventorySystemBackend.Controllers
             this.configuration = configuration;
         }
 
-        [HttpGet("")]
+        [HttpGet("displayAccounts")]
         public async Task<IActionResult> DisplayAccounts([FromQuery] AccountFilterDTO filter)
         {
             var claims = new ClaimsGetter(User);
@@ -50,8 +50,8 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpGet("/{id}")]
-        public async Task<IActionResult> DisplayOneAccount(int id)
+        [HttpGet("accountDetails/{id}")]
+        public async Task<IActionResult> AccountDetails(int id)
         {
             var result = await accountListDisplayService.DisplayAccountById(id);
 
@@ -62,7 +62,7 @@ namespace InventorySystemBackend.Controllers
         }
 
         [AllowAnonymous]
-        [HttpPost("")]
+        [HttpPost("addAccount")]
         public async Task<IActionResult> AddAccount(AddEmployeeDTO dto)
         {
             var claims = new ClaimsGetter(User);

@@ -18,7 +18,7 @@ namespace InventorySystemBackend.Controllers
             this.auditLogDisplayService = auditLogDisplayService;
         }
 
-        [HttpGet("")]
+        [HttpGet("displayAuditLogs")]
         public async Task<IActionResult> DisplayAuditLogs([FromQuery] AuditLogFilterDTO filter)
         {
             var result = await auditLogDisplayService.DisplayAuditLog(filter);
@@ -27,7 +27,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpGet("/{id:int}")]
+        [HttpGet("auditLogDetails/{id:int}")]
         public async Task<IActionResult> AuditLogDetails(int id)
         {
             var claims = new ClaimsGetter(User);
