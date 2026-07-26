@@ -38,7 +38,7 @@ namespace InventorySystemBackend.Controllers
             this.configuration = configuration;
         }
 
-        [HttpGet("")]
+        [HttpGet("displayAccounts")]
         public async Task<IActionResult> DisplayAccounts([FromQuery] AccountFilterDTO filter)
         {
             var claims = new ClaimsGetter(User);

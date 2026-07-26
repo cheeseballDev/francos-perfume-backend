@@ -19,8 +19,6 @@ namespace InventorySystemBackend.Models.Entities
         public string? EmployeeDisplayId { get; set; }
 
         public int BranchId { get; set; }
-        public required string EmployeeFullName { get; set; }
-
         public required string ContactNumber { get; set; }
         public required string Address { get; set; }
 

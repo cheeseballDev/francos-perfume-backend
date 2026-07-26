@@ -27,7 +27,6 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 var user = claims.EmployeeDisplayId;
                 var userBranch = claims.BranchDisplayId;
 
-                // FIXED: Only search by employee_id, never by auth_id primary key
                 var auth = await dbContext.EmployeeAuths
                     .Include(a => a.Employee)
                     .FirstOrDefaultAsync(x => x.EmployeeId == id);
@@ -123,10 +122,7 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 if (auth == null)
                     return ServiceResult.Fail("Account not found");
 
-                // HARDCODED PASSWORD FIX
-                // Bypasses appsettings.json to guarantee the correct string is hashed
-                var tempPassword = "ZFranco123!";
-
+                var tempPassword = configuration["DefaultPassword:Password"];
                 var hasher = new PasswordHasher<object>();
                 var phUser = new object();
                 var hashedPassword = hasher.HashPassword(phUser, tempPassword);

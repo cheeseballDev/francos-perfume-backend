@@ -34,9 +34,7 @@ namespace InventorySystemBackend.Services.EmployeeServices
                     .FirstOrDefaultAsync(b => b.BranchId == dto.BranchId);
 
                 if (branch == null)
-                {
                     return ServiceResult.Fail("Branch not found");
-                }
 
                 var employee = new EmployeeProfiles
                 {
@@ -45,13 +43,10 @@ namespace InventorySystemBackend.Services.EmployeeServices
                     Address = dto.Address,
                     EmployeeShift = dto.EmployeeShift,
                     EmployeeImageUrl = dto.EmployeeImageUrl,
-                    EmployeeFullName = $"{dto.FirstName.Trim()} {dto.MiddleName?.Trim()} {dto.LastName.Trim()}".Replace("  ", " "),
-
-                    // --- ADD THESE EXACT LINES ---
                     FirstName = dto.FirstName,
                     LastName = dto.LastName,
                     MiddleName = dto.MiddleName,
-                    BranchDisplayId = branch.BranchDisplayId // Assuming you queried 'branch' above this
+                    BranchDisplayId = branch.BranchDisplayId
                 };
 
                 dbContext.EmployeeProfiles.Add(employee);
@@ -95,7 +90,7 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 {
                     employee.EmployeeId,
                     employee.EmployeeDisplayId,
-                    employee.EmployeeFullName
+                    FullName = $"{employee.FirstName} {employee.MiddleName} {employee.LastName}".Replace("  ", " ").Trim(),
                 });
             }
             catch (Exception ex)
