@@ -40,7 +40,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             var data = transactions.Select(i => new DisplayTransactionDTO
             {
                 SalesOrderId = i.SalesOrderDisplayId ?? "Unknown",
-                ProcessedBy = i.Employee?.EmployeeFullName ?? "Unknown",
+                ProcessedBy = i.Employee?.LastName ?? "Unknown",
                 TransactionDate = i.SalesTimestamp,
                 Amount = i.TotalAmount,
                 DiscountName = i.Payments.FirstOrDefault()?.DiscountName ?? "N/A",
@@ -72,7 +72,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             {
                 query = query.Where(i =>
                     EF.Functions.Like(i.SalesOrderDisplayId, $"%{filter.Search}%") ||
-                    EF.Functions.Like(i.Employee.EmployeeFullName, $"%{filter.Search}%"));
+                    EF.Functions.Like(String.Concat(i.Employee.LastName, ", ", i.Employee.LastName), $"%{filter.Search}%"));
             }
 
             if (filter.FromDate.HasValue)
@@ -102,7 +102,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             var data = transactions.Select(i => new DisplayTransactionDTO
             {
                 SalesOrderId = i.SalesOrderDisplayId ?? "Unknown",
-                ProcessedBy = i.Employee?.EmployeeFullName ?? "Unknown",
+                ProcessedBy = String.Concat(i.Employee.LastName, ", ", i.Employee.LastName) ?? "Unknown",
                 TransactionDate = i.SalesTimestamp,
                 Amount = i.TotalAmount,
                 PaymentMethod = dbContext.Payments

@@ -22,6 +22,6 @@ namespace InventorySystemBackend.Models.Entities
         public required string PasswordStatus { get; set; }
         public required string AccountStatus { get; set; }
         [ForeignKey("EmployeeId")]
-        public EmployeeProfiles? Employee { get; set; }
+        public AccountProfiles? Employee { get; set; }
     }
 }

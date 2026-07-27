@@ -14,7 +14,7 @@ namespace InventorySystemBackend.Services.LoginServices
             this.configuration = configuration;
         }
 
-        public string GenerateJWT(EmployeeAuths account, EmployeeProfiles employee)
+        public string GenerateJWT(EmployeeAuths account, AccountProfiles employee)
         {
             var claims = new List<Claim>
             {
@@ -24,7 +24,7 @@ namespace InventorySystemBackend.Services.LoginServices
                 new Claim("branch_display_id", employee.Branch?.BranchDisplayId ?? string.Empty),
                 new Claim("employee_id", employee.EmployeeId.ToString()),
                 new Claim("employee_display_id", employee.EmployeeDisplayId ?? string.Empty),
-                new Claim("employee_name", employee.EmployeeFullName ?? string.Empty)
+                new Claim("employee_name", String.Concat(employee.LastName, ", ", employee.LastName) ?? string.Empty)
             };
 
             var key = new SymmetricSecurityKey(

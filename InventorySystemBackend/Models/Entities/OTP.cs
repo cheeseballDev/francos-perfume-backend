@@ -14,6 +14,6 @@ namespace InventorySystemBackend.Models.Entities
         public bool IsUsed { get; set; } = false;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         [ForeignKey("EmployeeId")]
-        public EmployeeProfiles? Employee { get; set; }
+        public AccountProfiles? Employee { get; set; }
     }
 }

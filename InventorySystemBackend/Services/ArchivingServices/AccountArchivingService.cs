@@ -42,7 +42,7 @@ namespace InventorySystemBackend.Services.ArchivingServices
                 {
                     EmployeeId = auth.Employee.EmployeeId,
                     EmployeeDisplayId = auth.Employee.EmployeeDisplayId,
-                    EmployeeName = auth.Employee.EmployeeFullName,
+                    EmployeeName = String.Concat(auth.Employee.LastName, ", ", auth.Employee.FirstName),
                     Email = auth.Email,
                     EmployeeRole = auth.EmployeeRole,
                     BranchId = auth.Employee.BranchId,

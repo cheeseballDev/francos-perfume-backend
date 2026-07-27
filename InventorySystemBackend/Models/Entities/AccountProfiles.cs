@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace InventorySystemBackend.Models.Entities
 {
     [Table("employee_profile")]
-    public class EmployeeProfiles
+    public class AccountProfiles
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]

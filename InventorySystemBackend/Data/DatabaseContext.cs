@@ -29,13 +29,13 @@ namespace InventorySystemBackend.Data
             modelBuilder.Entity<Inventory>()
                 .HasKey(i => new { i.ProductId, i.BranchId });
 
-            modelBuilder.Entity<EmployeeProfiles>()
+            modelBuilder.Entity<AccountProfiles>()
                 .HasOne(e => e.EmployeeAuths)
                 .WithOne(ea => ea.Employee)
                 .HasForeignKey<EmployeeAuths>(ea => ea.EmployeeId);
         }
 
-        public DbSet<EmployeeProfiles> EmployeeProfiles { get; set; }
+        public DbSet<AccountProfiles> EmployeeProfiles { get; set; }
         public DbSet<EmployeeAuths> EmployeeAuths { get; set; }        
         public DbSet<Branches> Branches { get; set; }
         public DbSet<Products> Products { get; set; }

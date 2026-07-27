@@ -34,7 +34,7 @@ namespace InventorySystemBackend.Models.Entities
         public virtual Branches? ToBranch { get; set; }
 
         [ForeignKey("EmployeeId")]
-        public virtual EmployeeProfiles? Employee { get; set; }
+        public virtual AccountProfiles? Employee { get; set; }
 
         public virtual ICollection<RequestItems> RequestItems { get; set; } = new List<RequestItems>();
         public virtual ICollection<RequestApprovals> RequestApprovals { get; set; } = new List<RequestApprovals>();

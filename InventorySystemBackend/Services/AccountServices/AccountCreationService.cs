@@ -36,7 +36,7 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 if (branch == null)
                     return ServiceResult.Fail("Branch not found");
 
-                var employee = new EmployeeProfiles
+                var employee = new AccountProfiles
                 {
                     BranchId = dto.BranchId,
                     ContactNumber = dto.ContactNumber,
