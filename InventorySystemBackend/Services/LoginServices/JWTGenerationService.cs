@@ -22,9 +22,10 @@ namespace InventorySystemBackend.Services.LoginServices
                 new Claim(ClaimTypes.Role, account.EmployeeRole ?? string.Empty),
                 new Claim("branch_id", employee.BranchId.ToString()),
                 new Claim("branch_display_id", employee.Branch?.BranchDisplayId ?? string.Empty),
+                new Claim("branch_location", employee.Branch?.BranchLocation ?? string.Empty),
                 new Claim("employee_id", employee.EmployeeId.ToString()),
                 new Claim("employee_display_id", employee.EmployeeDisplayId ?? string.Empty),
-                new Claim("employee_name", String.Concat(employee.LastName, ", ", employee.LastName) ?? string.Empty)
+                new Claim("employee_name", String.Concat(employee.LastName, ", ", employee.FirstName) ?? string.Empty)
             };
 
             var key = new SymmetricSecurityKey(

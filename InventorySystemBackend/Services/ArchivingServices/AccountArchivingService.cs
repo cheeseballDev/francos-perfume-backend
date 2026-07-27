@@ -46,7 +46,7 @@ namespace InventorySystemBackend.Services.ArchivingServices
                     Email = auth.Email,
                     EmployeeRole = auth.EmployeeRole,
                     BranchId = auth.Employee.BranchId,
-                    BranchAddress = auth.Employee.Branch.BranchLocation,
+                    BranchLocation = auth.Employee.Branch.BranchLocation,
                     ArchivedBy = archivedBy,
                     DateArchived = DateTime.UtcNow
                 };
@@ -57,7 +57,7 @@ namespace InventorySystemBackend.Services.ArchivingServices
                 var audit = new AuditLogs
                 {
                     EmployeeDisplayId = profile.EmployeeDisplayId,
-                    BranchDisplayId = profile.Branch.BranchDisplayId,
+                    BranchLocation = profile.Branch.BranchLocation,
                     LogAction = $"Archived account ({auth.Employee.EmployeeDisplayId})",
                     LogModule = "Employee Management",
                     LogTimestamp = DateTime.UtcNow
@@ -100,7 +100,7 @@ namespace InventorySystemBackend.Services.ArchivingServices
                 var audit = new AuditLogs
                 {
                     EmployeeDisplayId = profile.EmployeeDisplayId,
-                    BranchDisplayId = profile.Branch.BranchDisplayId,
+                    BranchLocation = profile.Branch.BranchLocation,
                     LogAction = $"Restored account ({auth.Employee.EmployeeDisplayId})",
                     LogModule = "Employee Management",
                     LogTimestamp = DateTime.UtcNow

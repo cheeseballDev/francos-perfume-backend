@@ -21,7 +21,7 @@ namespace InventorySystemBackend.Services.DiscountServices
             try
             {
                 var user = claims.EmployeeDisplayId;
-                var userBranch = claims.BranchDisplayId;
+                var userBranch = claims.BranchLocation;
 
                 if (dto.DiscountAmount < 0 || dto.DiscountPercent < 0)
                     return ServiceResult.Fail("Discount cannot be set to negative.");
@@ -48,7 +48,7 @@ namespace InventorySystemBackend.Services.DiscountServices
                 var audit = new AuditLogs
                 {
                     EmployeeDisplayId = user,
-                    BranchDisplayId = userBranch,
+                    BranchLocation = userBranch,
                     LogAction = $"Added a new discount ({dto.DiscountName})",
                     LogModule = "Discount Management",
                     LogTimestamp = DateTime.UtcNow

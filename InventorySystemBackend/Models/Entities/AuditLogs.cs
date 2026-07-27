@@ -13,7 +13,7 @@ namespace InventorySystemBackend.Models.Entities
         public string? LogDisplayId { get; set; }
 
         public string? EmployeeDisplayId { get; set; }
-        public string? BranchDisplayId { get; set; }
+        public string? BranchLocation { get; set; }
 
         public required string LogAction { get; set; }
         public required string LogModule { get; set; }

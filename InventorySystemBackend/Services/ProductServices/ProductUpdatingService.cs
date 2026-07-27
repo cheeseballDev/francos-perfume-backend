@@ -22,7 +22,7 @@ namespace InventorySystemBackend.Services.ProductServices
             {
                 var role = claims.Role;
                 var user = claims.EmployeeDisplayId;
-                var userBranch = claims.BranchDisplayId;
+                var userBranch = claims.BranchLocation;
                 var products = await dbContext.Products.FindAsync(id);
 
                 if (products == null)
@@ -41,7 +41,7 @@ namespace InventorySystemBackend.Services.ProductServices
                 var audit = new AuditLogs
                 {
                     EmployeeDisplayId = user,
-                    BranchDisplayId = userBranch,
+                    BranchLocation = userBranch,
                     LogAction = $"Updated product ({products.ProductDisplayId})",
                     LogModule = "Product Management",
                     LogTimestamp = DateTime.UtcNow

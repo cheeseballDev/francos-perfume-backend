@@ -6,7 +6,7 @@
         public string? AccountArchiveDisplayId { get; set; }
         public string EmployeeDisplayId { get; set; }
         public int BranchId { get; set; }
-        public string BranchAddress { get; set; }
+        public string BranchLocation { get; set; }
         public string Email { get; set; }
         public string EmployeeRole { get; set; }
         public string ArchivedBy { get; set; }

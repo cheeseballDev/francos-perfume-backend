@@ -38,7 +38,7 @@ public class POSService
             int employeeId = Convert.ToInt32(claims.EmployeeId);
             int branchId = Convert.ToInt32(claims.BranchId);
             string employeeDisplayId = claims.EmployeeDisplayId;
-            string branchDisplayId = claims.BranchDisplayId;
+            string branchLocation = claims.BranchLocation;
             string employeeName = claims.EmployeeName;
 
             var order = new SalesOrder
@@ -95,7 +95,7 @@ public class POSService
                 Change = payment.ChangeAmount,
                 VatableSales = vatableSales,
                 VatAmount = vatAmount,
-                Branch = branchDisplayId,
+                Branch = branchLocation,
                 TransactionId = payment.PaymentDisplayId,
                 EmployeeId = employeeDisplayId,
                 EmployeeName = employeeName

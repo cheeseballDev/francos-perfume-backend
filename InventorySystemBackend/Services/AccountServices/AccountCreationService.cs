@@ -24,7 +24,7 @@ namespace InventorySystemBackend.Services.EmployeeServices
             {
                 var role = claims.Role;
                 var user = claims.EmployeeDisplayId;
-                var userBranch = claims.BranchDisplayId;
+                var userBranch = claims.BranchLocation;
 
 
                 if (await dbContext.EmployeeAuths.AnyAsync(x => x.Email == dto.Email))
@@ -76,7 +76,7 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 var audit = new AuditLogs
                 {
                     EmployeeDisplayId = user,
-                    BranchDisplayId = userBranch,
+                    BranchLocation = userBranch,
                     LogAction = $"Added account ({newEmployee})",
                     LogModule = "Employee Management",
                     LogTimestamp = DateTime.UtcNow

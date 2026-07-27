@@ -25,7 +25,7 @@ namespace InventorySystemBackend.Services.EmployeeServices
             try
             {
                 var user = claims.EmployeeDisplayId;
-                var userBranch = claims.BranchDisplayId;
+                var userBranch = claims.BranchLocation;
 
                 var auth = await dbContext.EmployeeAuths
                     .Include(a => a.Employee)
@@ -43,7 +43,7 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 var audit = new AuditLogs
                 {
                     EmployeeDisplayId = user,
-                    BranchDisplayId = userBranch,
+                    BranchLocation = userBranch,
                     LogAction = $"Updated account authentication ({(auth.Employee != null ? auth.Employee.EmployeeDisplayId : "Unknown")})",
                     LogModule = "Employee Management",
                     LogTimestamp = DateTime.UtcNow
@@ -88,7 +88,7 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 var audit = new AuditLogs
                 {
                     EmployeeDisplayId = claims.EmployeeDisplayId,
-                    BranchDisplayId = claims.BranchDisplayId,
+                    BranchLocation = claims.BranchLocation,
                     LogAction = $"Updated custom password for ({auth.Employee.EmployeeDisplayId})",
                     LogModule = "Employee Management",
                     LogTimestamp = DateTime.UtcNow
@@ -114,7 +114,7 @@ namespace InventorySystemBackend.Services.EmployeeServices
             {
                 var role = claims.Role;
                 var user = claims.EmployeeDisplayId;
-                var userBranch = claims.BranchDisplayId;
+                var userBranch = claims.BranchLocation;
                 var auth = await dbContext.EmployeeAuths
                     .Include(a => a.Employee)
                     .FirstOrDefaultAsync(x => x.EmployeeId == id);
@@ -135,7 +135,7 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 var audit = new AuditLogs
                 {
                     EmployeeDisplayId = user,
-                    BranchDisplayId = userBranch,
+                    BranchLocation = userBranch,
                     LogAction = $"Reset password for ({auth.Employee.EmployeeDisplayId})",
                     LogModule = "Employee Management",
                     LogTimestamp = DateTime.UtcNow
@@ -160,7 +160,7 @@ namespace InventorySystemBackend.Services.EmployeeServices
             {
                 var role = claims.Role;
                 var user = claims.EmployeeDisplayId;
-                var userBranch = claims.BranchDisplayId;
+                var userBranch = claims.BranchLocation;
                 var auth = await dbContext.EmployeeAuths
                     .Include(a => a.Employee)
                     .FirstOrDefaultAsync(x => x.EmployeeId == id);
@@ -175,7 +175,7 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 var audit = new AuditLogs
                 {
                     EmployeeDisplayId = user,
-                    BranchDisplayId = userBranch,
+                    BranchLocation = userBranch,
                     LogAction = $"Deactivated account ({auth.Employee.EmployeeDisplayId})",
                     LogModule = "Employee Management",
                     LogTimestamp = DateTime.UtcNow

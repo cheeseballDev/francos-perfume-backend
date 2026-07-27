@@ -59,7 +59,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     LogId = a.LogId,
                     LogDisplayId = a.LogDisplayId,
                     EmployeeDisplayId = a.EmployeeDisplayId,
-                    BranchDisplayId = a.BranchDisplayId,
+                    BranchLocation = a.BranchLocation,
                     LogAction = a.LogAction,
                     LogModule = a.LogModule,
                     LogTimestamp = a.LogTimestamp
@@ -85,7 +85,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     LogId = a.LogId,
                     LogDisplayId = a.LogDisplayId,
                     EmployeeDisplayId = a.EmployeeDisplayId,
-                    BranchDisplayId = a.BranchDisplayId,
+                    BranchLocation = a.BranchLocation,
                     LogAction = a.LogAction,
                     LogModule = a.LogModule,
                     LogTimestamp = a.LogTimestamp

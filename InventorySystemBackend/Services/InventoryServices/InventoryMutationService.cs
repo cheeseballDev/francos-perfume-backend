@@ -47,7 +47,7 @@ namespace InventorySystemBackend.Services.InventoryServices
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
                     EmployeeDisplayId = claims.EmployeeDisplayId,
-                    BranchDisplayId = claims.BranchDisplayId,
+                    BranchLocation = claims.BranchLocation,
                     LogAction = $"Updated batch ({batchId} for product ({dto.ProductId}) - Reason: {dto.Reason}",
                     LogModule = "Inventory Management",
                     LogTimestamp = DateTime.UtcNow
@@ -71,7 +71,7 @@ namespace InventorySystemBackend.Services.InventoryServices
             {
                 var branch_id = int.Parse(claims.BranchId);
                 var user = claims.EmployeeDisplayId;
-                var userBranch = claims.BranchDisplayId;
+                var userBranch = claims.BranchLocation;
 
                 var existingInventory = await dbContext.Inventories
                     .FirstOrDefaultAsync(i =>
@@ -101,7 +101,7 @@ namespace InventorySystemBackend.Services.InventoryServices
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
                     EmployeeDisplayId = user,
-                    BranchDisplayId = userBranch,
+                    BranchLocation = userBranch,
                     LogAction = $"Added to inventory ({product.ProductDisplayId})",
                     LogModule = "Inventory Management",
                     LogTimestamp = DateTime.UtcNow

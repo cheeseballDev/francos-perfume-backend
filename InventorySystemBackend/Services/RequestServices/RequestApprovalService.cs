@@ -91,7 +91,7 @@ namespace InventorySystemBackend.Services.RequestServices
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
                     EmployeeDisplayId = claims.EmployeeDisplayId,
-                    BranchDisplayId = claims.BranchDisplayId,
+                    BranchLocation = claims.BranchLocation,
                     LogAction = $"Approved Request {request.RequestDisplayId}",
                     LogModule = "Request Approval",
                     LogTimestamp = DateTime.UtcNow
@@ -231,7 +231,7 @@ namespace InventorySystemBackend.Services.RequestServices
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
                     EmployeeDisplayId = claims.EmployeeDisplayId,
-                    BranchDisplayId = claims.BranchDisplayId,
+                    BranchLocation = claims.BranchLocation,
                     LogAction = $"Rejected Request {request.RequestDisplayId}",
                     LogModule = "Request Approval",
                     LogTimestamp = DateTime.UtcNow

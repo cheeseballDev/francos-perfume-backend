@@ -29,15 +29,29 @@ namespace InventorySystemBackend.Services
             get
             {
                 if (Role == "admin")
-                    return "admin";
+                    return "Admin";
 
                 if(Role == "owner")
-                    return "owner";
+                    return "Owner";
 
                 return user.FindFirst("branch_display_id")?.Value
                     ?? throw new UnauthorizedAccessException("Branch display ID missing");
             }
         }
+
+        public string BranchLocation
+        {
+            get
+            {
+                if (Role == "admin")
+                    return "Admin";
+                if (Role == "owner")
+                    return "Owner";
+                return user.FindFirst("branch_location")?.Value
+                    ?? throw new UnauthorizedAccessException("Branch location missing");
+            }
+        }
+
 
         public string EmployeeName =>
             user.FindFirst("employee_name")?.Value

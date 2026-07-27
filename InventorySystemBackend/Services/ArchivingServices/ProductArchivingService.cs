@@ -61,7 +61,7 @@ namespace InventorySystemBackend.Services.ArchivingServices
                 var audit = new AuditLogs
                 {
                     EmployeeDisplayId = profile.EmployeeDisplayId,
-                    BranchDisplayId = profile.Branch.BranchDisplayId,
+                    BranchLocation = profile.Branch.BranchLocation,
                     LogAction = $"Archived product ({product.ProductDisplayId})",
                     LogModule = "Product Management",
                     LogTimestamp = DateTime.UtcNow
@@ -102,7 +102,7 @@ namespace InventorySystemBackend.Services.ArchivingServices
                 var audit = new AuditLogs
                 {
                     EmployeeDisplayId = profile.EmployeeDisplayId,
-                    BranchDisplayId = profile.Branch.BranchDisplayId,
+                    BranchLocation = profile.Branch.BranchLocation,
                     LogAction = $"Restored product ({product.ProductDisplayId})",
                     LogModule = "Product Management",
                     LogTimestamp = DateTime.UtcNow

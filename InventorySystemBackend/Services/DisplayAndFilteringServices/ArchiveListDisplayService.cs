@@ -62,7 +62,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     AccountArchiveId = a.AccountArchiveId,
                     AccountArchiveDisplayId = a.AccountArchiveDisplayId,
                     EmployeeDisplayId = a.EmployeeDisplayId ?? string.Empty,
-                    BranchAddress = a.BranchAddress ?? string.Empty,
+                    BranchLocation = a.BranchLocation ?? string.Empty,
                     Email = a.Email ?? string.Empty,
                     EmployeeRole = a.EmployeeRole ?? string.Empty,
                     ArchivedBy = a.ArchivedBy ?? string.Empty,

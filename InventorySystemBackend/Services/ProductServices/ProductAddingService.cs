@@ -23,7 +23,7 @@ namespace InventorySystemBackend.Services.ProductServices
                 var role = claims.Role;
                 var user = claims.EmployeeDisplayId;
                 var userBranch = claims.BranchId;
-                var userBranchDisplayId = claims.BranchDisplayId;
+                var userBranchLocation = claims.BranchLocation;
 
                 var products = new Products
                 {
@@ -54,7 +54,7 @@ namespace InventorySystemBackend.Services.ProductServices
                 var audit = new AuditLogs
                 {
                     EmployeeDisplayId = user,
-                    BranchDisplayId = userBranchDisplayId,
+                    BranchLocation = userBranchLocation,
                     LogAction = $"Added product ({products.ProductDisplayId})",
                     LogModule = "Product Management",
                     LogTimestamp = DateTime.UtcNow

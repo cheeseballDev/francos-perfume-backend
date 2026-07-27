@@ -113,7 +113,7 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
                     EmployeeDisplayId = claims.EmployeeDisplayId,
-                    BranchDisplayId = claims.BranchDisplayId,
+                    BranchLocation = claims.BranchLocation,
                     LogAction = $"Dispatched Delivery {delivery.DeliveryDisplayId}",
                     LogModule = "Delivery",
                     LogTimestamp = DateTime.UtcNow
