@@ -150,5 +150,27 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             };
             return ServiceResult.Ok(result);
         }
+
+        public async Task<ServiceResult> DeliveryFilters()
+        {
+            var fromBranches = await dbContext.Deliveries
+                .Select(d => d.FromBranch)
+                .Distinct()
+                .ToListAsync();
+            var toBranches = await dbContext.Deliveries
+                .Select(d => d.ToBranch)
+                .Distinct()
+                .ToListAsync();
+            var status = await dbContext.Deliveries
+                .Select(d => d.DeliveryStatus)
+                .Distinct()
+                .ToListAsync();
+            return ServiceResult.Ok(new
+            {
+                FromBranches = fromBranches,
+                ToBranches = toBranches,
+                Status = status
+            });
+        }
     }
 }

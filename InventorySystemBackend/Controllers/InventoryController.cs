@@ -5,6 +5,7 @@ using InventorySystemBackend.Services;
 using InventorySystemBackend.Services.DisplayAndFilteringServices;
 using InventorySystemBackend.Services.InventoryServices;
 using InventorySystemBackend.Services.ProductServices;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace InventorySystemBackend.Controllers
@@ -75,7 +76,7 @@ namespace InventorySystemBackend.Controllers
         }
 
 
-        [HttpPost("")]
+        [HttpPost("addInventory")]
         public async Task<IActionResult> AddNewInventory(AddInventoryDTO dto)
         {
             var claims = new ClaimsGetter(User);
@@ -84,6 +85,16 @@ namespace InventorySystemBackend.Controllers
             if (!result.Success)
                 return BadRequest(new { message = result.Message });
             return Ok(new { message = result.Message } );
+        }
+
+        [AllowAnonymous]
+        [HttpGet("inventoryFilters")]
+        public async Task<IActionResult> GetInventoryFilters()
+        {
+            var result = await inventoryListDisplayService.InventoryFilters();
+            if (!result.Success)
+                return NotFound(new { message = result.Message });
+            return Ok(result.Data);
         }
     }
 }

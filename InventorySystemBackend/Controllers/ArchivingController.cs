@@ -3,6 +3,7 @@ using InventorySystemBackend.DTOs.FilterDTOs;
 using InventorySystemBackend.Services;
 using InventorySystemBackend.Services.ArchivingServices;
 using InventorySystemBackend.Services.DisplayAndFilteringServices;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace InventorySystemBackend.Controllers
@@ -88,6 +89,24 @@ namespace InventorySystemBackend.Controllers
             return Ok(new { message = result.Message });
         }
 
-        
+        [AllowAnonymous]
+        [HttpGet("archiveAccountFilters")]
+        public async Task<IActionResult> ArchiveAccountFilters()
+        {
+            var result = await archiveDisplayService.ArchiveAccountFilters();
+            if (!result.Success)
+                return BadRequest(new { message = result.Message });
+            return Ok(result.Data);
+        }
+
+        [AllowAnonymous]
+        [HttpGet("archiveProductFilters")]
+        public async Task<IActionResult> ArchiveProductFilters()
+        {
+            var result = await archiveDisplayService.ArchiveProductFilters();
+            if (!result.Success)
+                return BadRequest(new { message = result.Message });
+            return Ok(result.Data);
+        }
     }
 }

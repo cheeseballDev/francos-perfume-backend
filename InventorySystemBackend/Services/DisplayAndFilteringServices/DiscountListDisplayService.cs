@@ -92,5 +92,18 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             return ServiceResult.Ok(displayDiscount);
         }
+
+        public async Task<ServiceResult> DiscountFilters()
+        {
+            var discounts = await dbContext.Discounts
+                .Where(d => d.DiscountStatus == "Active")
+                .Select(d => new
+                {
+                    d.DiscountId,
+                    d.DiscountName
+                })
+                .ToListAsync();
+            return ServiceResult.Ok(discounts);
+        }
     }
 }

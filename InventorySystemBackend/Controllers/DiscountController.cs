@@ -62,5 +62,15 @@ namespace InventorySystemBackend.Controllers
 
             return Ok(result.Data);
         }
+
+        [AllowAnonymous]
+        [HttpGet("discountFilters")]
+        public async Task<IActionResult> GetDiscountFilters()
+        {
+            var result = await discountListDisplayService.DiscountFilters();
+            if (!result.Success)
+                return BadRequest(new { message = result.Message });
+            return Ok(result.Data);
+        }
     }
 }

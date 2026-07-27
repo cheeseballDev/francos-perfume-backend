@@ -2,6 +2,7 @@
 using InventorySystemBackend.DTOs.FilterDTOs;
 using InventorySystemBackend.Services;
 using InventorySystemBackend.Services.DisplayAndFilteringServices;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace InventorySystemBackend.Controllers
@@ -36,6 +37,16 @@ namespace InventorySystemBackend.Controllers
             if (!result.Success)
                 return BadRequest(new { message = result.Message });
             return Ok(new { message = result.Message });
+        }
+
+        [AllowAnonymous]
+        [HttpGet("auditLogFilters")]
+        public async Task<IActionResult> AuditLogFilters()
+        {
+            var result = await auditLogDisplayService.AuditLogFilters();
+            if (!result.Success)
+                return BadRequest(new { message = result.Message });
+            return Ok(result.Data);
         }
     }
 }

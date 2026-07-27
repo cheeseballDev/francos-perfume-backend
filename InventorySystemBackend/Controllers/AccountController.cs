@@ -133,5 +133,17 @@ namespace InventorySystemBackend.Controllers
 
             return Ok(result.Data);
         }
+
+        [AllowAnonymous]
+        [HttpGet("accountFilters")]
+        public async Task<IActionResult> AccountFilters()
+        {
+            var result = await accountListDisplayService.AccountFilters();
+
+            if (!result.Success)
+                return BadRequest(result.Message);
+
+            return Ok(result.Data);
+        }
     }
 }

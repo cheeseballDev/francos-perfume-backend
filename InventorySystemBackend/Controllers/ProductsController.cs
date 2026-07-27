@@ -7,6 +7,7 @@ using InventorySystemBackend.Services;
 using InventorySystemBackend.Services.DisplayAndFilteringServices;
 using InventorySystemBackend.Services.EmployeeServices;
 using InventorySystemBackend.Services.ProductServices;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -81,6 +82,16 @@ namespace InventorySystemBackend.Controllers
             if (!result.Success)
                 return NotFound(new { message = result.Message });
 
+            return Ok(result.Data);
+        }
+
+        [AllowAnonymous]
+        [HttpGet("productFilters")]
+        public async Task<IActionResult> ProductFilters()
+        {
+            var result = await productListDisplayService.ProductFilters();
+            if (!result.Success)
+                return BadRequest(result.Message);
             return Ok(result.Data);
         }
     }
