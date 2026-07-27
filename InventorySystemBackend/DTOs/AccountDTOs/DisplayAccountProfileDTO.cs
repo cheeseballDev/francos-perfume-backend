@@ -8,7 +8,7 @@ namespace InventorySystemBackend.DTOs.EmployeeDTOs
         public string? EmployeeDisplayId { get; set; }
         public int BranchId { get; set; }
         public string? BranchDisplayId { get; set; }
-        public string? EmployeeFullName { get; set; }
+        public string? BranchLocation { get; set; }
         public string? ContactNumber { get; set; }
         public string? Address { get; set; }
         public string? EmployeeShift { get; set; }
