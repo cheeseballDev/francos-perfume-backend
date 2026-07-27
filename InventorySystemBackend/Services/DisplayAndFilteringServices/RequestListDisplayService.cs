@@ -181,5 +181,16 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 return ServiceResult.Fail($"Error loading request details: {ex.Message}");
             }
         }
+        public async Task<ServiceResult> RequestFilters()
+        {
+            var statuses = await dbContext.Requests
+                .Select(r => r.RequestStatus)
+                .Distinct()
+                .ToListAsync();
+            return ServiceResult.Ok(new
+            {
+                statuses
+            });
+        }
     }
 }

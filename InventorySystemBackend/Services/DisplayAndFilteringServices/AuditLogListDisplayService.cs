@@ -9,14 +9,14 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
     public class AuditLogListDisplayService
     {
         private readonly DatabaseContext dbContext;
-        
+
         public AuditLogListDisplayService(DatabaseContext dbContext)
         {
             this.dbContext = dbContext;
         }
 
 
-    public async Task<ServiceResult> DisplayAuditLog(AuditLogFilterDTO filter)
+        public async Task<ServiceResult> DisplayAuditLog(AuditLogFilterDTO filter)
         {
             var query = dbContext.AuditLogs.AsQueryable();
 
@@ -96,6 +96,15 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 return ServiceResult.Fail("Audit log not found.");
             }
             return ServiceResult.Ok(auditLog);
+        }
+
+        public async Task<ServiceResult> AuditLogFilters()
+        {
+            var modules = await dbContext.AuditLogs
+                .Select(a => a.LogModule)
+                .Distinct()
+                .ToListAsync();
+            return ServiceResult.Ok(modules);
         }
     }
 }

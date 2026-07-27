@@ -102,5 +102,15 @@ namespace InventorySystemBackend.Controllers
 
             return Ok(result);
         }
+
+        [AllowAnonymous]
+        [HttpGet("requestFilters")]
+        public async Task<IActionResult> RequestFilters()
+        {
+            var result = await requestListDisplayService.RequestFilters();
+            if (!result.Success)
+                return BadRequest(result.Message);
+            return Ok(result.Data);
+        }
     }
 }

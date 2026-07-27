@@ -4,6 +4,7 @@ using InventorySystemBackend.DTOs.FilterDTOs;
 using InventorySystemBackend.Services;
 using InventorySystemBackend.Services.DisplayAndFilteringServices;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace InventorySystemBackend.Controllers
 {
@@ -22,7 +23,7 @@ namespace InventorySystemBackend.Controllers
             this.POSProductListDisplayService = POSProductListDisplayService;
         }
 
-        [HttpPost("")]
+        [HttpPost("checkout")]
         public async Task<IActionResult> Checkout(POSDTO posdto)
         {
             var claims = new ClaimsGetter(User);
@@ -35,7 +36,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpGet("")]
+        [HttpGet("displayProductsPOS")]
         public async Task<IActionResult> DisplayProductsPOS([FromQuery] ProductFilterDTO filter)
         {
             var claims = new ClaimsGetter(User);
@@ -43,6 +44,16 @@ namespace InventorySystemBackend.Controllers
             if (!result.Success)
                 return BadRequest(result.Message);
 
+            return Ok(result.Data);
+        }
+
+        [AllowAnonymous]
+        [HttpGet("POSFilters")]
+        public async Task<IActionResult> POSFilters()
+        {
+            var result = await POSProductListDisplayService.POSFilters();
+            if (!result.Success)
+                return BadRequest(result.Message);
             return Ok(result.Data);
         }
     }

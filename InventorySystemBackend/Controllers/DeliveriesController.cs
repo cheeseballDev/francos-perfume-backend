@@ -6,6 +6,7 @@ using InventorySystemBackend.Models.Entities;
 using InventorySystemBackend.Services;
 using InventorySystemBackend.Services.DeliveryServices;
 using InventorySystemBackend.Services.DisplayAndFilteringServices;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using static System.Net.WebRequestMethods;
@@ -125,5 +126,14 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
+        [AllowAnonymous]
+        [HttpGet("displayDeliveryFilters")]
+        public async Task<IActionResult> DisplayDeliveryFilters()
+        {
+            var result = await deliveryListDisplayService.DeliveryFilters();
+            if(!result.Success)
+                return BadRequest(result.Message);
+            return Ok(result.Data);
+        }
     }
 }

@@ -90,5 +90,23 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 data
             });
         }
+        public async Task<ServiceResult> POSFilters()
+        {
+            var productTypes = await dbContext.Products
+                .Where(p => p.ProductStatus != "archived")
+                .Select(p => p.ProductType)
+                .Distinct()
+                .ToListAsync();
+            var productGenders = await dbContext.Products
+                .Where(p => p.ProductStatus != "archived")
+                .Select(p => p.ProductGender)
+                .Distinct()
+                .ToListAsync();
+            return ServiceResult.Ok(new
+            {
+                ProductTypes = productTypes,
+                ProductGenders = productGenders
+            });
+        }
     }
 }

@@ -125,5 +125,24 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             return ServiceResult.Ok(displayProduct);
         }
+
+        public async Task<ServiceResult> ProductFilters()
+        {
+            var productTypes = await dbContext.Products
+                .Where(p => p.ProductType != null)
+                .Select(p => p.ProductType)
+                .Distinct()
+                .ToListAsync();
+            var productGenders = await dbContext.Products
+                .Where(p => p.ProductGender != null)
+                .Select(p => p.ProductGender)
+                .Distinct()
+                .ToListAsync();
+            return ServiceResult.Ok(new
+            {
+                ProductTypes = productTypes,
+                ProductGenders = productGenders,
+            });
+        }
     }
 }

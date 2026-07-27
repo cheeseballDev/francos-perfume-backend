@@ -134,5 +134,27 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             return ServiceResult.Ok(displayProfile);
         }
+        public async Task<ServiceResult> AccountFilters()
+        {
+            var accountStatus = await dbContext.EmployeeAuths
+               .Where(p => p.AccountStatus != null)
+               .Select(p => p.AccountStatus)
+               .Distinct()
+               .ToListAsync();
+            var employeeRole = await dbContext.EmployeeAuths
+                .Where(p => p.EmployeeRole!= null)
+                .Select(p => p.EmployeeRole)
+                .Distinct()
+                .ToListAsync();
+            var branches = await dbContext.Branches
+                .Select(b => new { b.BranchId, b.BranchDisplayId })
+                .ToListAsync();
+            return ServiceResult.Ok(new
+            {
+                AccountStatus = accountStatus,
+                EmployeeRole = employeeRole,
+                Branches = branches
+            });
+        }
     }
 }

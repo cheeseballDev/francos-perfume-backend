@@ -193,5 +193,39 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             return ServiceResult.Ok(archivedProduct);
         }
+        public async Task<ServiceResult> ArchiveAccountFilters()
+        {
+            var employeeRole = await dbContext.ArchivedAccounts
+                .Where(p => p.EmployeeRole != null)
+                .Select(p => p.EmployeeRole)
+                .Distinct()
+                .ToListAsync();
+            var branches = await dbContext.Branches
+                .Select(b => new { b.BranchId, b.BranchDisplayId })
+                .ToListAsync();
+            return ServiceResult.Ok(new
+            {
+                EmployeeRoles = employeeRole,
+                Branches = branches
+            });
+        }
+        public async Task<ServiceResult> ArchiveProductFilters()
+        {
+            var productTypes = await dbContext.Products
+                .Where(p => p.ProductType != null)
+                .Select(p => p.ProductType)
+                .Distinct()
+                .ToListAsync();
+            var productGenders = await dbContext.Products
+                .Where(p => p.ProductGender != null)
+                .Select(p => p.ProductGender)
+                .Distinct()
+                .ToListAsync();
+            return ServiceResult.Ok(new
+            {
+                ProductTypes = productTypes,
+                ProductGenders = productGenders,
+            });
+        }
     }
 }
