@@ -90,6 +90,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 LastName = e.LastName,
                 MiddleName = e.MiddleName,
                 Email = e.EmployeeAuths?.Email,
+                Status = e.EmployeeAuths.AccountStatus,
                 EmployeeRole = e.EmployeeAuths?.EmployeeRole
             }).ToList();
 
