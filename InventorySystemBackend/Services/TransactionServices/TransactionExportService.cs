@@ -7,11 +7,11 @@ using QuestPDF.Fluent;
 
 namespace InventorySystemBackend.Services.TransactionServices
 {
-    public class ExportTransactionService
+    public class TransactionExportService
     {
         private readonly DatabaseContext dbContext;
 
-        public ExportTransactionService(DatabaseContext dbContext)
+        public TransactionExportService(DatabaseContext dbContext)
         {
             this.dbContext = dbContext;
         }
@@ -112,7 +112,7 @@ namespace InventorySystemBackend.Services.TransactionServices
                     worksheet.Cell(i + 2, 3).Value = data[i].Amount;
                     worksheet.Cell(i + 2, 4).Value = data[i].PaymentMethod;
                     worksheet.Cell(i + 2, 5).Value = data[i].DiscountName;
-                    worksheet.Cell(i + 2, 6).Value = string.Join(", ", data[i].ProductList.Select(p => $"{p.ProductName} (Qty: {p.Qty})"));
+                    worksheet.Cell(i + 2, 6).Value = string.Join(", ", data[i].ProductList.Select(p => $"{p.ProductName} (x{p.Qty})"));
                     worksheet.Cell(i + 2, 7).Value = data[i].TransactionDate.ToString("yyyy-MM-dd HH:mm:ss");
                 }
 

@@ -16,13 +16,13 @@ namespace InventorySystemBackend.Controllers
     {
         private readonly DatabaseContext dbContext;
         private readonly TransactionListDisplayService transactionDisplayService;
-        private readonly ExportTransactionService exportTransactionService;
+        private readonly TransactionExportService transactionExportService;
 
-        public TransactionController(DatabaseContext dbContext, TransactionListDisplayService transactionDisplayService, ExportTransactionService exportTransactionService)
+        public TransactionController(DatabaseContext dbContext, TransactionListDisplayService transactionDisplayService, TransactionExportService transactionExportService)
         {
             this.dbContext = dbContext;
             this.transactionDisplayService = transactionDisplayService;
-            this.exportTransactionService = exportTransactionService;
+            this.transactionExportService = transactionExportService;
         }
 
         [HttpGet("")]
@@ -45,17 +45,17 @@ namespace InventorySystemBackend.Controllers
         public async Task<IActionResult> GenerateTransactionPDF()
         {
             //var claims = new ClaimsGetter(User);
-            var pdfBytes = await exportTransactionService.GenerateTransactionPDF();
+            var pdfBytes = await transactionExportService.GenerateTransactionPDF();
             return File(pdfBytes, "application/pdf", $"transaction list {DateTime.Now:dd-MM-yyyy}.pdf");
         }
 
         //remove AllowAnonymous at deployment
         [AllowAnonymous]
         [HttpGet("exportExcel")]
-        public async Task<IActionResult> ExportTransactionsToExcel()
+        public async Task<IActionResult> GenerateTransactionXlsx()
         {
             //var claims = new ClaimsGetter(User);
-            var excelBytes = await exportTransactionService.GenerateTransactionXlsx();
+            var excelBytes = await transactionExportService.GenerateTransactionXlsx();
 
             if(excelBytes == null)
                 return BadRequest("Failed to export transactions to Excel");
