@@ -22,6 +22,7 @@ namespace InventorySystemBackend.DTOs.EmployeeDTOs
 
         // Data pulled from the joined Auth table
         public string? Email { get; set; }
+        public string? Status { get; set; }
         public string? EmployeeRole { get; set; }
     }
 }
