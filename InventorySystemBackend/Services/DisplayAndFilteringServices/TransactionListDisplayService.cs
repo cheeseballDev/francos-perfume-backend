@@ -1,7 +1,10 @@
-﻿using InventorySystemBackend.Data;
+﻿using ClosedXML.Excel;
+using DocumentFormat.OpenXml.Spreadsheet;
+using InventorySystemBackend.Data;
 using InventorySystemBackend.DTOs.FilterDTOs;
 using InventorySystemBackend.DTOs.TransactionDTOs;
 using InventorySystemBackend.Services.TransactionServices;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using QuestPDF.Fluent;
 
@@ -15,46 +18,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
         {
             this.dbContext = dbContext;
         }
-
-        public async Task<byte[]> GenerateTransactionPDF (TransactionFilterDTO filter, ClaimsGetter claims)
-        {
-            var role = claims.Role;
-            var userBranchId = int.Parse(claims.BranchId);
-            var query = dbContext.SalesOrders
-                .Include(i => i.Employee)
-                .Include(i => i.Items)
-                    .ThenInclude(i => i.Products)
-            .AsQueryable();
-
-            if (!role.Equals("admin", StringComparison.OrdinalIgnoreCase) && !role.Equals("owner", StringComparison.OrdinalIgnoreCase))
-            {
-                query = query.Where(so => so.BranchId == userBranchId);
-            }
-
-            var transactions = await query
-                .OrderByDescending(i => i.SalesTimestamp)
-                .Skip((filter.PageCount - 1) * filter.PageSize)
-                .Take(filter.PageSize)
-                .ToListAsync();
-
-            var data = transactions.Select(i => new DisplayTransactionDTO
-            {
-                SalesOrderId = i.SalesOrderDisplayId ?? "Unknown",
-                ProcessedBy = i.Employee?.LastName ?? "Unknown",
-                TransactionDate = i.SalesTimestamp,
-                Amount = i.TotalAmount,
-                DiscountName = i.Payments.FirstOrDefault()?.DiscountName ?? "N/A",
-                ProductList = i.Items.Select(item => new TransactionItemDTO
-                {
-                    ProductName = item.Products?.ProductName ?? "Unknown",
-                    Qty = item.Quantity
-                }).ToList()
-            }).ToList();
-
-            var document = new TransactionsDocument(data);
-            return document.GeneratePdf();
-        }
-
+      
         public async Task<ServiceResult> DisplayTransactions(TransactionFilterDTO filter, ClaimsGetter claims)
         {
             var query = dbContext.SalesOrders

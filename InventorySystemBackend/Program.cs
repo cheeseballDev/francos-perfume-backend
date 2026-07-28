@@ -18,6 +18,10 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using System.Text.Json;
 using System.Text;
+using InventorySystemBackend.Services.TransactionServices;
+using QuestPDF.Infrastructure;
+
+QuestPDF.Settings.License = LicenseType.Community;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -138,6 +142,7 @@ builder.Services.AddScoped<POSProductListDisplayService>();
 builder.Services.AddScoped<ProductListDisplayService>();
 builder.Services.AddScoped<RequestListDisplayService>();
 builder.Services.AddScoped<TransactionListDisplayService>();
+builder.Services.AddScoped<ExportTransactionService>();
 builder.Services.AddScoped<LoginService>();
 builder.Services.AddScoped<JWTGenerationService>();
 builder.Services.AddScoped<OTPService>();
