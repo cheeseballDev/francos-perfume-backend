@@ -153,7 +153,7 @@ namespace InventorySystemBackend.Services.EmployeeServices
             }
         }
 
-        public async Task<ServiceResult> DeactivateAccount(int id, ClaimsGetter claims)
+        public async Task<ServiceResult> ToggleAccountStatus(int id, ClaimsGetter claims)
         {
             using var transaction = await dbContext.Database.BeginTransactionAsync();
             try
@@ -168,7 +168,22 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 if (auth == null)
                     return ServiceResult.Fail("Auth record not found");
 
-                auth.AccountStatus = "deactivated";
+                var logAction = "";
+                var message = "";
+
+                if(auth.AccountStatus.ToUpper() == "ACTIVE")
+                {
+                    auth.AccountStatus = "deactivated";
+                    logAction = $"Deactivated account ({auth.Employee.EmployeeDisplayId})";
+                    message = "Account deactivated successfully";
+                } 
+                else
+                {
+                    auth.AccountStatus = "active";
+                    logAction = $"Activated account ({auth.Employee.EmployeeDisplayId})";
+                    message = "Account reactivated successfully";
+                }
+
                 await dbContext.SaveChangesAsync();
                 await transaction.CommitAsync();
 
@@ -176,7 +191,7 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 {
                     EmployeeDisplayId = user,
                     BranchLocation = userBranch,
-                    LogAction = $"Deactivated account ({auth.Employee.EmployeeDisplayId})",
+                    LogAction = logAction,
                     LogModule = "Employee Management",
                     LogTimestamp = DateTime.UtcNow
                 };
@@ -184,7 +199,7 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 dbContext.AuditLogs.Add(audit);
                 await dbContext.SaveChangesAsync();
 
-                return ServiceResult.Ok(new { message = "Account deactivated successfully" });
+                return ServiceResult.Ok(new { message });
             }
             catch (Exception ex)
             {

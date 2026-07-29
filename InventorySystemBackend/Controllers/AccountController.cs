@@ -122,17 +122,18 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpPatch("deactivate/{id:int}")]
-        public async Task<IActionResult> DeactivateAccount(int id)
+        [HttpPatch("status/{id:int}")]
+        public async Task<IActionResult> ToggleAccountStatus(int id)
         {
             var claims = new ClaimsGetter(User);
-            var result = await accountUpdateAuthService.DeactivateAccount(id, claims);
+            var result = await accountUpdateAuthService.ToggleAccountStatus(id, claims);
 
             if (!result.Success)
                 return BadRequest(result.Message);
 
             return Ok(result.Data);
         }
+
 
         [AllowAnonymous]
         [HttpGet("filter")]

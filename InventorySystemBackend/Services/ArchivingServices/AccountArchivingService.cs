@@ -23,11 +23,20 @@ namespace InventorySystemBackend.Services.ArchivingServices
             try
             {
                 var employeeId = Convert.ToInt32(claims.EmployeeId);
-                var profile = dbContext.EmployeeProfiles.FirstOrDefault(x => x.EmployeeId == employeeId);
+
+                var profile = await dbContext.EmployeeProfiles
+                    .Include(x => x.Branch)
+                    .FirstOrDefaultAsync(x => x.EmployeeId == employeeId);
+
+                if (profile == null)
+                    return ServiceResult.Fail("Archiving user profile not found.");
 
                 var auth = await dbContext.EmployeeAuths
                     .Include(x => x.Employee)
                     .FirstOrDefaultAsync(x => x.EmployeeId == id);
+
+                if (auth == null)
+                    return ServiceResult.Fail($"Account with ID {id} not found.");
 
                 if (auth.AccountStatus == "archived")
                     return ServiceResult.Fail("Account is already archived");
@@ -35,7 +44,6 @@ namespace InventorySystemBackend.Services.ArchivingServices
                 var archivedBy = profile.EmployeeDisplayId ?? "Jeffrey Epstein";
                 // congratulations, you found the egg of the easters
 
-                // 
                 var archive = new ArchivedAccounts
                 {
                     EmployeeId = auth.Employee?.EmployeeId ?? 0,
