@@ -153,6 +153,7 @@ builder.Services.AddScoped<DatabaseExportService>();
 builder.Services.AddScoped<StockForecastingService>();
 builder.Services.AddScoped<RevenueForecastingService>();
 builder.Services.AddScoped<AuditLogExportService>();
+builder.Services.AddScoped<TransactionImportService>();
 builder.Services.AddAuthentication();
 builder.Services.AddAuthorization();
 var app = builder.Build();

@@ -17,12 +17,14 @@ namespace InventorySystemBackend.Controllers
         private readonly DatabaseContext dbContext;
         private readonly TransactionListDisplayService transactionDisplayService;
         private readonly TransactionExportService transactionExportService;
+        private readonly TransactionImportService transactionImportService;
 
-        public TransactionController(DatabaseContext dbContext, TransactionListDisplayService transactionDisplayService, TransactionExportService transactionExportService)
+        public TransactionController(DatabaseContext dbContext, TransactionListDisplayService transactionDisplayService, TransactionExportService transactionExportService, TransactionImportService transactionImportService)
         {
             this.dbContext = dbContext;
             this.transactionDisplayService = transactionDisplayService;
             this.transactionExportService = transactionExportService;
+            this.transactionImportService = transactionImportService;
         }
 
         [HttpGet("")]
@@ -61,6 +63,18 @@ namespace InventorySystemBackend.Controllers
                 return BadRequest("Failed to export transactions to Excel");
 
             return File(excelBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"Transaction List {DateTime.Now:dd-MM-yyyy}.xlsx");
+        }
+
+        [AllowAnonymous]
+        [HttpPost("importExcel")]
+        public async Task<IActionResult> ImportTransactions(IFormFile file)
+        {
+            if (file == null || file.Length == 0)
+                return BadRequest("No file uploaded.");
+
+            await transactionImportService.ImportTransactions(file);
+
+            return Ok("Transactions imported successfully.");
         }
     }
 }

@@ -18,6 +18,7 @@ namespace InventorySystemBackend.Models.Entities
 
         public decimal TotalAmount { get; set; }
         public DateTime SalesTimestamp { get; set; } = DateTime.UtcNow;
+        public DateTime? ImportTimestamp { get; set; }
         public virtual ICollection<SalesOrderDetail> Items { get; set; } = new List<SalesOrderDetail>();
         public virtual ICollection<Payment> Payments { get; set; } = new List<Payment>();
 
