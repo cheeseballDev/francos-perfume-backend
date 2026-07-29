@@ -46,12 +46,25 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpPut("account/{id:int}")]
+        [HttpPut("archiveAccount/{id:int}")]
         public async Task<IActionResult> ArchiveAccount(int id)
         {
             var claims = new ClaimsGetter(User);
 
             var result = await accountArchivingService.ArchiveAccount(id, claims);
+
+            if (!result.Success)
+                return BadRequest(result.Message);
+
+            return Ok(result.Data);
+        }
+
+        [HttpPut("restoreArchivedAccount/{id:int}")]
+        public async Task<IActionResult> RestoreArchivedAccount(int id)
+        {
+            var claims = new ClaimsGetter(User);
+
+            var result = await accountArchivingService.RestoreAccount(id, claims);
 
             if (!result.Success)
                 return BadRequest(result.Message);
