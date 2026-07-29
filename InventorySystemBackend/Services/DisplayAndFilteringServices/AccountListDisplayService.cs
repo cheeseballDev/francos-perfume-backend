@@ -126,6 +126,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     LastName = i.LastName ?? "N/A",
                     MiddleName = i.MiddleName ?? "N/A",
                     Email = i.EmployeeAuths != null ? i.EmployeeAuths.Email : null,
+                    Status = i.EmployeeAuths != null ? i.EmployeeAuths.AccountStatus : null,
                     EmployeeRole = i.EmployeeAuths != null ? i.EmployeeAuths.EmployeeRole : null
                 })
                 .FirstOrDefaultAsync();
