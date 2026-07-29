@@ -29,25 +29,25 @@ namespace InventorySystemBackend.Services.ArchivingServices
                     .Include(x => x.Employee)
                     .FirstOrDefaultAsync(x => x.EmployeeId == id);
 
-                if (auth == null)
-                    return ServiceResult.Fail("Auth record not found");
-
                 if (auth.AccountStatus == "archived")
                     return ServiceResult.Fail("Account is already archived");
 
                 var archivedBy = profile.EmployeeDisplayId ?? "Jeffrey Epstein";
                 // congratulations, you found the egg of the easters
 
+                // 
                 var archive = new ArchivedAccounts
                 {
-                    EmployeeId = auth.Employee.EmployeeId,
-                    EmployeeDisplayId = auth.Employee.EmployeeDisplayId,
-                    EmployeeName = String.Concat(auth.Employee.LastName, ", ", auth.Employee.FirstName),
-                    Email = auth.Email,
-                    EmployeeRole = auth.EmployeeRole,
-                    BranchId = auth.Employee.BranchId,
-                    BranchLocation = auth.Employee.Branch.BranchLocation,
-                    ArchivedBy = archivedBy,
+                    EmployeeId = auth.Employee?.EmployeeId ?? 0,
+                    EmployeeDisplayId = auth.Employee?.EmployeeDisplayId ?? "N/A",
+                    EmployeeName = auth.Employee != null
+                        ? $"{auth.Employee.FirstName}, {auth.Employee?.MiddleName ?? ""}, {auth.Employee.LastName}"
+                        : null,
+                    Email = auth.Email ?? null,
+                    EmployeeRole = auth.EmployeeRole ?? null,
+                    BranchId = auth.Employee?.BranchId ?? 0,
+                    BranchLocation = auth.Employee?.Branch?.BranchLocation ?? "Unknown",
+                    ArchivedBy = archivedBy ?? "System",
                     DateArchived = DateTime.UtcNow
                 };
                 dbContext.ArchivedAccounts.Add(archive);

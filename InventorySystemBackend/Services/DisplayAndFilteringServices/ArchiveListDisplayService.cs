@@ -114,10 +114,10 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     a.DateArchived <= filter.ToDate.Value);
             }
 
-            var totalAccounts = await query.CountAsync();
+            var totalProducts = await query.CountAsync();
 
-            var totalAccountsPages = (int)Math.Ceiling(
-                totalAccounts / (double)filter.PageSize);
+            var totalProductsPages = (int)Math.Ceiling(
+                totalProducts / (double)filter.PageSize);
 
             var data = await query
                 .OrderByDescending(a => a.DateArchived)
@@ -139,8 +139,8 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             return ServiceResult.Ok(new
             {
-                totalAccounts,
-                totalAccountsPages,
+                totalProducts,
+                totalProductsPages,
                 filter.PageCount,
                 filter.PageSize,
                 data

@@ -135,7 +135,7 @@ namespace InventorySystemBackend.Controllers
         }
 
         [AllowAnonymous]
-        [HttpGet("accountFilters")]
+        [HttpGet("filter")]
         public async Task<IActionResult> AccountFilters()
         {
             var result = await accountListDisplayService.AccountFilters();

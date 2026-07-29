@@ -23,7 +23,7 @@ namespace InventorySystemBackend.Controllers
             this.auditLogExportService = auditLogExportService;
         }
 
-        [HttpGet("displayAuditLogs")]
+        [HttpGet("")]
         public async Task<IActionResult> DisplayAuditLogs([FromQuery] AuditLogFilterDTO filter)
         {
             var result = await auditLogDisplayService.DisplayAuditLog(filter);
@@ -32,7 +32,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpGet("auditLogDetails/{id:int}")]
+        [HttpGet("{id:int}")]
         public async Task<IActionResult> AuditLogDetails(int id)
         {
             var claims = new ClaimsGetter(User);
@@ -44,7 +44,7 @@ namespace InventorySystemBackend.Controllers
         }
 
         [AllowAnonymous]
-        [HttpGet("auditLogFilters")]
+        [HttpGet("filters")]
         public async Task<IActionResult> AuditLogFilters()
         {
             var result = await auditLogDisplayService.AuditLogFilters();
@@ -67,7 +67,7 @@ namespace InventorySystemBackend.Controllers
 
         //remove AllowAnonymous at deployment
         [AllowAnonymous]
-        [HttpGet("exportExcel")]
+        [HttpGet("excel")]
         public async Task<IActionResult> GenerateAuditLogXlsx()
         {
             //var claims = new ClaimsGetter(User);

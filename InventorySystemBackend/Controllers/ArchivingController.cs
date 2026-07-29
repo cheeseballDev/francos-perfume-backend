@@ -46,7 +46,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpPut("account/{id:int}")]
+        [HttpPatch("account/{id:int}")]
         public async Task<IActionResult> ArchiveAccount(int id)
         {
             var claims = new ClaimsGetter(User);
@@ -59,7 +59,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpPut("product/{id:int}")]
+        [HttpPatch("product/{id:int}")]
         public async Task<IActionResult> ArchiveProduct(int id)
         {
             var claims = new ClaimsGetter(User);
@@ -90,7 +90,7 @@ namespace InventorySystemBackend.Controllers
         }
 
         [AllowAnonymous]
-        [HttpGet("archiveAccountFilters")]
+        [HttpGet("account/filter")]
         public async Task<IActionResult> ArchiveAccountFilters()
         {
             var result = await archiveDisplayService.ArchiveAccountFilters();
@@ -100,7 +100,7 @@ namespace InventorySystemBackend.Controllers
         }
 
         [AllowAnonymous]
-        [HttpGet("archiveProductFilters")]
+        [HttpGet("product/filter")]
         public async Task<IActionResult> ArchiveProductFilters()
         {
             var result = await archiveDisplayService.ArchiveProductFilters();
@@ -108,5 +108,7 @@ namespace InventorySystemBackend.Controllers
                 return BadRequest(new { message = result.Message });
             return Ok(result.Data);
         }
+
+        // don't forget to add discount archives here as well
     }
 }
