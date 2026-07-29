@@ -40,9 +40,9 @@ namespace InventorySystemBackend.Services.ArchivingServices
                 {
                     EmployeeId = auth.Employee?.EmployeeId ?? 0,
                     EmployeeDisplayId = auth.Employee?.EmployeeDisplayId ?? "N/A",
-                    EmployeeName = auth.Employee != null
-                        ? $"{auth.Employee.FirstName}, {auth.Employee?.MiddleName ?? ""}, {auth.Employee.LastName}"
-                        : null,
+                    FirstName = auth.Employee?.FirstName ?? null,
+                    MiddleName = auth.Employee?.MiddleName ?? null,
+                    LastName = auth.Employee?.LastName ?? null,
                     Email = auth.Email ?? null,
                     EmployeeRole = auth.EmployeeRole ?? null,
                     BranchId = auth.Employee?.BranchId ?? 0,
@@ -85,18 +85,38 @@ namespace InventorySystemBackend.Services.ArchivingServices
         public async Task<ServiceResult> RestoreAccount(int id, ClaimsGetter claims)
         {
             using var transaction = await dbContext.Database.BeginTransactionAsync();
+
             try
             {
                 var employeeId = Convert.ToInt32(claims.EmployeeId);
-                var profile = dbContext.EmployeeProfiles.FirstOrDefault(x => x.EmployeeId == employeeId);
+
+                var profile = await dbContext.EmployeeProfiles
+                    .Include(x => x.Branch)
+                    .FirstOrDefaultAsync(x => x.EmployeeId == employeeId);
+
+                if (profile == null)
+                    return ServiceResult.Fail("Profile not found");
+
                 var auth = await dbContext.EmployeeAuths
                     .Include(x => x.Employee)
                     .FirstOrDefaultAsync(x => x.EmployeeId == id);
+
                 if (auth == null)
                     return ServiceResult.Fail("Auth record not found");
+
                 if (auth.AccountStatus == "active")
                     return ServiceResult.Fail("Account is already active");
+
                 auth.AccountStatus = "active";
+
+                var archivedAccount = await dbContext.ArchivedAccounts
+                    .FirstOrDefaultAsync(x => x.EmployeeId == id);
+
+                if (archivedAccount != null)
+                {
+                    dbContext.ArchivedAccounts.Remove(archivedAccount);
+                }
+
                 var audit = new AuditLogs
                 {
                     EmployeeDisplayId = profile.EmployeeDisplayId,
@@ -105,9 +125,12 @@ namespace InventorySystemBackend.Services.ArchivingServices
                     LogModule = "Employee Management",
                     LogTimestamp = DateTime.UtcNow
                 };
+
                 dbContext.AuditLogs.Add(audit);
+
                 await dbContext.SaveChangesAsync();
                 await transaction.CommitAsync();
+
                 return ServiceResult.Ok(new
                 {
                     auth.EmployeeId,
