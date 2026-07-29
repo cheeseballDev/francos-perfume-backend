@@ -23,7 +23,10 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     EF.Functions.Like(a.AccountArchiveDisplayId, $"%{filter.Search}%") ||
                     EF.Functions.Like(a.EmployeeDisplayId, $"%{filter.Search}%") ||
                     EF.Functions.Like(a.Email, $"%{filter.Search}%") ||
-                    EF.Functions.Like(a.EmployeeName, $"%{filter.Search}%"));
+                    EF.Functions.Like(a.FirstName, $"%{filter.Search}%") ||
+                    EF.Functions.Like(a.MiddleName, $"%{filter.Search}%") ||
+                    EF.Functions.Like(a.LastName, $"%{filter.Search}%"));
+
             }
 
             if (!string.IsNullOrWhiteSpace(filter.Role))
@@ -62,6 +65,9 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     AccountArchiveId = a.AccountArchiveId,
                     AccountArchiveDisplayId = a.AccountArchiveDisplayId,
                     EmployeeDisplayId = a.EmployeeDisplayId ?? string.Empty,
+                    FirstName = a.FirstName,
+                    MiddleName = a.MiddleName,
+                    LastName = a.LastName,
                     BranchLocation = a.BranchLocation ?? string.Empty,
                     Email = a.Email ?? string.Empty,
                     EmployeeRole = a.EmployeeRole ?? string.Empty,
@@ -156,6 +162,9 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     AccountArchiveDisplayId = i.AccountArchiveDisplayId,
                     EmployeeDisplayId = i.EmployeeDisplayId ?? string.Empty,
                     BranchId = i.BranchId,
+                    FirstName = i.FirstName,
+                    MiddleName = i.MiddleName,
+                    LastName = i.LastName,
                     Email = i.Email ?? string.Empty,
                     EmployeeRole = i.EmployeeRole ?? string.Empty,
                     ArchivedBy = i.ArchivedBy ?? string.Empty,
