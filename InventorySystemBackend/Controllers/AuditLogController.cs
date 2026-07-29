@@ -2,6 +2,8 @@
 using InventorySystemBackend.DTOs.FilterDTOs;
 using InventorySystemBackend.Services;
 using InventorySystemBackend.Services.DisplayAndFilteringServices;
+using InventorySystemBackend.Services.AuditLogServices;
+using InventorySystemBackend.Services.TransactionServices;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -13,10 +15,12 @@ namespace InventorySystemBackend.Controllers
     {
         private readonly DatabaseContext dbContext;
         private readonly AuditLogListDisplayService auditLogDisplayService;
-        public AuditLogController(DatabaseContext dbContext, AuditLogListDisplayService auditLogDisplayService)
+        private readonly AuditLogExportService auditLogExportService;
+        public AuditLogController(DatabaseContext dbContext, AuditLogListDisplayService auditLogDisplayService, AuditLogExportService auditLogExportService)
         {
             this.dbContext = dbContext;
             this.auditLogDisplayService = auditLogDisplayService;
+            this.auditLogExportService = auditLogExportService;
         }
 
         [HttpGet("displayAuditLogs")]
@@ -47,6 +51,32 @@ namespace InventorySystemBackend.Controllers
             if (!result.Success)
                 return BadRequest(new { message = result.Message });
             return Ok(result.Data);
+        }
+
+        //add claims as a parameter at deployment, I dont want to login everytime I want to test this shit
+
+        //remove AllowAnonymous at deployment
+        [AllowAnonymous]
+        [HttpGet("pdf")]
+        public async Task<IActionResult> GenerateAuditLogPDF()
+        {
+            //var claims = new ClaimsGetter(User);
+            var pdfBytes = await auditLogExportService.GenerateAuditLogPDF();
+            return File(pdfBytes, "application/pdf", $"audit log list {DateTime.Now:dd-MM-yyyy}.pdf");
+        }
+
+        //remove AllowAnonymous at deployment
+        [AllowAnonymous]
+        [HttpGet("exportExcel")]
+        public async Task<IActionResult> GenerateAuditLogXlsx()
+        {
+            //var claims = new ClaimsGetter(User);
+            var excelBytes = await auditLogExportService.GenerateAuditLogXlsx();
+
+            if (excelBytes == null)
+                return BadRequest("Failed to export audit logs to Excel");
+
+            return File(excelBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"Audit Log List {DateTime.Now:dd-MM-yyyy}.xlsx");
         }
     }
 }

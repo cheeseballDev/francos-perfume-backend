@@ -41,24 +41,24 @@ namespace InventorySystemBackend.Services.TransactionServices
 
                     table.Header(header =>
                     {
-                        header.Cell().Text("Order ID").Bold();
+                        header.Cell().Text("Sales Order ID").Bold();
                         header.Cell().Text("Processed By").Bold();
-                        header.Cell().Text("Date").Bold();
                         header.Cell().Text("Amount").Bold();
                         header.Cell().Text("Items").Bold();
+                        header.Cell().Text("Date").Bold();
                     });
 
                     foreach (var t in transactionList)
                     {
                         table.Cell().Text(t.SalesOrderId);
                         table.Cell().Text(t.ProcessedBy);
-                        table.Cell().Text(t.TransactionDate.ToString("yyyy-MM-dd"));
                         table.Cell().Text(t.Amount.ToString("N2"));
 
                         var itemsText = string.Join(", ",
                             t.ProductList.Select(i => $"{i.ProductName} (x{i.Qty})"));
 
                         table.Cell().Text(itemsText);
+                        table.Cell().Text(t.TransactionDate.ToString("yyyy-MM-dd"));
                     }
                 });
 
