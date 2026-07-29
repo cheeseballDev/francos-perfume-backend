@@ -171,17 +171,21 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 var logAction = "";
                 var message = "";
 
-                if(auth.AccountStatus.ToUpper() == "ACTIVE")
+                if (auth.AccountStatus.ToUpper() == "ACTIVE")
                 {
                     auth.AccountStatus = "deactivated";
                     logAction = $"Deactivated account ({auth.Employee.EmployeeDisplayId})";
                     message = "Account deactivated successfully";
                 } 
-                else
+                else if (auth.AccountStatus.ToUpper() == "DEACTIVATED")
                 {
                     auth.AccountStatus = "active";
                     logAction = $"Activated account ({auth.Employee.EmployeeDisplayId})";
                     message = "Account reactivated successfully";
+                } 
+                else
+                {
+                    return ServiceResult.Fail($"Cannot toggle status for account in state '{auth.AccountStatus}'.");
                 }
 
                 await dbContext.SaveChangesAsync();
