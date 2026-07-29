@@ -29,12 +29,12 @@ namespace InventorySystemBackend.Services.EmployeeServices
                     return ServiceResult.Fail("Employee not found");
 
                 var branch = await dbContext.Branches
-                    .FirstOrDefaultAsync(b => b.BranchId == dto.BranchId);
+                    .FirstOrDefaultAsync(b => b.BranchLocation == dto.BranchLocation);
 
                 if (branch == null)
                     return ServiceResult.Fail("Branch not found");
 
-                employee.BranchId = dto.BranchId;
+                employee.BranchId = branch.BranchId;
                 employee.ContactNumber = dto.ContactNumber;
                 employee.Address = dto.Address;
                 employee.EmployeeShift = dto.EmployeeShift;
