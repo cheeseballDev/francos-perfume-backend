@@ -48,19 +48,19 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 query = query.Where(i => i.EmployeeAuths.CreatedAt <= filter.ToDate.Value);
             }
 
-            if (!string.IsNullOrEmpty(filter.Status))
+            if (!string.IsNullOrEmpty(filter.AccountStatus))
             {
-                query = query.Where(i => i.EmployeeAuths.AccountStatus == filter.Status);
+                query = query.Where(i => i.EmployeeAuths.AccountStatus.ToLower() == filter.AccountStatus.ToLower());
             }
 
-            if (!string.IsNullOrEmpty(filter.Role))
+            if (!string.IsNullOrEmpty(filter.EmployeeRole))
             {
-                query = query.Where(i => i.EmployeeAuths.EmployeeRole == filter.Role);
+                query = query.Where(i => i.EmployeeAuths.EmployeeRole.ToLower() == filter.EmployeeRole.ToLower());
             }
 
-            if (filter.Branch.HasValue)
+            if (!string.IsNullOrEmpty(filter.BranchLocation))
             {
-                query = query.Where(i => i.Branch.BranchId == filter.Branch);
+                query = query.Where(i => i.Branch.BranchLocation.ToLower() == filter.BranchLocation.ToLower());
             }
 
             var totalEmployees = await query.CountAsync();
@@ -79,7 +79,6 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 EmployeeId = e.EmployeeId,
                 EmployeeDisplayId = e.EmployeeDisplayId ?? string.Empty,
                 BranchId = e.BranchId,
-                BranchDisplayId = e.Branch?.BranchDisplayId ?? string.Empty,
                 BranchLocation = e.Branch?.BranchLocation ?? string.Empty,
                 ContactNumber = e.ContactNumber,
                 Address = e.Address,
@@ -140,22 +139,22 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
         {
             var accountStatus = await dbContext.EmployeeAuths
                .Where(p => p.AccountStatus != null)
-               .Select(p => p.AccountStatus)
+               .Select(p => p.AccountStatus.ToLower())
                .Distinct()
                .ToListAsync();
             var employeeRole = await dbContext.EmployeeAuths
                 .Where(p => p.EmployeeRole!= null)
-                .Select(p => p.EmployeeRole)
+                .Select(p => p.EmployeeRole.ToLower())
                 .Distinct()
                 .ToListAsync();
             var branches = await dbContext.Branches
-                .Select(b => new { b.BranchId, b.BranchDisplayId })
+                .Select(b => b.BranchLocation)
                 .ToListAsync();
             return ServiceResult.Ok(new
             {
                 AccountStatus = accountStatus,
                 EmployeeRole = employeeRole,
-                Branches = branches
+                branchLocation = branches
             });
         }
     }

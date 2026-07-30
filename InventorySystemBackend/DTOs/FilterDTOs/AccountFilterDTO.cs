@@ -7,8 +7,8 @@
         public string? Search { get; set; }
         public DateTime? FromDate { get; set; }
         public DateTime? ToDate { get; set; }
-        public string? Status { get; set; }
-        public string? Role { get; set; }
-        public int? Branch { get; set; }
+        public string? AccountStatus { get; set; }
+        public string? EmployeeRole { get; set; }
+        public string? BranchLocation { get; set; }
     }
 }
