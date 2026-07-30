@@ -161,7 +161,6 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     AccountArchiveId = i.AccountArchiveId,
                     AccountArchiveDisplayId = i.AccountArchiveDisplayId,
                     EmployeeDisplayId = i.EmployeeDisplayId ?? string.Empty,
-                    BranchId = i.BranchId,
                     FirstName = i.FirstName,
                     MiddleName = i.MiddleName,
                     LastName = i.LastName,
