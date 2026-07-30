@@ -21,6 +21,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             var query = dbContext.EmployeeProfiles
                 .Include(e => e.EmployeeAuths)
                 .Include(e => e.Branch)
+                .Where(e => e.EmployeeAuths.AccountStatus.ToLower() != "archived")
                 .AsQueryable();
 
             if (claims.Role != "owner" && claims.Role != "admin")

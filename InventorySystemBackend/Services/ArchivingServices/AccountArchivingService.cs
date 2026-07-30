@@ -25,8 +25,7 @@ namespace InventorySystemBackend.Services.ArchivingServices
                 var employeeId = Convert.ToInt32(claims.EmployeeId);
 
                 var profile = await dbContext.EmployeeProfiles
-                    .Include(x => x.Branch)
-                    .FirstOrDefaultAsync(x => x.EmployeeId == employeeId);
+                    .FirstOrDefaultAsync(x => x.EmployeeId == id);
 
                 if (profile == null)
                     return ServiceResult.Fail("Archiving user profile not found.");
@@ -41,6 +40,9 @@ namespace InventorySystemBackend.Services.ArchivingServices
                 if (auth.AccountStatus == "archived")
                     return ServiceResult.Fail("Account is already archived");
 
+                var branch = await dbContext.Branches
+                    .FirstOrDefaultAsync(x => x.BranchId == profile.BranchId);
+
                 var archivedBy = profile.EmployeeDisplayId ?? "Jeffrey Epstein";
                 // congratulations, you found the egg of the easters
 
@@ -53,8 +55,8 @@ namespace InventorySystemBackend.Services.ArchivingServices
                     LastName = auth.Employee?.LastName ?? null,
                     Email = auth.Email ?? null,
                     EmployeeRole = auth.EmployeeRole ?? null,
-                    BranchId = auth.Employee?.BranchId ?? 0,
-                    BranchLocation = auth.Employee?.Branch?.BranchLocation ?? "Unknown",
+                    BranchId = branch.BranchId,
+                    BranchLocation = branch.BranchLocation ?? "Unknown",
                     ArchivedBy = archivedBy ?? "System",
                     DateArchived = DateTime.UtcNow
                 };

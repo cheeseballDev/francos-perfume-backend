@@ -28,7 +28,7 @@ namespace InventorySystemBackend.Controllers
             this.archiveDisplayService = archiveDisplayService;
         }
 
-        [HttpGet("account")]
+        [HttpGet("displayArchivedAccounts")]
         public async Task<IActionResult> DisplayArchivedAccounts([FromQuery] ArchiveAccountFilterDTO filter)
         {
             var result = await archiveDisplayService.DisplayArchivedAccounts(filter);
@@ -37,7 +37,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpGet("product")]
+        [HttpGet("displayArchivedProducts")]
         public async Task<IActionResult> DisplayArchivedProducts([FromQuery] ArchiveProductFilterDTO filter)
         {
             var result = await archiveDisplayService.DisplayArchivedProducts(filter);
@@ -46,7 +46,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpPatch("account/{id:int}")]
+        [HttpPatch("archiveAccount/{id:int}")]
         public async Task<IActionResult> ArchiveAccount(int id)
         {
             var claims = new ClaimsGetter(User);
@@ -72,7 +72,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpPut("product/{id:int}")]
+        [HttpPut("archiveProduct/{id:int}")]
         public async Task<IActionResult> ArchiveProduct(int id)
         {
             var claims = new ClaimsGetter(User);
@@ -84,7 +84,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpGet("account/{id:int}")]
+        [HttpGet("archivedAccountDetails/{id:int}")]
         public async Task<IActionResult> ArchiveAccountDetails(int id)
         {
             var result = await archiveDisplayService.DisplayArchiveAccountDetails(id);
@@ -93,7 +93,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(new { message = result.Message });
         }
 
-        [HttpGet("product/{id:int}")]
+        [HttpGet("archivedProductDetails/{id:int}")]
         public async Task<IActionResult> ArchiveProductDetails(int id)
         {
             var result = await archiveDisplayService.DisplayArchiveProductDetails(id);
