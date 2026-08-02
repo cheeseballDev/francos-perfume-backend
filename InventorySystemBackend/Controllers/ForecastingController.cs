@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using InventorySystemBackend.DTOs.ForecastingDTOs;
+using InventorySystemBackend.Services;
 
 namespace InventorySystemBackend.Controllers
 {
@@ -19,10 +20,11 @@ namespace InventorySystemBackend.Controllers
         }
 
         [AllowAnonymous]
-        [HttpGet("stocks")]
-        public async Task<IActionResult> ForecastStocks()
+        [HttpPost("stocks")]
+        public async Task<IActionResult> ForecastStocks([FromBody] StockForecastRequestDTO dto)
         {
-            var result = await stockForecastingService.ForecastStocksAsync();
+            var claims = new ClaimsGetter(User);
+            var result = await stockForecastingService.StockForecastAsync(dto, claims);
             return Ok(result);
         }
 
