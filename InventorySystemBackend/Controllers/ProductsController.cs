@@ -36,7 +36,7 @@ namespace InventorySystemBackend.Controllers
             this.productListDisplayService = productListDisplayService;
         }
 
-        [HttpGet("displayAll")]
+        [HttpGet("")]
         public async Task<IActionResult> DisplayProducts([FromQuery] ProductFilterDTO filter)
         {
             var claims = new ClaimsGetter(User);
@@ -48,7 +48,18 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpPost("add")]
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> ProductDetails(int id)
+        {
+            var result = await productListDisplayService.DisplayProductDetails(id);
+
+            if (!result.Success)
+                return NotFound(new { message = result.Message });
+
+            return Ok(result.Data);
+        }
+
+        [HttpPost("")]
         public async Task<IActionResult> AddProducts(AddProductDTO dto)
         {
             var claims = new ClaimsGetter(User);
@@ -61,8 +72,8 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpPut("updateProduct/{id:int}")]
-        public async Task<IActionResult> UpdateProductInformation(int id, UpdateProductDTO dto)
+        [HttpPatch("{id:int}")]
+        public async Task<IActionResult> UpdateProductDetails(int id, UpdateProductDTO dto)
         {
             var claims = new ClaimsGetter(User);
 
@@ -74,19 +85,9 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpGet("displayOneProduct/{id:int}")]
-        public async Task<IActionResult> ProductDetails(int id)
-        {
-            var result = await productListDisplayService.DisplayProductDetails(id);
-
-            if (!result.Success)
-                return NotFound(new { message = result.Message });
-
-            return Ok(result.Data);
-        }
 
         [AllowAnonymous]
-        [HttpGet("productFilters")]
+        [HttpGet("filters")]
         public async Task<IActionResult> ProductFilters()
         {
             var result = await productListDisplayService.ProductFilters();
