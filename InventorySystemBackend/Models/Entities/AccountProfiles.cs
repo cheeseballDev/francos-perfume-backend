@@ -22,7 +22,7 @@ namespace InventorySystemBackend.Models.Entities
         public required string ContactNumber { get; set; }
         public required string Address { get; set; }
 
-        public string EmployeeShift { get; set; }
+        public string? EmployeeShift { get; set; }
 
         public DateTime AccountCreated { get; set; } = DateTime.UtcNow;
         public string? EmployeeImageUrl { get; set; }
