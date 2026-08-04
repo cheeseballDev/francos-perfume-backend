@@ -53,7 +53,7 @@ namespace InventorySystemBackend.Controllers
 
         //remove AllowAnonymous at deployment
         [AllowAnonymous]
-        [HttpGet("exportExcel")]
+        [HttpGet("excel")]
         public async Task<IActionResult> GenerateTransactionXlsx()
         {
             //var claims = new ClaimsGetter(User);
@@ -66,7 +66,7 @@ namespace InventorySystemBackend.Controllers
         }
 
         [AllowAnonymous]
-        [HttpPost("importExcel")]
+        [HttpPost("excel")]
         public async Task<IActionResult> ImportTransactions(IFormFile file)
         {
             if (file == null || file.Length == 0)
