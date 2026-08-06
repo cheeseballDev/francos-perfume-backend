@@ -149,7 +149,10 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .Distinct()
                 .ToListAsync();
             var branches = await dbContext.Branches
-                .Select(b => b.BranchLocation)
+                .Select(b => new{
+                    b.BranchId,
+                    b.BranchLocation,
+                })
                 .ToListAsync();
             var employeeShift = await dbContext.EmployeeProfiles
                 .Where(p => p.EmployeeShift != null)
