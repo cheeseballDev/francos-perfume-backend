@@ -140,21 +140,21 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
         {
             var accountStatus = await dbContext.EmployeeAuths
                .Where(p => p.AccountStatus != null)
-               .Select(p => p.AccountStatus.ToLower())
+               .Select(p => p.AccountStatus)
                .Distinct()
                .ToListAsync();
             var employeeRole = await dbContext.EmployeeAuths
                 .Where(p => p.EmployeeRole!= null)
-                .Select(p => p.EmployeeRole.ToLower())
+                .Select(p => p.EmployeeRole)
                 .Distinct()
                 .ToListAsync();
             var branchLocation = await dbContext.Branches
-                .Select(b => b.BranchLocation.ToLower())
+                .Select(b => b.BranchLocation)
                 .Distinct()
                 .ToListAsync();
             var employeeShift = await dbContext.EmployeeProfiles
                 .Where(p => p.EmployeeShift != null)
-                .Select(p => p.EmployeeShift.ToLower())
+                .Select(p => p.EmployeeShift)
                 .Distinct()
                 .ToListAsync();
             return ServiceResult.Ok(new
