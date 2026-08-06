@@ -151,11 +151,17 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             var branches = await dbContext.Branches
                 .Select(b => b.BranchLocation)
                 .ToListAsync();
+            var employeeShift = await dbContext.EmployeeProfiles
+                .Where(p => p.EmployeeShift != null)
+                .Select(p => p.EmployeeShift.ToLower())
+                .Distinct()
+                .ToListAsync();
             return ServiceResult.Ok(new
             {
                 AccountStatus = accountStatus,
                 EmployeeRole = employeeRole,
-                branchLocation = branches
+                branchLocation = branches,
+                EmployeeShift = employeeShift
             });
         }
     }
