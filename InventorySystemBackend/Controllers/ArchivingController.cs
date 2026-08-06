@@ -28,7 +28,7 @@ namespace InventorySystemBackend.Controllers
             this.archiveDisplayService = archiveDisplayService;
         }
 
-        [HttpGet("displayArchivedAccounts")]
+        [HttpGet("account")]
         public async Task<IActionResult> DisplayArchivedAccounts([FromQuery] ArchiveAccountFilterDTO filter)
         {
             var result = await archiveDisplayService.DisplayArchivedAccounts(filter);
@@ -37,7 +37,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpGet("displayArchivedProducts")]
+        [HttpGet("product")]
         public async Task<IActionResult> DisplayArchivedProducts([FromQuery] ArchiveProductFilterDTO filter)
         {
             var result = await archiveDisplayService.DisplayArchivedProducts(filter);
@@ -46,7 +46,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpPatch("archiveAccount/{id:int}")]
+        [HttpPatch("account/archive/{id:int}")]
         public async Task<IActionResult> ArchiveAccount(int id)
         {
             var claims = new ClaimsGetter(User);
@@ -59,7 +59,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpPut("restoreArchivedAccount/{id:int}")]
+        [HttpPatch("account/restore/{id:int}")]
         public async Task<IActionResult> RestoreArchivedAccount(int id)
         {
             var claims = new ClaimsGetter(User);
@@ -72,7 +72,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpPut("archiveProduct/{id:int}")]
+        [HttpPatch("product/archive/{id:int}")]
         public async Task<IActionResult> ArchiveProduct(int id)
         {
             var claims = new ClaimsGetter(User);
@@ -84,7 +84,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpGet("archivedAccountDetails/{id:int}")]
+        [HttpGet("account/{id:int}")]
         public async Task<IActionResult> ArchiveAccountDetails(int id)
         {
             var result = await archiveDisplayService.DisplayArchiveAccountDetails(id);
@@ -93,7 +93,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(new { message = result.Message });
         }
 
-        [HttpGet("archivedProductDetails/{id:int}")]
+        [HttpGet("product/{id:int}")]
         public async Task<IActionResult> ArchiveProductDetails(int id)
         {
             var result = await archiveDisplayService.DisplayArchiveProductDetails(id);
@@ -103,7 +103,7 @@ namespace InventorySystemBackend.Controllers
         }
 
         [AllowAnonymous]
-        [HttpGet("account/filter")]
+        [HttpGet("account/filters")]
         public async Task<IActionResult> ArchiveAccountFilters()
         {
             var result = await archiveDisplayService.ArchiveAccountFilters();
@@ -113,7 +113,7 @@ namespace InventorySystemBackend.Controllers
         }
 
         [AllowAnonymous]
-        [HttpGet("product/filter")]
+        [HttpGet("product/filters")]
         public async Task<IActionResult> ArchiveProductFilters()
         {
             var result = await archiveDisplayService.ArchiveProductFilters();
