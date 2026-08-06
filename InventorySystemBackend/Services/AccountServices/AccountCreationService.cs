@@ -62,9 +62,9 @@ namespace InventorySystemBackend.Services.EmployeeServices
                     EmployeeId = employee.EmployeeId,
                     Email = dto.Email,
                     PasswordHash = hashedPassword,
-                    PasswordStatus = "temporary",
+                    PasswordStatus = "TEMPORARY",
                     EmployeeRole = dto.EmployeeRole,
-                    AccountStatus = "active",
+                    AccountStatus = "ACTIVE",
                     CreatedAt = DateTime.UtcNow
                 };
 
