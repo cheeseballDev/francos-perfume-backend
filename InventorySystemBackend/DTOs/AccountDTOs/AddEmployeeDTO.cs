@@ -8,6 +8,8 @@
 
         public int BranchId { get; set; }
 
+        public string BranchLocation { get; set; }
+
         public required string Email { get; set; }
         public required string ContactNumber { get; set; }
         public required string Address { get; set; }

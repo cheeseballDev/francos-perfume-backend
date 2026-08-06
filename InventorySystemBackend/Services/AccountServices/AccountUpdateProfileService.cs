@@ -1,10 +1,11 @@
-﻿using System;
-using System.Threading.Tasks;
+﻿using DocumentFormat.OpenXml.Spreadsheet;
 using InventorySystemBackend.Data;
 using InventorySystemBackend.DTOs.EmployeeDTOs;
 using InventorySystemBackend.Models.Entities;
 using InventorySystemBackend.Services;
 using Microsoft.EntityFrameworkCore;
+using System;
+using System.Threading.Tasks;
 
 namespace InventorySystemBackend.Services.EmployeeServices
 {
@@ -19,6 +20,9 @@ namespace InventorySystemBackend.Services.EmployeeServices
 
         public async Task<ServiceResult> UpdateAccountDetailsAsync(int id, UpdateEmployeeProfileDTO dto, ClaimsGetter claims)
         {
+            var role = claims.Role;
+            var user = claims.EmployeeDisplayId;
+            var userBranch = claims.BranchLocation;
             using var transaction = await dbContext.Database.BeginTransactionAsync();
 
             try
@@ -48,7 +52,29 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 var lastTrim = dto.LastName?.Trim() ?? string.Empty;
                 var middleTrim = string.IsNullOrWhiteSpace(dto.MiddleName) ? string.Empty : " " + (dto.MiddleName?.Trim() ?? string.Empty);
 
+                var auth = new EmployeeAuths
+                {
+                    EmployeeId = employee.EmployeeId,
+                    Email = dto.Email,
+                    EmployeeRole = dto.EmployeeRole,
+                };
+
+                dbContext.EmployeeAuths.Add(auth);
+
                 await dbContext.SaveChangesAsync();
+                await transaction.CommitAsync();
+
+                var audit = new AuditLogs
+                {
+                    EmployeeDisplayId = user,
+                    BranchLocation = userBranch,
+                    LogAction = $"Updated account ({employee.EmployeeDisplayId})",
+                    LogModule = "Employee Management",
+                    LogTimestamp = DateTime.UtcNow
+                };
+                dbContext.AuditLogs.Add(audit);
+                await dbContext.SaveChangesAsync();
+
                 await transaction.CommitAsync();
 
                 return ServiceResult.Ok(new

@@ -148,11 +148,9 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .Select(p => p.EmployeeRole.ToLower())
                 .Distinct()
                 .ToListAsync();
-            var branches = await dbContext.Branches
-                .Select(b => new{
-                    b.BranchId,
-                    b.BranchLocation,
-                })
+            var branchLocation = await dbContext.Branches
+                .Select(b => b.BranchLocation.ToLower())
+                .Distinct()
                 .ToListAsync();
             var employeeShift = await dbContext.EmployeeProfiles
                 .Where(p => p.EmployeeShift != null)
@@ -163,7 +161,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             {
                 AccountStatus = accountStatus,
                 EmployeeRole = employeeRole,
-                branchLocation = branches,
+                branchLocation = branchLocation,
                 EmployeeShift = employeeShift
             });
         }

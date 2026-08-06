@@ -31,14 +31,14 @@ namespace InventorySystemBackend.Services.EmployeeServices
                     return ServiceResult.Fail("Email already exists");
 
                 var branch = await dbContext.Branches
-                    .FirstOrDefaultAsync(b => b.BranchId == dto.BranchId);
+                    .FirstOrDefaultAsync(b => b.BranchLocation == dto.BranchLocation);
 
                 if (branch == null)
                     return ServiceResult.Fail("Branch not found");
 
                 var employee = new AccountProfiles
                 {
-                    BranchId = dto.BranchId,
+                    BranchId = branch.BranchId,
                     ContactNumber = dto.ContactNumber,
                     Address = dto.Address,
                     EmployeeShift = dto.EmployeeShift,

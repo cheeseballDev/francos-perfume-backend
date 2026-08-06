@@ -13,14 +13,14 @@ namespace InventorySystemBackend.Models.Entities
 
         public required string Email { get; set; }
         public string? PasswordHash { get; set; }
-        public required string EmployeeRole { get; set; }
+        public string? EmployeeRole { get; set; }
 
-        public required string AuthProvider { get; set; } = "local";
+        public string? AuthProvider { get; set; } = "local";
         public string? ProviderId { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;    
-        public required string PasswordStatus { get; set; }
-        public required string AccountStatus { get; set; }
+        public string? PasswordStatus { get; set; }
+        public string? AccountStatus { get; set; }
         [ForeignKey("EmployeeId")]
         public AccountProfiles? Employee { get; set; }
     }
