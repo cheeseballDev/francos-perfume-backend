@@ -63,7 +63,6 @@ namespace InventorySystemBackend.Services.EmployeeServices
                     Email = dto.Email,
                     PasswordHash = hashedPassword,
                     PasswordStatus = "temporary",
-                    AuthProvider = "local",
                     EmployeeRole = dto.EmployeeRole,
                     AccountStatus = "active",
                     CreatedAt = DateTime.UtcNow

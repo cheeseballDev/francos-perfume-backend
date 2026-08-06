@@ -28,9 +28,13 @@ namespace InventorySystemBackend.Services.EmployeeServices
             try
             {
                 var employee = await dbContext.EmployeeProfiles.FindAsync(id);
+                var employeeAuth = await dbContext.EmployeeAuths.FirstOrDefaultAsync(e => e.EmployeeId == id);
 
                 if (employee == null)
                     return ServiceResult.Fail("Employee not found");
+
+                if(employeeAuth == null)
+                    return ServiceResult.Fail("Employee authentication details not found");
 
                 var branch = await dbContext.Branches
                     .FirstOrDefaultAsync(b => b.BranchLocation == dto.BranchLocation);
@@ -52,14 +56,8 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 var lastTrim = dto.LastName?.Trim() ?? string.Empty;
                 var middleTrim = string.IsNullOrWhiteSpace(dto.MiddleName) ? string.Empty : " " + (dto.MiddleName?.Trim() ?? string.Empty);
 
-                var auth = new EmployeeAuths
-                {
-                    EmployeeId = employee.EmployeeId,
-                    Email = dto.Email,
-                    EmployeeRole = dto.EmployeeRole,
-                };
-
-                dbContext.EmployeeAuths.Add(auth);
+                employeeAuth.Email = dto.Email;
+                employeeAuth.EmployeeRole = dto.EmployeeRole;
 
                 await dbContext.SaveChangesAsync();
                 await transaction.CommitAsync();

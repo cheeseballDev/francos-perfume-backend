@@ -14,8 +14,6 @@ namespace InventorySystemBackend.Models.Entities
         public required string Email { get; set; }
         public string? PasswordHash { get; set; }
         public string? EmployeeRole { get; set; }
-
-        public string? AuthProvider { get; set; } = "local";
         public string? ProviderId { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;    

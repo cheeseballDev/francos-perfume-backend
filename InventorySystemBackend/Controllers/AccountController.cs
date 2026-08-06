@@ -98,18 +98,6 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpPatch("update/auth/{id:int}")]
-        public async Task<IActionResult> UpdateAccountAuth(int id, UpdateEmployeeAuthDTO update)
-        {
-            var claims = new ClaimsGetter(User);
-            var result = await accountUpdateAuthService.UpdateEmployeeAuthAsync(id, update, claims);
-
-            if (!result.Success)
-                return BadRequest(result.Message);
-
-            return Ok(result.Data);
-        }
-
         [HttpPatch("reset/password/{id:int}")]
         public async Task<IActionResult> ResetAccountPassword(int id)
         {

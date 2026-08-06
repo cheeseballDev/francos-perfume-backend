@@ -18,56 +18,6 @@ namespace InventorySystemBackend.Services.EmployeeServices
             this.configuration = configuration;
         }
 
-        public async Task<ServiceResult> UpdateEmployeeAuthAsync(int id, UpdateEmployeeAuthDTO dto, ClaimsGetter claims)
-        {
-            using var transaction = await dbContext.Database.BeginTransactionAsync();
-
-            try
-            {
-                var user = claims.EmployeeDisplayId;
-                var userBranch = claims.BranchLocation;
-
-                var auth = await dbContext.EmployeeAuths
-                    .Include(a => a.Employee)
-                    .FirstOrDefaultAsync(x => x.EmployeeId == id);
-
-                if (auth == null)
-                    return ServiceResult.Fail("Account not found in auth table");
-
-                auth.Email = dto.Email;
-                auth.EmployeeRole = dto.EmployeeRole;
-                auth.PasswordStatus = dto.PasswordStatus;
-
-                await dbContext.SaveChangesAsync();
-
-                var audit = new AuditLogs
-                {
-                    EmployeeDisplayId = user,
-                    BranchLocation = userBranch,
-                    LogAction = $"Updated account authentication ({(auth.Employee != null ? auth.Employee.EmployeeDisplayId : "Unknown")})",
-                    LogModule = "Employee Management",
-                    LogTimestamp = DateTime.UtcNow
-                };
-
-                dbContext.AuditLogs.Add(audit);
-                await dbContext.SaveChangesAsync();
-
-                await transaction.CommitAsync();
-
-                return ServiceResult.Ok(new
-                {
-                    auth.Email,
-                    auth.EmployeeRole,
-                    auth.PasswordStatus
-                });
-            }
-            catch (Exception ex)
-            {
-                await transaction.RollbackAsync();
-                return ServiceResult.Fail(ex.ToString());
-            }
-        }
-
         public async Task<ServiceResult> UpdateAccountPasswordAsync(int id, UpdatePasswordDTO dto, ClaimsGetter claims)
         {
             using var transaction = await dbContext.Database.BeginTransactionAsync();
