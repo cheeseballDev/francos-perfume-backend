@@ -36,15 +36,11 @@ namespace InventorySystemBackend.Controllers
             this.productListDisplayService = productListDisplayService;
         }
 
+        [AllowAnonymous]
         [HttpGet("")]
         public async Task<IActionResult> DisplayProducts([FromQuery] ProductFilterDTO filter)
         {
-            var claims = new ClaimsGetter(User);
-            var branchId = int.Parse(claims.BranchId);
-            var role = claims.Role;
-
             var result = await productListDisplayService.DisplayProducts(filter);
-
             return Ok(result.Data);
         }
 
