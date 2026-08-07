@@ -29,7 +29,7 @@ namespace InventorySystemBackend.Controllers
             this.discountCreationService = discountCreationService;
         }
 
-        [HttpGet("displayAllDiscounts")]
+        [HttpGet("")]
         public async Task<IActionResult> GetDiscounts([FromBody] DiscountFilterDTO filter)
         {
             var result = await discountListDisplayService.DisplayDiscounts(filter);
@@ -52,7 +52,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(new { message = result.Message });
         }
 
-        [HttpGet("displayOneDiscount")]
+        [HttpGet("{id:int}")]
         public async Task<IActionResult> DiscountDetails(int id)
         {
             var result = await discountListDisplayService.DisplayDiscountDetails(id);
@@ -64,7 +64,7 @@ namespace InventorySystemBackend.Controllers
         }
 
         [AllowAnonymous]
-        [HttpGet("discountFilters")]
+        [HttpGet("filters")]
         public async Task<IActionResult> GetDiscountFilters()
         {
             var result = await discountListDisplayService.DiscountFilters();
