@@ -59,9 +59,6 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 employeeAuth.Email = dto.Email;
                 employeeAuth.EmployeeRole = dto.EmployeeRole;
 
-                await dbContext.SaveChangesAsync();
-                await transaction.CommitAsync();
-
                 var audit = new AuditLogs
                 {
                     EmployeeDisplayId = user,
@@ -71,8 +68,8 @@ namespace InventorySystemBackend.Services.EmployeeServices
                     LogTimestamp = DateTime.UtcNow
                 };
                 dbContext.AuditLogs.Add(audit);
-                await dbContext.SaveChangesAsync();
 
+                await dbContext.SaveChangesAsync();
                 await transaction.CommitAsync();
 
                 return ServiceResult.Ok(new
