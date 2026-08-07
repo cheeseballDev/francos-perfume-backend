@@ -30,7 +30,7 @@ namespace InventorySystemBackend.Controllers
         }
 
         [HttpGet("")]
-        public async Task<IActionResult> GetDiscounts([FromBody] DiscountFilterDTO filter)
+        public async Task<IActionResult> GetDiscounts([FromQuery] DiscountFilterDTO filter)
         {
             var result = await discountListDisplayService.DisplayDiscounts(filter);
             if (!result.Success)
