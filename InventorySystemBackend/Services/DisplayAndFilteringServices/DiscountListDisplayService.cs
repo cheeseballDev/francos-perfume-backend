@@ -48,7 +48,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             var data = await query
                 .OrderBy(d => d.DiscountId)
-                .Skip((filter.Page - 1) * filter.PageSize)
+                .Skip((filter.PageCount - 1) * filter.PageSize)
                 .Take(filter.PageSize)
                 .Select(d => new DisplayDiscountDTO
                 {
@@ -65,7 +65,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             {
                 totalDiscounts,
                 totalDiscountPages,
-                filter.Page,
+                filter.PageCount,
                 filter.PageSize,
                 data
             });
