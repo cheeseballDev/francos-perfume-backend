@@ -1,4 +1,5 @@
-﻿using InventorySystemBackend.Data;
+﻿using DocumentFormat.OpenXml.Office2010.Excel;
+using InventorySystemBackend.Data;
 using InventorySystemBackend.DTOs;
 using InventorySystemBackend.DTOs.DiscountDTOs;
 using InventorySystemBackend.DTOs.FilterDTOs;
@@ -21,12 +22,14 @@ namespace InventorySystemBackend.Controllers
         private readonly DatabaseContext dbContext;
         private readonly DiscountListDisplayService discountListDisplayService;
         private readonly DiscountCreationService discountCreationService;
+        private readonly DiscountUpdateService discountUpdateService;
 
-        public DiscountController(DatabaseContext dbContext, DiscountListDisplayService discountListDisplayService, DiscountCreationService discountCreationService)
+        public DiscountController(DatabaseContext dbContext, DiscountListDisplayService discountListDisplayService, DiscountCreationService discountCreationService, DiscountUpdateService discountUpdateService)
         {
             this.dbContext = dbContext;
             this.discountListDisplayService = discountListDisplayService;
             this.discountCreationService = discountCreationService;
+            this.discountUpdateService = discountUpdateService;
         }
 
         [HttpGet("")]
@@ -51,9 +54,15 @@ namespace InventorySystemBackend.Controllers
         }
 
         [HttpPatch("{id:int}")]
-        public async Task<IActionResult> UpdateDiscount([FromBody] DiscountFilterDTO filter)
+        public async Task<IActionResult> UpdateDiscount(int id, [FromBody] UpdateDiscountDTO dto)
         {
-            var result = await discount
+            var claims = new ClaimsGetter(User);
+            var result = await discountUpdateService.UpdateDiscountAsync(id, dto, claims);
+
+            if (!result.Success)
+                return NotFound(new { message = result.Message });
+
+            return Ok(result.Data);
         }
 
         [HttpPost("add")]

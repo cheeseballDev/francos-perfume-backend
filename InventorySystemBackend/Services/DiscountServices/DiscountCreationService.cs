@@ -29,15 +29,28 @@ namespace InventorySystemBackend.Services.DiscountServices
                 if (dto.DiscountPercent > 100)
                     return ServiceResult.Fail("Discount percent cannot be greater than 100.");
 
-                var percent = dto.DiscountPercent / 100;
+                if(dto.DiscountType.ToUpper() != "PERCENTAGE" && dto.DiscountType.ToUpper() != "FIXED")
+                    return ServiceResult.Fail("Discount type must be either 'Percentage' or 'Fixed'.");
+
+                var fixedDiscount = (decimal)0;
+                var percentageDiscount = (decimal)0;
+
+                if (dto.DiscountType.ToUpper() == "PERCENTAGE")
+                {
+                    percentageDiscount = dto.DiscountPercent;
+                }
+                else if (dto.DiscountType.ToUpper() == "FIXED")
+                {
+                    fixedDiscount = dto.DiscountAmount;
+                }
 
                 var discount = new Discounts
                 {
                     DiscountName = dto.DiscountName,
-                    DiscountAmount = dto.DiscountAmount,
-                    DiscountPercent = percent,
-                    DiscountStatus = dto.DiscountStatus,
-                    DiscountType = dto.DiscountType,
+                    DiscountAmount = fixedDiscount,
+                    DiscountPercent = percentageDiscount / 100,
+                    DiscountStatus = dto.DiscountStatus.ToUpper(),
+                    DiscountType = dto.DiscountType.ToUpper(),
                     DiscountCreated = DateTime.UtcNow,
                     DiscountPrefix = dto.DiscountPrefix
                 };

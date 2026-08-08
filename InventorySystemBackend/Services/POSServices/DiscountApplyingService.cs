@@ -19,14 +19,14 @@ namespace InventorySystemBackend.Services
             var discount = await dbContext.Discounts
                 .FirstOrDefaultAsync(d => d.DiscountId == discountId);
 
-            if (discount == null || discount.DiscountStatus == "inactive")
+            if (discount == null || discount.DiscountStatus.ToUpper() == "INACTIVE" || discount.DiscountStatus.ToUpper() == "ARCHIVED")
                 return total;
 
-            if(discount.DiscountType.ToLower() == "percentage")
+            if(discount.DiscountType.ToUpper() == "PERCENTAGE")
             {
                 return total * (1 - discount.DiscountPercent);
             }
-            else if (discount.DiscountType.ToLower() == "fixed")
+            else if (discount.DiscountType.ToUpper() == "FIXED")
             {
                 return Math.Max(0, total - discount.DiscountAmount);
             }
