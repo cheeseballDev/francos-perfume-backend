@@ -29,8 +29,8 @@ namespace InventorySystemBackend.Controllers
             this.discountCreationService = discountCreationService;
         }
 
-        [HttpGet("displayAllDiscounts")]
-        public async Task<IActionResult> GetDiscounts([FromBody] DiscountFilterDTO filter)
+        [HttpGet("")]
+        public async Task<IActionResult> GetDiscounts([FromQuery] DiscountFilterDTO filter)
         {
             var result = await discountListDisplayService.DisplayDiscounts(filter);
             if (!result.Success)
@@ -39,8 +39,25 @@ namespace InventorySystemBackend.Controllers
             return Ok(new { message = result.Message });
         }
 
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> DiscountDetails(int id)
+        {
+            var result = await discountListDisplayService.DisplayDiscountDetails(id);
+
+            if (!result.Success)
+                return NotFound(new { message = result.Message });
+
+            return Ok(result.Data);
+        }
+
+        [HttpPatch("{id:int}")]
+        public async Task<IActionResult> UpdateDiscount([FromBody] DiscountFilterDTO filter)
+        {
+            var result = await discount
+        }
+
         [HttpPost("add")]
-        public async Task<IActionResult> AddDiscount(AddDiscountDTO dto)
+        public async Task<IActionResult> AddDiscount([FromBody] AddDiscountDTO dto)
         {
             var claims = new ClaimsGetter(User);
 
@@ -52,19 +69,10 @@ namespace InventorySystemBackend.Controllers
             return Ok(new { message = result.Message });
         }
 
-        [HttpGet("displayOneDiscount")]
-        public async Task<IActionResult> DiscountDetails(int id)
-        {
-            var result = await discountListDisplayService.DisplayDiscountDetails(id);
-
-            if (!result.Success)
-                return NotFound(new { message = result.Message });
-
-            return Ok(result.Data);
-        }
+        
 
         [AllowAnonymous]
-        [HttpGet("discountFilters")]
+        [HttpGet("filters")]
         public async Task<IActionResult> GetDiscountFilters()
         {
             var result = await discountListDisplayService.DiscountFilters();
