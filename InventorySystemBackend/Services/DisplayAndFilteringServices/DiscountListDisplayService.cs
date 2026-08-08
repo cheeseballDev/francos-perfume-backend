@@ -36,9 +36,9 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 query = query.Where(d => d.DiscountCreated <= filter.ToDate.Value);
             }
 
-            if (!string.IsNullOrEmpty(filter.Status))
+            if (!string.IsNullOrEmpty(filter.DiscountStatus))
             {
-                query = query.Where(d => d.DiscountStatus == filter.Status);
+                query = query.Where(d => d.DiscountStatus == filter.DiscountStatus);
             }
 
             var totalDiscounts = await query.CountAsync();

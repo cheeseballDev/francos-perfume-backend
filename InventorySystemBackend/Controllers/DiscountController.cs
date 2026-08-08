@@ -36,10 +36,11 @@ namespace InventorySystemBackend.Controllers
         public async Task<IActionResult> GetDiscounts([FromQuery] DiscountFilterDTO filter)
         {
             var result = await discountListDisplayService.DisplayDiscounts(filter);
+
             if (!result.Success)
                 return BadRequest(new { message = result.Message });
 
-            return Ok(new { message = result.Message });
+            return Ok(result.Data);
         }
 
         [HttpGet("{id:int}")]
