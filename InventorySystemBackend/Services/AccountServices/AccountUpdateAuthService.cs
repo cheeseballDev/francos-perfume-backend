@@ -123,13 +123,13 @@ namespace InventorySystemBackend.Services.EmployeeServices
 
                 if (auth.AccountStatus.ToUpper() == "ACTIVE")
                 {
-                    auth.AccountStatus = "deactivated";
+                    auth.AccountStatus = "DEACTIVATED";
                     logAction = $"Deactivated account ({auth.Employee.EmployeeDisplayId})";
                     message = "Account deactivated successfully";
                 } 
                 else if (auth.AccountStatus.ToUpper() == "DEACTIVATED")
                 {
-                    auth.AccountStatus = "active";
+                    auth.AccountStatus = "ACTIVE";
                     logAction = $"Activated account ({auth.Employee.EmployeeDisplayId})";
                     message = "Account reactivated successfully";
                 } 

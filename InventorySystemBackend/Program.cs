@@ -153,6 +153,7 @@ builder.Services.AddScoped<AuditLogListDisplayService>();
 builder.Services.AddScoped<DeliveryListDisplayService>();
 builder.Services.AddScoped<DiscountListDisplayService>();
 builder.Services.AddScoped<DiscountUpdateService>();
+builder.Services.AddScoped<DiscountDeletionService>();
 builder.Services.AddScoped<AccountListDisplayService>();
 builder.Services.AddScoped<InventoryListDisplayService>();
 builder.Services.AddScoped<InventoryMutationService>();

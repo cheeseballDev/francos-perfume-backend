@@ -54,6 +54,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 {
                     DiscountId = d.DiscountId,
                     DiscountName = d.DiscountName,
+                    DiscountType = d.DiscountType,
                     DiscountPercent = d.DiscountPercent,
                     DiscountAmount = d.DiscountAmount,
                     DiscountStatus = d.DiscountStatus,
@@ -95,15 +96,22 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
         public async Task<ServiceResult> DiscountFilters()
         {
-            var discounts = await dbContext.Discounts
-                .Where(d => d.DiscountStatus == "Active")
-                .Select(d => new
-                {
-                    d.DiscountId,
-                    d.DiscountName
-                })
+
+            var discountStatus = await dbContext.Discounts
+               .Where(p => p.DiscountStatus != null)
+               .Select(p => p.DiscountStatus)
+               .Distinct()
+               .ToListAsync();
+            var discountType = await dbContext.Discounts
+                .Where(p => p.DiscountType != null)
+                .Select(p => p.DiscountType)
+                .Distinct()
                 .ToListAsync();
-            return ServiceResult.Ok(discounts);
+            return ServiceResult.Ok(new
+            {
+                DiscountStatus = discountStatus,
+                DiscountType = discountType,
+            });
         }
     }
 }

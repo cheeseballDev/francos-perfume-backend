@@ -76,5 +76,65 @@ namespace InventorySystemBackend.Services.DiscountServices
                 return ServiceResult.Fail(ex.ToString());
             }
         }
+
+        public async Task<ServiceResult> ToggleDiscountStatus(int id, ClaimsGetter claims)
+        {
+            using var transaction = await dbContext.Database.BeginTransactionAsync();
+            try
+            {
+                var role = claims.Role;
+                var user = claims.EmployeeDisplayId;
+                var userBranch = claims.BranchLocation;
+
+                var discount = await dbContext.Discounts
+                    .Include(a => a.DiscountId)
+                    .FirstOrDefaultAsync(x => x.DiscountId == id);
+
+                if (discount == null)
+                    return ServiceResult.Fail("Discount record not found");
+
+                var logAction = "";
+                var message = "";
+
+                if (discount.DiscountStatus.ToUpper() == "ACTIVE")
+                {
+                    discount.DiscountStatus = "DEACTIVATED";
+                    logAction = $"Deactivated discount ({discount.DiscountName})";
+                    message = "Discount deactivated successfully";
+                }
+                else if (discount.DiscountStatus.ToUpper() == "DEACTIVATED")
+                {
+                    discount.DiscountStatus = "ACTIVE";
+                    logAction = $"Activated discount ({discount.DiscountName})";
+                    message = "Discount reactivated successfully";
+                }
+                else
+                {
+                    return ServiceResult.Fail($"Cannot toggle status for account in state '{discount.DiscountStatus}'.");
+                }
+
+                await dbContext.SaveChangesAsync();
+                await transaction.CommitAsync();
+
+                var audit = new AuditLogs
+                {
+                    EmployeeDisplayId = user,
+                    BranchLocation = userBranch,
+                    LogAction = logAction,
+                    LogModule = "Discount Management",
+                    LogTimestamp = DateTime.UtcNow
+                };
+
+                dbContext.AuditLogs.Add(audit);
+                await dbContext.SaveChangesAsync();
+
+                return ServiceResult.Ok(new { message });
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                return ServiceResult.Fail(ex.ToString());
+            }
+        }
     }
 }

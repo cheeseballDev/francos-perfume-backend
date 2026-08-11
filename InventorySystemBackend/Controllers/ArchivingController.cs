@@ -121,7 +121,5 @@ namespace InventorySystemBackend.Controllers
                 return BadRequest(new { message = result.Message });
             return Ok(result.Data);
         }
-
-        // don't forget to add discount archives here as well
     }
 }
