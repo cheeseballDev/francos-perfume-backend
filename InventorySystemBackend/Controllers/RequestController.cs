@@ -32,7 +32,7 @@ namespace InventorySystemBackend.Controllers
             this.requestListDisplayService = requestListDisplayService;
         }
 
-        [HttpGet("displayAll")]
+        [HttpGet("")]
         public async Task<IActionResult> DisplayRequests([FromQuery] RequestFilterDTO filter)
         {
             var claims = new ClaimsGetter(User);
@@ -42,7 +42,7 @@ namespace InventorySystemBackend.Controllers
         
 
         [Authorize]
-        [HttpGet("displayOne/{id:int}")]
+        [HttpGet("{id:int}")]
         public async Task<IActionResult> RequestDetails(int id)
         {
             var result = await requestListDisplayService.RequestDetails(id);
@@ -54,7 +54,7 @@ namespace InventorySystemBackend.Controllers
         }
 
         [Authorize]
-        [HttpPost("create")]
+        [HttpPost("")]
         public async Task<IActionResult> CreateRequest(CreateRequestDTO dto)
         {
             if (User == null || !User.Identity.IsAuthenticated || !User.Claims.Any())
@@ -104,7 +104,7 @@ namespace InventorySystemBackend.Controllers
         }
 
         [AllowAnonymous]
-        [HttpGet("requestFilters")]
+        [HttpGet("filters")]
         public async Task<IActionResult> RequestFilters()
         {
             var result = await requestListDisplayService.RequestFilters();

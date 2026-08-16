@@ -9,7 +9,7 @@ namespace InventorySystemBackend.Services
         public ClaimsGetter(ClaimsPrincipal user) => this.user = user;
 
         public string Role =>
-            user.FindFirst(ClaimTypes.Role)?.Value?.ToLower()
+            user.FindFirst(ClaimTypes.Role)?.Value
             ?? throw new UnauthorizedAccessException("Role claim missing");
 
         public string EmployeeId =>
