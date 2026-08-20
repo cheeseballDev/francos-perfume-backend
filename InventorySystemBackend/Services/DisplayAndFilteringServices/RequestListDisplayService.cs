@@ -53,10 +53,10 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     r.RequestDateSubmitted <= filter.ToDate.Value);
             }
 
-            if (!string.IsNullOrWhiteSpace(filter.Status))
+            if (!string.IsNullOrWhiteSpace(filter.RequestStatus))
             {
                 query = query.Where(r =>
-                    r.RequestStatus == filter.Status);
+                    r.RequestStatus == filter.RequestStatus);
             }
 
             if (!string.IsNullOrWhiteSpace(filter.Direction))
@@ -73,12 +73,12 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             var totalRequests = await query.CountAsync();
 
-            var totalPages = (int)Math.Ceiling(
+            var totalRequestPages = (int)Math.Ceiling(
                 totalRequests / (double)filter.PageSize);
 
             var data = await query
                 .OrderByDescending(r => r.RequestDateSubmitted)
-                .Skip((filter.Page - 1) * filter.PageSize)
+                .Skip((filter.PageCount - 1) * filter.PageSize)
                 .Take(filter.PageSize)
                 .Select(r => new DisplayRequestDTO
                 {
@@ -107,8 +107,8 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             return ServiceResult.Ok(new
             {
                 totalRequests,
-                totalPages,
-                filter.Page,
+                totalRequestPages,
+                filter.PageCount,
                 filter.PageSize,
                 data
             });
@@ -183,13 +183,16 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
         }
         public async Task<ServiceResult> RequestFilters()
         {
-            var statuses = await dbContext.Requests
+            var requestStatus = await dbContext.Requests
+                .AsNoTracking()
+                .Where(r => r.RequestStatus != null)
                 .Select(r => r.RequestStatus)
                 .Distinct()
                 .ToListAsync();
+
             return ServiceResult.Ok(new
             {
-                statuses
+                requestStatus
             });
         }
     }
