@@ -80,6 +80,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 {
                     DiscountId = i.DiscountId,
                     DiscountName = i.DiscountName,
+                    DiscountType = i.DiscountType,
                     DiscountAmount = i.DiscountAmount,
                     DiscountPercent = i.DiscountPercent,
                     DiscountStatus = i.DiscountStatus,

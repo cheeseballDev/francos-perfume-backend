@@ -41,7 +41,7 @@ namespace InventorySystemBackend.Services.LoginServices
             if (account == null)
                 return null;
 
-            if (account.AccountStatus == "archived")
+            if (account.AccountStatus == "ARCHIVED")
                 return null;
 
             var hasher = new PasswordHasher<object>();
@@ -65,12 +65,12 @@ namespace InventorySystemBackend.Services.LoginServices
 
 
 
-            if (account.PasswordStatus == "temporary")
+            if (account.PasswordStatus == "TEMPORARY")
             {
                 if (!string.IsNullOrWhiteSpace(login.NewPassword))
                 {
                     account.PasswordHash = hasher.HashPassword(phUser, login.NewPassword);
-                    account.PasswordStatus = "active";
+                    account.PasswordStatus = "ACTIVE";
                     await dbContext.SaveChangesAsync();
                 }
             }
@@ -83,6 +83,7 @@ namespace InventorySystemBackend.Services.LoginServices
                 Email = account.Email,
                 Role = account.EmployeeRole,
                 BranchId = employee.BranchId,
+                BranchLocation = employee.Branch.BranchLocation,
                 RequiresPasswordChange = false,
             };
         }

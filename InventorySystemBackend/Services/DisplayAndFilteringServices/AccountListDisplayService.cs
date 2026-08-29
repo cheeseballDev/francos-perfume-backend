@@ -21,10 +21,10 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             var query = dbContext.EmployeeProfiles
                 .Include(e => e.EmployeeAuths)
                 .Include(e => e.Branch)
-                .Where(e => e.EmployeeAuths.AccountStatus.ToLower() != "archived")
+                .Where(e => e.EmployeeAuths.AccountStatus.ToLower() != "ARCHIVED")
                 .AsQueryable();
 
-            if (claims.Role != "owner" && claims.Role != "admin")
+            if (claims.Role != "OWNER" && claims.Role != "ADMIN")
             {
                 query = query.Where(i => i.BranchId == Convert.ToInt32(claims.BranchId));
             }
