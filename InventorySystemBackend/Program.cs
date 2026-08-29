@@ -26,6 +26,14 @@ QuestPDF.Settings.License = LicenseType.Community;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddHttpClient("GeminiService", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["ThirdPartyAPI:BaseUrl"]!);
+    client.DefaultRequestHeaders.Add("x-goog-api-key", builder.Configuration["ThirdPartyAPI:ApiKey"]!);
+    client.DefaultRequestHeaders.Add("Accept", "application/json");
+    client.Timeout = TimeSpan.FromMinutes(5);
+});
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
@@ -170,6 +178,7 @@ builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<DatabaseImportService>();
 builder.Services.AddScoped<DatabaseExportService>();
 builder.Services.AddScoped<StockForecastingService>();
+builder.Services.AddScoped<AI_API_StockForecastingService>();
 builder.Services.AddScoped<RevenueForecastingService>();
 builder.Services.AddScoped<AuditLogExportService>();
 builder.Services.AddScoped<TransactionImportService>();

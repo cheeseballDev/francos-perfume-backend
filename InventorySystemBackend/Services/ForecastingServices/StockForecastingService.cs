@@ -249,12 +249,6 @@ namespace InventorySystemBackend.Services.ForecastingServices
                         date.DayOfWeek == DayOfWeek.Saturday ||
                         date.DayOfWeek == DayOfWeek.Sunday ? 1 : 0,
 
-                    HasDiscount = dto.HasDiscount ? 1 : 0,
-
-                    IsPercentageDiscount = dto.IsPercentageDiscount ? 1 : 0,
-                    DiscountPercent = dto.DiscountPercent,
-                    DiscountAmount = dto.DiscountAmount,
-
                     IsHoliday = IsHoliday(date) ? 1 : 0,
 
                     IsPayday =

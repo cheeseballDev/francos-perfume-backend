@@ -187,10 +187,36 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .Select(r => r.RequestStatus)
                 .Distinct()
                 .ToListAsync();
+
             return ServiceResult.Ok(new
             {
                 statuses
             });
         }
+
+        public async Task<ServiceResult> RequestSummary(int id)
+        {
+            var request = await dbContext.Requests
+                .FirstOrDefaultAsync(r => r.RequestId == id);
+
+            if (request == null)
+            {
+                return ServiceResult.Fail("Request not found.");
+            }
+
+            var products = await dbContext.RequestItems
+                .Where(p => p.RequestId == id)
+                .ToListAsync();
+
+            var result = new RequestSummaryDTO
+            {
+                RequestId = id,
+                ProductCount = products.Count,
+                TotalUnits = products.Sum(p => p.RequestedQty)
+            };
+
+            return ServiceResult.Ok(result);
+        }
+
     }
 }

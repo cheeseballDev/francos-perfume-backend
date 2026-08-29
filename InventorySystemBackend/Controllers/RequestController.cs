@@ -112,5 +112,15 @@ namespace InventorySystemBackend.Controllers
                 return BadRequest(result.Message);
             return Ok(result.Data);
         }
+
+        [AllowAnonymous]
+        [HttpGet("requestSummary")]
+        public async Task<IActionResult> RequestSummary(int requestId)
+        {
+            var result = await requestListDisplayService.RequestSummary(requestId);
+            if (!result.Success)
+                return BadRequest(result.Message);
+            return Ok(result.Data);
+        }
     }
 }
