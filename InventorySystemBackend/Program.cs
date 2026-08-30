@@ -148,6 +148,7 @@ builder.Services.AddScoped<POSService>();
 builder.Services.AddScoped<ProductAddingService>();
 builder.Services.AddScoped<ProductUpdatingService>();
 builder.Services.AddScoped<CreateRequestService>();
+builder.Services.AddScoped<CancelRequestService>();
 builder.Services.AddScoped<RequestApprovalService>();
 builder.Services.AddScoped<CreateFromRequestService>();
 builder.Services.AddScoped<ReceiveDeliveryService>();

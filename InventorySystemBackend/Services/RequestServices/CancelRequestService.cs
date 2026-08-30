@@ -1,0 +1,90 @@
+﻿using InventorySystemBackend.Data;
+using InventorySystemBackend.Models.Entities;
+using Microsoft.EntityFrameworkCore;
+
+namespace InventorySystemBackend.Services.RequestServices
+{
+    public class CancelRequestService
+    {
+        private readonly DatabaseContext dbContext;
+
+        public CancelRequestService(DatabaseContext dbContext)
+        {
+            this.dbContext = dbContext;
+        }
+
+        public async Task<ServiceResult> CancelRequestAsync(int requestId, ClaimsGetter claims)
+        {
+            using var transaction = await dbContext.Database.BeginTransactionAsync();
+
+            try
+            {
+                var userId = int.Parse(claims.EmployeeId);
+                var userBranchId = int.Parse(claims.BranchId);
+
+                var request = await dbContext.Requests
+                    .FirstOrDefaultAsync(r => r.RequestId == requestId);
+
+                if (request == null)
+                    return ServiceResult.Fail("Request not found");
+
+                if (request.RequestStatus != "PENDING")
+                    return ServiceResult.Fail("Cannot cancel a request that is already beyond the PENDING status.");
+
+                var employee = await dbContext.EmployeeProfiles
+                    .FirstOrDefaultAsync(e => e.EmployeeId == request.EmployeeId);
+
+                if (employee.BranchId != userBranchId && claims.Role.ToUpper() != "OWNER")
+                    return ServiceResult.Fail("Only the branch that created the request or the owner can cancel this request.");
+
+                request.RequestStatus = "CANCELLED";
+
+                var requestItems = await dbContext.RequestItems
+                    .Where(ri =>
+                        ri.RequestId == request.RequestId &&
+                        ri.ItemStatus == "PENDING")
+                    .ToListAsync();
+
+                foreach (var item in requestItems)
+                    item.ItemStatus = "CANCELLED";
+
+                var approvals = await dbContext.RequestApprovals
+                    .Where(ra =>
+                        ra.RequestId == request.RequestId &&
+                        ra.Status == "PENDING")
+                    .ToListAsync();
+
+                foreach (var approval in approvals)
+                {
+                    approval.Status = "CANCELLED";
+                    approval.Remarks = $"Request cancelled by {claims.EmployeeDisplayId}";
+                }
+
+                dbContext.AuditLogs.Add(new AuditLogs
+                {
+                    EmployeeDisplayId = claims.EmployeeDisplayId ?? string.Empty,
+                    BranchLocation = claims.BranchLocation ?? string.Empty,
+                    LogAction = $"Cancelled request ({request.RequestId})",
+                    LogModule = "Request Management",
+                    LogTimestamp = DateTime.UtcNow
+                });
+
+                await dbContext.SaveChangesAsync();
+                await transaction.CommitAsync();
+
+                return ServiceResult.Ok(new
+                {
+                    request.RequestId,
+                    request.RequestDisplayId,
+                    request.RequestStatus
+                });
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                var innerError = ex.InnerException?.Message ?? ex.Message;
+                return ServiceResult.Fail($"Database Error: {innerError}");
+            }
+        }
+    }
+}

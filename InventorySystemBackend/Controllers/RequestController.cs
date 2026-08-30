@@ -19,17 +19,20 @@ namespace InventorySystemBackend.Controllers
         private readonly CreateRequestService createRequestService;
         private readonly RequestApprovalService requestApprovalService;
         private readonly RequestListDisplayService requestListDisplayService;
+        private readonly CancelRequestService cancelRequestService;
 
         public RequestController(
             DatabaseContext dbContext,
             CreateRequestService createRequestService,
             RequestApprovalService requestApprovalService,
-            RequestListDisplayService requestListDisplayService)
+            RequestListDisplayService requestListDisplayService,
+            CancelRequestService cancelRequestService)
         {
             this.dbContext = dbContext;
             this.createRequestService = createRequestService;
             this.requestApprovalService = requestApprovalService;
             this.requestListDisplayService = requestListDisplayService;
+            this.cancelRequestService = cancelRequestService;
         }
 
         [HttpGet("")]
@@ -114,13 +117,23 @@ namespace InventorySystemBackend.Controllers
         }
 
         [AllowAnonymous]
-        [HttpGet("requestSummary")]
+        [HttpGet("{requestId}/requestSummary")]
         public async Task<IActionResult> RequestSummary(int requestId)
         {
             var result = await requestListDisplayService.RequestSummary(requestId);
             if (!result.Success)
                 return BadRequest(result.Message);
             return Ok(result.Data);
+        }
+
+        [HttpPatch("{requestId}/cancel")]
+        public async Task<IActionResult> CancelRequest(int requestId) 
+        { 
+            var claims = new ClaimsGetter(User);
+            var result = await cancelRequestService.CancelRequestAsync(requestId, claims);
+            if (!result.Success)
+                return BadRequest(new { message = result.Message });
+            return Ok(result);
         }
     }
 }
