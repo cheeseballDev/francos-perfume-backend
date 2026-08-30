@@ -40,6 +40,16 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 if (existingDelivery)
                     return ServiceResult.Fail("Delivery already exists for this request");
 
+                var deliveryItems = request.RequestItems
+                .Where(i =>
+                    i.ItemStatus != "REJECTED" &&
+                    i.ItemStatus != "CANCELLED" &&
+                    i.RequestedQty > 0)
+                    .ToList();
+
+                if (!deliveryItems.Any())
+                    return ServiceResult.Fail("No items available for delivery");
+
                 var delivery = new Delivery
                 {
                     RequestId = request.RequestId,

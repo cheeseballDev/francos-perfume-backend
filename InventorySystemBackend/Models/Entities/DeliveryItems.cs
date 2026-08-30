@@ -7,6 +7,7 @@ namespace InventorySystemBackend.Models.Entities
     public class DeliveryItems
     {
         [Key]
+        [Column("delivery_item_id")]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int DeliveryitemId { get; set; }
 

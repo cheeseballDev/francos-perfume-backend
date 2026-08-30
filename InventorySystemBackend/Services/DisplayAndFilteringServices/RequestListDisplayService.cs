@@ -182,7 +182,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 return ServiceResult.Fail($"Error loading request details: {ex.Message}");
             }
         }
-        public async Task<ServiceResult> RequestFilters()
+        public async Task<ServiceResult> RequestFilters(ClaimsGetter claims)
         {
             var requestStatus = await dbContext.Requests
                 .AsNoTracking()
@@ -191,9 +191,31 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .Distinct()
                 .ToListAsync();
 
+            var branches = await dbContext.Branches
+                .AsNoTracking()
+                .Select(b => new
+                {
+                    b.BranchId,
+                    b.BranchLocation
+                })
+                .ToListAsync();
+
+            var products = await dbContext.Inventories
+                .AsNoTracking()
+                .Where(i => i.BranchId == Convert.ToInt32(claims.BranchId))
+                .Select(i => new
+                {
+                    i.ProductId,
+                    i.Products.ProductName
+                })
+                .Distinct()
+                .ToListAsync();
+
             return ServiceResult.Ok(new
             {
-                requestStatus
+                requestStatus,
+                branches,
+                products
             });
         }
 

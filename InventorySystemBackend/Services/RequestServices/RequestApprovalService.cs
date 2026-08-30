@@ -1,4 +1,5 @@
 ﻿using InventorySystemBackend.Data;
+using InventorySystemBackend.DTOs.RequestDTOs;
 using InventorySystemBackend.Models.Entities;
 using InventorySystemBackend.Services.DeliveryServices;
 using Microsoft.EntityFrameworkCore;
@@ -25,14 +26,26 @@ namespace InventorySystemBackend.Services.RequestServices
                 .OrderBy(a => a.ApprovalOrder)
                 .FirstOrDefault();
 
-            request.RequestStatus = nextApproval == null
-                ? "APPROVED"
-                : $"PENDING {nextApproval.Stage}";
+            if (nextApproval != null)
+            {
+                request.RequestStatus = $"PENDING {nextApproval.Stage}";
+                return;
+            }
+
+            var hasActiveItems = request.RequestItems
+                .Any(i =>
+                    i.ItemStatus != "REJECTED" &&
+                    i.ItemStatus != "CANCELLED" &&
+                    i.RequestedQty > 0);
+
+            request.RequestStatus = hasActiveItems ? "APPROVED" : "REJECTED";
         }
 
-        public async Task<ServiceResult> ApproveRequestAsync(int requestId, ClaimsGetter claims, string? remarks = null)
+
+        public async Task<ServiceResult> ApproveRequestAsync(int requestId, ClaimsGetter claims, List<ApproveRejectRequestDTO> itemApprovals)
         {
             using var transaction = await dbContext.Database.BeginTransactionAsync();
+
             try
             {
                 var userId = int.Parse(claims.EmployeeId);
@@ -56,7 +69,6 @@ namespace InventorySystemBackend.Services.RequestServices
                 if (currentApproval == null)
                     return ServiceResult.Fail("No pending approval");
 
-
                 if (currentApproval.Stage == "OWNER")
                 {
                     if (userRole != "OWNER")
@@ -64,7 +76,7 @@ namespace InventorySystemBackend.Services.RequestServices
                 }
                 else if (currentApproval.Stage == "SOURCE BRANCH MANAGER")
                 {
-                    bool valid =
+                    var valid =
                         userRole == "MANAGER" &&
                         userBranchId == request.FromBranchId;
 
@@ -73,18 +85,73 @@ namespace InventorySystemBackend.Services.RequestServices
                 }
                 else if (currentApproval.Stage == "DESTINATION BRANCH MANAGER")
                 {
-                    bool valid =
-                        userRole == "MANAGER" &&
-                        userBranchId == request.ToBranchId;
+                    var valid = userRole == "MANAGER" && userBranchId == request.ToBranchId;
 
                     if (!valid)
                         return ServiceResult.Fail("Only the destination branch manager can approve this stage");
                 }
 
+                if (itemApprovals == null || !itemApprovals.Any())
+                    return ServiceResult.Fail("At least one request item is required");
+
+                var pendingItems = request.RequestItems
+                    .Where(i => i.ItemStatus == "PENDING")
+                    .ToList();
+
+                var submittedItemIds = itemApprovals
+                    .Select(x => x.ProductId)
+                    .ToHashSet();
+
+                foreach (var dto in itemApprovals)
+                {
+                    var item = request.RequestItems
+                        .FirstOrDefault(i => i.ProductId == dto.ProductId);
+
+                    if (item == null)
+                        return ServiceResult.Fail($"Requested item {dto.ProductId} does not belong to this request");
+
+                    if (item.ItemStatus == "REJECTED")
+                        continue;
+
+                    if (item.ItemStatus != "PENDING")
+                        return ServiceResult.Fail($"Requested item {dto.ProductId} is not pending");
+
+                    if (!dto.IsApproved)
+                    {
+                        item.RequestedQty = 0;
+                        item.ItemStatus = "REJECTED";
+                        item.Remarks = dto.Remarks;
+                    }
+                    else
+                    {
+                        if (!dto.RequestedItemQty.HasValue ||
+                            dto.RequestedItemQty.Value <= 0)
+                        {
+                            return ServiceResult.Fail($"Quantity must be greater than zero for " +$"{item.Product?.ProductName}");
+                        }
+
+                        item.RequestedQty = dto.RequestedItemQty.Value;
+                        item.Remarks = dto.Remarks;
+                    }
+                }
+
+                var remainingPendingItems = request.RequestItems
+                    .Where(i => i.ItemStatus == "PENDING")
+                    .ToList();
+
+                var missingItemIds = remainingPendingItems
+                    .Where(i => !submittedItemIds.Contains(i.RequestItemId))
+                    .Select(i => i.RequestItemId)
+                    .ToList();
+
+                if (missingItemIds.Any())
+                {
+                    return ServiceResult.Fail("All pending request items must be included in the approval");
+                }
+
                 currentApproval.Status = "APPROVED";
                 currentApproval.ApproverId = userId;
                 currentApproval.ApprovedAt = DateTime.UtcNow;
-                currentApproval.Remarks = remarks;
 
                 AdvanceRequestStatus(request);
 
@@ -106,49 +173,66 @@ namespace InventorySystemBackend.Services.RequestServices
 
                     if (!existingDelivery)
                     {
-                        var ownerBranchId = 1;
+                        var deliveryItems = request.RequestItems
+                            .Where(i =>
+                                i.ItemStatus != "REJECTED" &&
+                                i.ItemStatus != "CANCELLED" &&
+                                i.RequestedQty > 0)
+                            .ToList();
 
-                        if (request.FromBranchId != ownerBranchId)
+                        if (!deliveryItems.Any())
                         {
-                            var productIds = request.RequestItems
-                                .Select(i => i.ProductId)
-                                .ToList();
+                            request.RequestStatus = "REJECTED";
 
-                            var inventoryCheck = await dbContext.InventoryBatchItems
-                                .Where(b =>
-                                    productIds.Contains(b.ProductId) &&
-                                    b.InventoryBatch.BranchId == request.FromBranchId)
-                                .GroupBy(b => b.ProductId)
-                                .Select(g => new
-                                {
-                                    ProductId = g.Key,
-                                    TotalQty = g.Sum(x => x.Quantity)
-                                })
-                                .ToDictionaryAsync(
-                                    x => x.ProductId,
-                                    x => x.TotalQty);
+                            await dbContext.SaveChangesAsync();
+                        }
+                        else
+                        {
+                            var ownerBranchId = 1;
 
-
-                            foreach (var item in request.RequestItems)
+                            if (request.FromBranchId != ownerBranchId)
                             {
-                                inventoryCheck.TryGetValue(
-                                    item.ProductId,
-                                    out var availableQty);
+                                var productIds = deliveryItems
+                                    .Select(i => i.ProductId)
+                                    .Distinct()
+                                    .ToList();
 
-                                if (availableQty < item.RequestedQty)
+                                var inventoryCheck =
+                                    await dbContext.InventoryBatchItems
+                                        .Where(b =>
+                                            productIds.Contains(b.ProductId) &&
+                                            b.InventoryBatch.BranchId == request.FromBranchId)
+                                        .GroupBy(b => b.ProductId)
+                                        .Select(g => new
+                                        {
+                                            ProductId = g.Key,
+                                            TotalQty = g.Sum(x => x.Quantity)
+                                        })
+                                        .ToDictionaryAsync(
+                                            x => x.ProductId,
+                                            x => x.TotalQty);
+
+                                foreach (var item in deliveryItems)
                                 {
-                                    return ServiceResult.Fail(
-                                        $"Insufficient quantity for Product ID {item.Product.ProductName}");
+                                    inventoryCheck.TryGetValue(
+                                        item.ProductId,
+                                        out var availableQty);
+
+                                    if (availableQty < item.RequestedQty)
+                                    {
+                                        return ServiceResult.Fail($"Insufficient quantity for Product ID " + $"{item.Product.ProductName}");
+                                    }
                                 }
                             }
-                        }
 
-                        var deliveryResult = await createFromRequestService.CreateFromRequestAsync(request.RequestId, claims);
+                            var deliveryResult =
+                                await createFromRequestService
+                                    .CreateFromRequestAsync(
+                                        request.RequestId,
+                                        claims);
 
-
-                        if (!deliveryResult.Success)
-                        {
-                            return deliveryResult;
+                            if (!deliveryResult.Success)
+                                return deliveryResult;
                         }
                     }
                 }
@@ -158,7 +242,7 @@ namespace InventorySystemBackend.Services.RequestServices
                 return ServiceResult.Ok(new
                 {
                     request.RequestDisplayId,
-                    request.RequestStatus,
+                    request.RequestStatus
                 });
             }
             catch (Exception ex)
@@ -166,10 +250,10 @@ namespace InventorySystemBackend.Services.RequestServices
                 await transaction.RollbackAsync();
 
                 return ServiceResult.Fail(
-                    $"EXCEPTION: {ex}\n\nINNER: {ex.InnerException?.Message}"
-                );
+                    $"EXCEPTION: {ex}\n\nINNER: {ex.InnerException?.Message}");
             }
         }
+
 
 
         public async Task<ServiceResult> RejectRequestAsync(int requestId, ClaimsGetter claims, string remarks)
@@ -224,6 +308,12 @@ namespace InventorySystemBackend.Services.RequestServices
                 currentApproval.ApproverId = userId;
                 currentApproval.ApprovedAt = DateTime.UtcNow;
                 currentApproval.Remarks = remarks;
+                
+                foreach (var approval in request.RequestApprovals
+                    .Where(a => a.Status == "PENDING"))
+                {
+                    approval.Status = "FINISHED";
+                }
 
                 request.RequestStatus = "REJECTED";
                 request.RequestComment = remarks;

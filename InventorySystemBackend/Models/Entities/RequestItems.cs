@@ -13,7 +13,6 @@ namespace InventorySystemBackend.Models.Entities
         public int ProductId { get; set; }
         public int RequestedQty { get; set; }
         public int ReceivedQty { get; set; }
-
         public string? ItemStatus { get; set; }
 
         public string? Remarks { get; set; }

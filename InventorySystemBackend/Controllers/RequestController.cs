@@ -76,13 +76,13 @@ namespace InventorySystemBackend.Controllers
 
         [Authorize]
         [HttpPatch("{requestId}/approve")]
-        public async Task<IActionResult> ApproveRequest(int requestId, ApproveRejectRequestDTO dto)
+        public async Task<IActionResult> ApproveRequest(int requestId, List<ApproveRejectRequestDTO> dto)
         {
             if (User == null || !User.Identity.IsAuthenticated || !User.Claims.Any())
                 return Unauthorized(new { message = "Authentication failed. Token is missing or invalid." });
 
             var claims = new ClaimsGetter(User);
-            var result = await requestApprovalService.ApproveRequestAsync(requestId, claims, dto.Remarks);
+            var result = await requestApprovalService.ApproveRequestAsync(requestId, claims, dto);
 
             if (!result.Success)
                 return BadRequest(new { message = result.Message });
@@ -110,7 +110,8 @@ namespace InventorySystemBackend.Controllers
         [HttpGet("filters")]
         public async Task<IActionResult> RequestFilters()
         {
-            var result = await requestListDisplayService.RequestFilters();
+            ClaimsGetter claims = new ClaimsGetter(User);
+            var result = await requestListDisplayService.RequestFilters(claims);
             if (!result.Success)
                 return BadRequest(result.Message);
             return Ok(result.Data);
