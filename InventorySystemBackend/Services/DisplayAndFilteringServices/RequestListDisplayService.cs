@@ -199,15 +199,33 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 })
                 .ToListAsync();
 
-            var products = await dbContext.Inventories
-                .AsNoTracking()
-                .Where(i => i.BranchId == Convert.ToInt32(claims.BranchId))
-                .Select(i => new
-                {
-                    i.Products.ProductName
-                })
-                .Distinct()
-                .ToListAsync();
+            var branchId = Convert.ToInt32(claims.BranchId);
+
+            List<object> products;
+
+            if (claims.Role == "OWNER")
+            {
+                products = await dbContext.Products
+                    .AsNoTracking()
+                    .Select(p => new
+                    {
+                        p.ProductName
+                    })
+                    .ToListAsync<object>();
+            }
+            else
+            {
+                products = await dbContext.Inventories
+                    .AsNoTracking()
+                    .Where(i => i.BranchId == branchId)
+                    .Select(i => new
+                    {
+                        i.Products.ProductName
+                    })
+                    .Distinct()
+                    .ToListAsync<object>();
+            }
+
 
             return ServiceResult.Ok(new
             {
