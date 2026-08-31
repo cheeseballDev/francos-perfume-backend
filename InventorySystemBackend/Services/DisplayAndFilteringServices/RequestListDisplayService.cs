@@ -191,11 +191,10 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .Distinct()
                 .ToListAsync();
 
-            var branches = await dbContext.Branches
+            var branchLocation = await dbContext.Branches
                 .AsNoTracking()
                 .Select(b => new
                 {
-                    b.BranchId,
                     b.BranchLocation
                 })
                 .ToListAsync();
@@ -205,7 +204,6 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .Where(i => i.BranchId == Convert.ToInt32(claims.BranchId))
                 .Select(i => new
                 {
-                    i.ProductId,
                     i.Products.ProductName
                 })
                 .Distinct()
@@ -214,7 +212,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             return ServiceResult.Ok(new
             {
                 requestStatus,
-                branches,
+                branchLocation,
                 products
             });
         }
