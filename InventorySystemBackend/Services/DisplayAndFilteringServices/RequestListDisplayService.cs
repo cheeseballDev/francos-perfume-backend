@@ -195,6 +195,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .AsNoTracking()
                 .Select(b => new
                 {
+                    b.BranchId,
                     b.BranchLocation
                 })
                 .ToListAsync();
@@ -209,6 +210,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     .AsNoTracking()
                     .Select(p => new
                     {
+                        p.ProductId,
                         p.ProductName
                     })
                     .ToListAsync<object>();
@@ -220,6 +222,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     .Where(i => i.BranchId == branchId)
                     .Select(i => new
                     {
+                        i.Products.ProductId,
                         i.Products.ProductName
                     })
                     .Distinct()
