@@ -81,7 +81,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             var data = await query
                 .OrderByDescending(d => d.CreatedAt)
-                .Skip((filter.Page - 1) * filter.PageSize)
+                .Skip((filter.PageCount - 1) * filter.PageSize)
                 .Take(filter.PageSize)
                 .Select(d => new DisplayDeliveryDTO
                 {
@@ -112,7 +112,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             {
                 totalDeliveries,
                 totalDeliveryPages,
-                filter.Page,
+                filter.PageCount,
                 filter.PageSize,
                 data
             });
