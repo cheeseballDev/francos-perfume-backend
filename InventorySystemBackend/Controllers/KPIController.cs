@@ -17,17 +17,15 @@ namespace InventorySystemBackend.Controllers
             this.kpiServices = kpiServices;
         }
 
-        /*
         [HttpGet("inventory")]
-        public async Task<IActionResult> GetInventoryKPI()
+        public async Task<IActionResult> GetLowStockKPI()
         {
             var claims = new ClaimsGetter(User);
-            var result = await kpiServices.GetInventoryKPI(claims);
+            var result = await kpiServices.GetLowStockKPI(claims);
 
             if (!result.Success)
                 return NotFound(new { message = result.Message });
             return Ok(result.Data);
         }
-        */
     }
 }

@@ -17,7 +17,7 @@
         public string? BranchName { get; set; }
         public int ProductQuantity { get; set; }
         public int ProductBatchCount { get; set; }
-
+        public string? StockWarning { get; set; }
         public List<DisplayBatchDTO> Batches { get; set; } = new List<DisplayBatchDTO>();
     }
 }

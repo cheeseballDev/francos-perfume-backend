@@ -148,7 +148,8 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 ProductStatus = i.Products.ProductStatus,
                 ProductPrice = i.Products.ProductPrice,
                 ProductImageUrl = i.Products.ProductImageUrl,
-                ProductDateCreated = i.Products.ProductDateCreated
+                ProductDateCreated = i.Products.ProductDateCreated,
+                StockWarning = totalStock.GetValueOrDefault((i.ProductId, i.BranchId), 0) < 4 ? "LOW STOCK!" : null
             }).ToList();
 
             if (data.Count == 0)
