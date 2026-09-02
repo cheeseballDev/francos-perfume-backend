@@ -42,7 +42,7 @@ namespace InventorySystemBackend.Services.RequestServices
         }
 
 
-        public async Task<ServiceResult> ApproveRequestAsync(int requestId, ClaimsGetter claims, List<ApproveRejectRequestDTO> itemApprovals)
+        public async Task<ServiceResult> ApproveRequestAsync(int requestId, ClaimsGetter claims, List<ApproveRequestDTO> itemApprovals)
         {
             using var transaction = await dbContext.Database.BeginTransactionAsync();
 
@@ -143,11 +143,6 @@ namespace InventorySystemBackend.Services.RequestServices
                     .Where(i => !submittedItemIds.Contains(i.RequestItemId))
                     .Select(i => i.RequestItemId)
                     .ToList();
-
-                if (missingItemIds.Any())
-                {
-                    return ServiceResult.Fail("All pending request items must be included in the approval");
-                }
 
                 currentApproval.Status = "APPROVED";
                 currentApproval.ApproverId = userId;

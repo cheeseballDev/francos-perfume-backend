@@ -76,7 +76,7 @@ namespace InventorySystemBackend.Controllers
 
         [Authorize]
         [HttpPatch("{requestId}/approve")]
-        public async Task<IActionResult> ApproveRequest(int requestId, List<ApproveRejectRequestDTO> dto)
+        public async Task<IActionResult> ApproveRequest(int requestId, List<ApproveRequestDTO> dto)
         {
             if (User == null || !User.Identity.IsAuthenticated || !User.Claims.Any())
                 return Unauthorized(new { message = "Authentication failed. Token is missing or invalid." });
@@ -92,7 +92,7 @@ namespace InventorySystemBackend.Controllers
 
         [Authorize]
         [HttpPatch("{requestId}/reject")]
-        public async Task<IActionResult> RejectRequest(int requestId, ApproveRejectRequestDTO dto)
+        public async Task<IActionResult> RejectRequest(int requestId, [FromBody] RejectRequestDTO dto)
         {
             if (User == null || !User.Identity.IsAuthenticated || !User.Claims.Any())
                 return Unauthorized(new { message = "Authentication failed. Token is missing or invalid." });

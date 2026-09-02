@@ -3,6 +3,7 @@
     public class DisplayRequestItemDetailsDTO
     {
         public int RequestItemId { get; set; }
+        public int ProductId { get; set; }
 
         public string ProductDisplayId { get; set; } = string.Empty;
         public string ProductName { get; set; } = string.Empty;

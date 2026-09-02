@@ -136,6 +136,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     .Select(i => new DisplayRequestItemDetailsDTO
                     {
                         RequestItemId = i.RequestItemId,
+                        ProductId = i.ProductId,
                         ProductDisplayId = i.Product != null ? i.Product.ProductDisplayId : "Unknown",
                         ProductName = i.Product != null ? i.Product.ProductName : "Unknown",
                         RequestedQty = i.RequestedQty,
