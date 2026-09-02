@@ -182,6 +182,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 return ServiceResult.Fail($"Error loading request details: {ex.Message}");
             }
         }
+
         public async Task<ServiceResult> RequestFilters(ClaimsGetter claims)
         {
             var requestStatus = await dbContext.Requests
@@ -201,34 +202,45 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .ToListAsync();
 
             var branchId = Convert.ToInt32(claims.BranchId);
-
-            List<object> products;
+            List<RequestProductFilterDTO> products;
 
             if (claims.Role == "OWNER")
             {
                 products = await dbContext.Products
                     .AsNoTracking()
-                    .Select(p => new
+                    .Select(p => new RequestProductFilterDTO
                     {
-                        p.ProductId,
-                        p.ProductName
+                        ProductId = p.ProductId,
+                        ProductName = p.ProductName,
                     })
-                    .ToListAsync<object>();
+                    .ToListAsync();
             }
             else
             {
                 products = await dbContext.Inventories
                     .AsNoTracking()
                     .Where(i => i.BranchId == branchId)
-                    .Select(i => new
-                    {
-                        i.Products.ProductId,
-                        i.Products.ProductName
-                    })
-                    .Distinct()
-                    .ToListAsync<object>();
+                    .GroupJoin(
+                        dbContext.InventoryBatchItems,
+                        i => new
+                        {
+                            i.Products.ProductId,
+                            i.BranchId
+                        },
+                        ibi => new
+                        {
+                            ibi.ProductId,
+                            ibi.InventoryBatch.BranchId
+                        },
+                        (i, batchItems) => new RequestProductFilterDTO
+                        {
+                            ProductId = i.Products.ProductId,
+                            ProductName = i.Products.ProductName,
+                            ProductQty = batchItems.Sum(x => x.Quantity)
+                        }
+                    )
+                    .ToListAsync();
             }
-
 
             return ServiceResult.Ok(new
             {
