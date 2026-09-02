@@ -65,7 +65,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpPost("dispatch/{deliveryId:int}")]
+        [HttpPost("{deliveryId:int}/dispatch")]
         public async Task<IActionResult> DispatchDelivery(int deliveryId)
         {
             var claims = new ClaimsGetter(User);
@@ -78,7 +78,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpPost("receive/{deliveryId:int}")]
+        [HttpPost("{deliveryId:int}/receive")]
         public async Task<IActionResult> ReceiveDelivery(int deliveryId,[FromBody] ReceiveDeliveryDTO dto)
         {
             var claims = new ClaimsGetter(User);
@@ -90,7 +90,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpPatch("close/{requestId:int}")]
+        [HttpPatch("{requestId:int}/close")]
         public async Task<IActionResult> CloseRequest(int requestId)
         {
             var result = await closeRequestService.CloseRequestAsync(requestId);
@@ -113,7 +113,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpPost("cancel/{deliveryId:int}")]
+        [HttpPost("{deliveryId:int}/cancel")]
         public async Task<IActionResult> CancelDelivery(int deliveryId)
         {
             ClaimsGetter claims = new ClaimsGetter(User);
