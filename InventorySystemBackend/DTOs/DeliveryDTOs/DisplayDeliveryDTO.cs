@@ -14,6 +14,7 @@ namespace InventorySystemBackend.DTOs.DeliveryDTOs
         public string? ToBranchName { get; set; }
         public DateTime CreatedAt { get; set; }
         public int ItemCount { get; set; }
+        public int TotalUnits { get; set; }
         public List<DeliveryItemDTO> Items { get; set; } = new List<DeliveryItemDTO>();
     }
 }

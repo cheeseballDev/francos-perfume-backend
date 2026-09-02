@@ -94,6 +94,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     ToBranchName = d.ToBranch ?? "Unknown",
                     CreatedAt = d.CreatedAt,
                     ItemCount = d.DeliveryItems != null ? d.DeliveryItems.Count : 0,
+                    TotalUnits = d.DeliveryItems != null ? d.DeliveryItems.Sum(i => i.Quantity) : 0,
                     Items = d.DeliveryItems != null
                     ? d.DeliveryItems
                         .Select(i => new DeliveryItemDTO
