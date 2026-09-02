@@ -39,7 +39,7 @@ namespace InventorySystemBackend.Controllers
         }
 
         [AllowAnonymous]
-        [HttpPost("stocksAI")]
+        [HttpPost("ai")]
         public async Task<IActionResult> ForecastStocksAI([FromBody] StockForecastRequestDTO dto)
         {
             ClaimsGetter claims = new ClaimsGetter(User);
