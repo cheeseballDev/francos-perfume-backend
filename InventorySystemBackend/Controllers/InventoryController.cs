@@ -41,7 +41,7 @@ namespace InventorySystemBackend.Controllers
         }
 
         // can be used for item details? but then what is product information for?
-        [HttpGet("product/{productId:int}")]
+        [HttpGet("{productId:int}")]
         public async Task<IActionResult> GetInventoryItemDetails(int productId)
         {
             var claims = new ClaimsGetter(User);
@@ -76,7 +76,7 @@ namespace InventorySystemBackend.Controllers
         }
 
 
-        [HttpPost("addInventory")]
+        [HttpPost("")]
         public async Task<IActionResult> AddNewInventory(AddInventoryDTO dto)
         {
             var claims = new ClaimsGetter(User);
