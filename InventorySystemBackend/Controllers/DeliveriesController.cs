@@ -51,7 +51,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpPost("createFromRequest/{requestId:int}")]
+        [HttpPost("{requestId:int}")]
         public async Task<IActionResult> CreateFromRequest(int requestId)
         {
             var claims = new ClaimsGetter(User);
@@ -90,7 +90,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpPatch("closeRequest/{requestId:int}")]
+        [HttpPatch("close/{requestId:int}")]
         public async Task<IActionResult> CloseRequest(int requestId)
         {
             var result = await closeRequestService.CloseRequestAsync(requestId);
@@ -101,7 +101,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpGet("displayDeliveryDetails/{deliveryId:int}")]
+        [HttpGet("{deliveryId:int}")]
         public async Task<IActionResult> GetDeliveryDetails(int deliveryId)
         {
             var claims = new ClaimsGetter(User);
@@ -127,7 +127,7 @@ namespace InventorySystemBackend.Controllers
         }
 
         [AllowAnonymous]
-        [HttpGet("displayDeliveryFilters")]
+        [HttpGet("filters")]
         public async Task<IActionResult> DisplayDeliveryFilters()
         {
             var result = await deliveryListDisplayService.DeliveryFilters();
