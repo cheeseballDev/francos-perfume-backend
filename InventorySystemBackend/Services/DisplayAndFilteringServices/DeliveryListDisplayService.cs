@@ -87,6 +87,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 {
                     DeliveryId = d.DeliveryId,
                     DeliveryDisplayId = d.DeliveryDisplayId ?? string.Empty,
+                    RequestDisplayId = d.Request.RequestDisplayId ?? string.Empty,
                     Direction = d.FromBranchId == branchIdInt ? "OUTBOUND" : "INBOUND",
                     DeliveryStatus = d.DeliveryStatus ?? string.Empty,
                     FromBranchName = d.FromBranch ?? "Unknown",
