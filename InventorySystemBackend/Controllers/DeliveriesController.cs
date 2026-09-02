@@ -43,7 +43,7 @@ namespace InventorySystemBackend.Controllers
             this.deliveryCancelService = deliveryCancelService;
         }
 
-        [HttpGet("displayAll")]
+        [HttpGet("")]
         public async Task<IActionResult> DisplayDeliveries([FromQuery] DeliveryFilterDTO filter)
         {
             var claims = new ClaimsGetter(User);
