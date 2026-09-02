@@ -118,7 +118,7 @@ namespace InventorySystemBackend.Controllers
         }
 
         [AllowAnonymous]
-        [HttpGet("{requestId}/requestSummary")]
+        [HttpGet("{requestId}/summary")]
         public async Task<IActionResult> RequestSummary(int requestId)
         {
             var result = await requestListDisplayService.RequestSummary(requestId);
