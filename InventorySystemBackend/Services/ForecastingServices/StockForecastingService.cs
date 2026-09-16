@@ -249,6 +249,11 @@ namespace InventorySystemBackend.Services.ForecastingServices
                         date.DayOfWeek == DayOfWeek.Saturday ||
                         date.DayOfWeek == DayOfWeek.Sunday ? 1 : 0,
 
+                    HasDiscount = 0,
+                    IsPercentageDiscount = 0,
+                    DiscountPercent = 0,
+                    DiscountAmount = 0,
+
                     IsHoliday = IsHoliday(date) ? 1 : 0,
 
                     IsPayday =
@@ -261,6 +266,18 @@ namespace InventorySystemBackend.Services.ForecastingServices
                     SameDayLastMonthUnitsSold = forecastHistory.Count >= 30 ? forecastHistory[^30] : 0,
                     AverageUnitsSoldLast7Days = forecastHistory.TakeLast(7).Average(),
                     AverageUnitsSoldLast30Days = forecastHistory.TakeLast(30).Average(),
+                    UnitsSoldGrowth7Days = forecastHistory.Count >= 15 ?
+                        (forecastHistory.Skip(forecastHistory.Count - 15).Take(7).Average() == 0 ? 0 :
+                            (forecastHistory.Skip(forecastHistory.Count - 8).Take(7).Average() -
+                             forecastHistory.Skip(forecastHistory.Count - 15).Take(7).Average()) /
+                            forecastHistory.Skip(forecastHistory.Count - 15).Take(7).Average())
+                        : 0,
+                    UnitsSoldGrowth30Days = forecastHistory.Count >= 61 ?
+                        (forecastHistory.Skip(forecastHistory.Count - 61).Take(30).Average() == 0 ? 0 :
+                            (forecastHistory.Skip(forecastHistory.Count - 31).Take(30).Average() -
+                             forecastHistory.Skip(forecastHistory.Count - 61).Take(30).Average()) /
+                            forecastHistory.Skip(forecastHistory.Count - 61).Take(30).Average())
+                        : 0,
                     CurrentStock = currentStock
                 });
 

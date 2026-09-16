@@ -125,6 +125,13 @@ namespace InventorySystemBackend.Services.RequestServices
                     sourceApproval.ApprovedAt = DateTime.UtcNow;
                     sourceApproval.Remarks = "Bypassed, source branch is the warehouse.";
                 }
+                else if (creatorIsManager && dto.FromBranch == int.Parse(claims.BranchId))
+                {
+                    sourceApproval.Status = "APPROVED";
+                    sourceApproval.ApproverId = userId;
+                    sourceApproval.ApprovedAt = DateTime.UtcNow;
+                    sourceApproval.Remarks = "Bypassed, requester is the source branch manager.";
+                }
 
                 approvals.Add(sourceApproval);
 
