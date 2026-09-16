@@ -27,5 +27,27 @@ namespace InventorySystemBackend.Controllers
                 return NotFound(new { message = result.Message });
             return Ok(result.Data);
         }
+
+        [HttpGet("pendingRequests")]
+        public async Task<IActionResult> GetRequestsInUserStageKPI()
+        {
+            var claims = new ClaimsGetter(User);
+            var result = await kpiServices.GetRequestsInUserStageKPI(claims);
+
+            if (!result.Success)
+                return NotFound(new { message = result.Message });
+            return Ok(result.Data);
+        }
+
+        [HttpGet("upcomingDeliveries")]
+        public async Task<IActionResult> GetUpcomingDeliveriesKPI()
+        {
+            var claims = new ClaimsGetter(User);
+            var result = await kpiServices.GetUpcomingDeliveriesKPI(claims);
+
+            if (!result.Success)
+                return NotFound(new { message = result.Message });
+            return Ok(result.Data);
+        }
     }
 }

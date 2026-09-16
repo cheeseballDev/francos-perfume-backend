@@ -6,6 +6,7 @@ using InventorySystemBackend.Services.DisplayAndFilteringServices;
 using InventorySystemBackend.Services.InventoryServices;
 using InventorySystemBackend.Services.ProductServices;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 
 namespace InventorySystemBackend.Controllers
@@ -94,6 +95,16 @@ namespace InventorySystemBackend.Controllers
             var result = await inventoryListDisplayService.InventoryFilters();
             if (!result.Success)
                 return NotFound(new { message = result.Message });
+            return Ok(result.Data);
+        }
+
+        [HttpPost("scan")]
+        public async Task<IActionResult> AddNewInventoryBarcode([FromBody] BarcodeScanDTO dto)
+        {
+            var claims = new ClaimsGetter(User);
+            var result = await inventoryMutationService.AddInventoryByBarcode(dto, claims);
+            if (!result.Success)
+                return BadRequest(result.Message);
             return Ok(result.Data);
         }
     }

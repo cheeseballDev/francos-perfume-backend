@@ -25,12 +25,34 @@ namespace InventorySystemBackend.Services.ProductServices
                 var userBranch = claims.BranchId;
                 var userBranchLocation = claims.BranchLocation;
 
+                var existingBarcodes = await dbContext.Products
+                    .Where(p => p.ProductBarcode != null)
+                    .Select(p => p.ProductBarcode)
+                    .ToListAsync();
+
+                int maxNumber = 0;
+
+                foreach (var barcode in existingBarcodes)
+                {
+                    if (int.TryParse(barcode, out int number))
+                    {
+                        if (number > maxNumber)
+                        {
+                            maxNumber = number;
+                        }
+                    }
+                }
+
+                int nextNumber = maxNumber + 1;
+
+                string barcodeToUse = nextNumber.ToString();
+
                 var products = new Products
                 {
                     ProductName = dto.ProductName,
                     ProductType = dto.ProductType,
                     ProductGender = dto.ProductGender,
-                    ProductBarcode = dto.ProductBarcode,
+                    ProductBarcode = barcodeToUse,
                     ProductDateCreated = DateTime.UtcNow,
                     ProductStatus = "active",
                     ProductDescription = dto.ProductDescription,

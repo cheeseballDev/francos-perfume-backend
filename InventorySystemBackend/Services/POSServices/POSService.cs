@@ -1,7 +1,9 @@
 using InventorySystemBackend.Data;
 using InventorySystemBackend.DTOs.POSDTOs;
+using InventorySystemBackend.DTOs.InventoryDTOs;
 using InventorySystemBackend.Models.Entities;
 using InventorySystemBackend.Services;
+using Microsoft.EntityFrameworkCore;
 
 public class POSService
 {
@@ -113,5 +115,33 @@ public class POSService
             await transaction.RollbackAsync();
             return ServiceResult.Fail(ex.Message);
         }
+    }
+    public async Task<ServiceResult> ScanBarcodeAsync(BarcodeScanDTO dto, ClaimsGetter claims)
+    {
+        if (dto == null || string.IsNullOrEmpty(dto.Barcode))
+            return ServiceResult.Fail("Barcode is required");
+
+        int userBranchId = int.Parse(claims.BranchId);
+
+        var product = await dbContext.Products
+            .FirstOrDefaultAsync(p => p.ProductBarcode == dto.Barcode);
+
+        if (product == null)
+            return ServiceResult.Fail("Product not found with this barcode");
+
+        var inventoryItem = await dbContext.Inventories
+            .FirstOrDefaultAsync(i => i.ProductId == product.ProductId && i.BranchId == userBranchId);
+
+        if (inventoryItem == null)
+            return ServiceResult.Fail("Product not found in inventory");
+
+        return ServiceResult.Ok(new
+        {
+            product.ProductId,
+            product.ProductName,
+            product.ProductPrice,
+            product.ProductDescription,
+            product.ProductImageUrl
+        });
     }
 }

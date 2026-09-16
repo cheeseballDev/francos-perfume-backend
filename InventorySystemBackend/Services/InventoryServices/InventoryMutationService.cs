@@ -102,7 +102,7 @@ namespace InventorySystemBackend.Services.InventoryServices
                 {
                     EmployeeDisplayId = user,
                     BranchLocation = userBranch,
-                    LogAction = $"Added to inventory ({product.ProductDisplayId})",
+                    LogAction = $"Added to inventory ({product.ProductName} - {product.ProductDisplayId})",
                     LogModule = "Inventory Management",
                     LogTimestamp = DateTime.UtcNow
                 });
@@ -116,6 +116,73 @@ namespace InventorySystemBackend.Services.InventoryServices
             {
                 await transaction.RollbackAsync();
                 return ServiceResult.Fail(ex.ToString());
+            }
+        }
+        public async Task<ServiceResult> AddInventoryByBarcode(BarcodeScanDTO dto, ClaimsGetter claims)
+        {
+            if (dto == null || string.IsNullOrWhiteSpace(dto.Barcode))
+            {
+                return ServiceResult.Fail("Barcode is required.");
+            }
+
+            using var transaction =
+                await dbContext.Database.BeginTransactionAsync();
+
+            try
+            {
+                var branchId = int.Parse(claims.BranchId);
+                var user = claims.EmployeeDisplayId;
+                var userBranch = claims.BranchLocation;
+
+                var product = await dbContext.Products
+                    .FirstOrDefaultAsync(p =>
+                        p.ProductBarcode == dto.Barcode);
+
+                if (product == null)
+                {
+                    return ServiceResult.Fail("Product not found with this barcode.");
+                }
+
+                if (string.IsNullOrWhiteSpace(product.ProductStatus) || !product.ProductStatus.Equals("active",StringComparison.OrdinalIgnoreCase))
+                {
+                    return ServiceResult.Fail("Product is archived.");
+                }
+
+                var existingInventory = await dbContext.Inventories
+                    .FirstOrDefaultAsync(i =>
+                        i.ProductId == product.ProductId &&
+                        i.BranchId == branchId);
+
+                if (existingInventory != null)
+                {
+                    return ServiceResult.Fail("Product already exists in Branch inventory.");
+                }
+
+                dbContext.Inventories.Add(new Inventory
+                {
+                    ProductId = product.ProductId,
+                    BranchId = branchId
+                });
+
+                dbContext.AuditLogs.Add(new AuditLogs
+                {
+                    EmployeeDisplayId = user,
+                    BranchLocation = userBranch,
+                    LogAction =$"Added to inventory ({product.ProductName} - {product.ProductDisplayId})",
+                    LogModule = "Inventory Management",
+                    LogTimestamp = DateTime.UtcNow
+                });
+
+                await dbContext.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+
+                return ServiceResult.Ok("Inventory updated.");
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                return ServiceResult.Fail(ex.Message);
             }
         }
     }

@@ -24,16 +24,19 @@ namespace InventorySystemBackend.Controllers
         private readonly ProductAddingService productAddingService;
         private readonly ProductUpdatingService productUpdatingService;
         private readonly ProductListDisplayService productListDisplayService;
+        private readonly BarcodeLabelService barcodeLabelService;
 
-        public ProductsController(DatabaseContext dbContext, 
-            ProductAddingService productAddingService, 
+        public ProductsController(DatabaseContext dbContext,
+            ProductAddingService productAddingService,
             ProductUpdatingService productUpdatingService,
-            ProductListDisplayService productListDisplayService)
+            ProductListDisplayService productListDisplayService,
+            BarcodeLabelService barcodeLabelService)
         {
             this.dbContext = dbContext;
             this.productAddingService = productAddingService;
             this.productUpdatingService = productUpdatingService;
             this.productListDisplayService = productListDisplayService;
+            this.barcodeLabelService = barcodeLabelService;
         }
 
         [AllowAnonymous]
@@ -90,6 +93,68 @@ namespace InventorySystemBackend.Controllers
             if (!result.Success)
                 return BadRequest(result.Message);
             return Ok(result.Data);
+        }
+
+        [AllowAnonymous]
+        [HttpGet("{id:int}/barcode")]
+        public async Task<IActionResult> GenerateBarcodeLabel(int id)
+        {
+            var claims = new ClaimsGetter(User);
+
+            var product = await dbContext.Products
+                .FirstOrDefaultAsync(p => p.ProductId == id);
+
+            if (product == null)
+                return NotFound(new { message = "Product not found" });
+
+            if (string.IsNullOrEmpty(product.ProductBarcode))
+                return BadRequest(new { message = "Product does not have a barcode assigned" });
+
+            try
+            {
+                var pdfBytes = await barcodeLabelService.GenerateBarcodePdfAsync(product.ProductBarcode);
+                return File(pdfBytes, "application/pdf", $"barcode_{product.ProductName}_{product.ProductBarcode}.pdf");
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = $"Error generating barcode: {ex.Message}" });
+            }
+        }
+
+        [AllowAnonymous]
+        [HttpGet("barcodes")]
+        public async Task<IActionResult> GenerateAllBarcodeLabels()
+        {
+            var products = await dbContext.Products
+                .Where(p => !string.IsNullOrEmpty(p.ProductBarcode))
+                .OrderBy(p => p.ProductName)
+                .ToListAsync();
+
+            if (products.Count == 0)
+            {
+                return NotFound(new
+                {
+                    message = "No products with barcodes found"
+                });
+            }
+
+            try
+            {
+                var pdfBytes = await barcodeLabelService
+                    .GenerateBarcodePdfAsync(products);
+
+                return File(
+                    pdfBytes,
+                    "application/pdf",
+                    "all_product_barcodes.pdf");
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    message = $"Error generating barcodes: {ex.Message}"
+                });
+            }
         }
     }
 }
