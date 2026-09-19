@@ -22,6 +22,7 @@ namespace InventorySystemBackend.Services
                 .Where(p => productIds.Contains(p.ProductId))
                 .ToDictionaryAsync(p => p.ProductId);
 
+            // This table tracks the overall branch stock, which we must deduct from
             var inventories = await dbContext.Inventories
                 .Where(i => productIds.Contains(i.ProductId) && i.BranchId == branchId)
                 .ToDictionaryAsync(i => i.ProductId);
@@ -38,6 +39,7 @@ namespace InventorySystemBackend.Services
                     return (0, new List<SalesOrderDetail>(), "Item not in inventory");
 
                 var product = products[item.ProductId];
+                var inventory = inventories[item.ProductId];
 
                 var remainingQty = item.Quantity;
 
@@ -55,6 +57,7 @@ namespace InventorySystemBackend.Services
                 if (totalBatchQty < item.Quantity)
                     return (0, new List<SalesOrderDetail>(), "Insufficient batch stock");
 
+                // Deduct from the specific batches (FIFO)
                 foreach (var batch in batchItems)
                 {
                     if (remainingQty <= 0)
@@ -71,6 +74,11 @@ namespace InventorySystemBackend.Services
                         remainingQty = 0;
                     }
                 }
+
+              
+
+                // FIXED: Actually calculate the total price by multiplying unit price by quantity
+                total += (product.ProductPrice * item.Quantity);
 
                 details.Add(new SalesOrderDetail
                 {
