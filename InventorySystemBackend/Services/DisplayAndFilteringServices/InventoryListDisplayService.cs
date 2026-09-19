@@ -182,6 +182,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .Distinct()
                 .ToListAsync();
             var branches = await dbContext.Branches
+                .Where(b => b.BranchLocation != "WAREHOUSE")
                 .Select(b => b.BranchLocation)
                 .ToListAsync();
             return ServiceResult.Ok(new
