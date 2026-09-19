@@ -27,35 +27,45 @@ namespace InventorySystemBackend.Services.RequestServices
                 var userRole = claims.Role.ToUpper();
                 var ownerBranchId = 1;
 
+                var fromBranchId = await dbContext.Branches
+                    .Where(b => b.BranchLocation == dto.FromBranch)
+                    .Select(b => b.BranchId)
+                    .FirstOrDefaultAsync();
+
+                var toBranchId = await dbContext.Branches
+                    .Where(b => b.BranchLocation == dto.ToBranch)
+                    .Select(b => b.BranchId)
+                    .FirstOrDefaultAsync();
+
                 var branches = await dbContext.Branches
-                    .Where(b => b.BranchId == dto.FromBranch || b.BranchId == dto.ToBranch)
+                    .Where(b => b.BranchId == fromBranchId || b.BranchId == toBranchId)
                     .ToListAsync();
 
-                Branches? fromBranch = branches.FirstOrDefault(b => b.BranchId == dto.FromBranch);
+                Branches? fromBranch = branches.FirstOrDefault(b => b.BranchId == fromBranchId);
                 if (fromBranch == null)
                     return ServiceResult.Fail("Source branch not found");
 
-                Branches? toBranch = branches.FirstOrDefault(b => b.BranchId == dto.ToBranch);
+                Branches? toBranch = branches.FirstOrDefault(b => b.BranchId == toBranchId);
                 if (toBranch == null)
                     return ServiceResult.Fail("Destination branch not found");
 
-                if(toBranch == fromBranch)
+                if (fromBranchId == toBranchId)
                     return ServiceResult.Fail("Source and destination branches cannot be the same");
 
-                if(dto.ToBranch == ownerBranchId)
+                if(toBranchId == ownerBranchId)
                     return ServiceResult.Fail("Destination branch cannot be the warehouse");
 
-                if (dto.ToBranch != userBranchId && dto.FromBranch != userBranchId)
+                if (toBranchId != userBranchId && fromBranchId != userBranchId)
                     return ServiceResult.Fail("Cannot create a request that does not involve your branch");
 
                 var productIds = dto.Items.Select(i => i.ProductId).ToList();
 
-                if(dto.FromBranch != ownerBranchId)
+                if(fromBranchId != ownerBranchId)
                 {
                     var inventoryTotals = await dbContext.InventoryBatchItems
                     .Where(b =>
                         productIds.Contains(b.ProductId) &&
-                        b.InventoryBatch.BranchId == dto.FromBranch)
+                        b.InventoryBatch.BranchId == fromBranchId)
                     .GroupBy(b => b.ProductId)
                     .Select(g => new
                     {
@@ -79,8 +89,8 @@ namespace InventorySystemBackend.Services.RequestServices
                 
                 var request = new Requests
                 {
-                    FromBranchId = dto.FromBranch,
-                    ToBranchId = dto.ToBranch,
+                    FromBranchId = fromBranchId,
+                    ToBranchId = toBranchId,
                     EmployeeId = userId,
                     RequestStatus = "PENDING",
                     RequestMessage = dto.RequestMessage,
@@ -118,14 +128,14 @@ namespace InventorySystemBackend.Services.RequestServices
                     Status = "PENDING"
                 };
 
-                if (dto.FromBranch == ownerBranchId)
+                if (fromBranchId == ownerBranchId)
                 {
                     sourceApproval.Status = "APPROVED";
                     sourceApproval.ApproverId = creatorIsOwner ? userId : null;
                     sourceApproval.ApprovedAt = DateTime.UtcNow;
                     sourceApproval.Remarks = "Bypassed, source branch is the warehouse.";
                 }
-                else if (creatorIsManager && dto.FromBranch == int.Parse(claims.BranchId))
+                else if (creatorIsManager && fromBranchId == int.Parse(claims.BranchId))
                 {
                     sourceApproval.Status = "APPROVED";
                     sourceApproval.ApproverId = userId;
@@ -143,7 +153,7 @@ namespace InventorySystemBackend.Services.RequestServices
                     Status = "PENDING"
                 };
 
-                if (creatorIsManager && dto.ToBranch == int.Parse(claims.BranchId))
+                if (creatorIsManager && toBranchId == int.Parse(claims.BranchId))
                 {
                     destinationApproval.Status = "APPROVED";
                     destinationApproval.ApproverId = userId;
