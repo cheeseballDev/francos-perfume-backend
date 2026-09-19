@@ -65,6 +65,11 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .Where(i => i.Products.ProductStatus == null || i.Products.ProductStatus.ToLower() != "archived")
                 .AsQueryable();
 
+            var branchIdFilter = await dbContext.Branches
+                .Where(b => b.BranchLocation == filter.Branch)
+                .Select(b => b.BranchId)
+                .FirstOrDefaultAsync();
+
             if (claims.Role.ToUpper() != "OWNER" && claims.Role.ToUpper() != "MANAGER")
             {
                 query = query.Where(i => i.BranchId == Convert.ToInt32(claims.BranchId));
@@ -88,9 +93,9 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 query = query.Where(i => i.Products.ProductGender != null && i.Products.ProductGender.ToLower() == filter.ProductGender.ToLower());
             }
 
-            if (filter.Branch.HasValue)
+            if (!string.IsNullOrWhiteSpace(filter.Branch))
             {
-                query = query.Where(i => i.BranchId == filter.Branch.Value);
+                query = query.Where(i => i.BranchId == branchIdFilter);
             }
 
             if (filter.FromDate.HasValue)
@@ -177,7 +182,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .Distinct()
                 .ToListAsync();
             var branches = await dbContext.Branches
-                .Select(b => new { b.BranchId, b.BranchDisplayId })
+                .Select(b => b.BranchLocation)
                 .ToListAsync();
             return ServiceResult.Ok(new
             {
