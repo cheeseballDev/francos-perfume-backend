@@ -72,6 +72,8 @@ namespace InventorySystemBackend.Services
                     }
                 }
 
+                total += (product.ProductPrice * item.Quantity);
+
                 details.Add(new SalesOrderDetail
                 {
                     SalesOrderId = orderId,
