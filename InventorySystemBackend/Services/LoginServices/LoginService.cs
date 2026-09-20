@@ -67,12 +67,21 @@ namespace InventorySystemBackend.Services.LoginServices
 
             if (account.PasswordStatus == "TEMPORARY")
             {
-                if (!string.IsNullOrWhiteSpace(login.NewPassword))
+                if (string.IsNullOrWhiteSpace(login.NewPassword))
                 {
-                    account.PasswordHash = hasher.HashPassword(phUser, login.NewPassword);
-                    account.PasswordStatus = "ACTIVE";
-                    await dbContext.SaveChangesAsync();
+                    return new LoginResponseModel
+                    {
+                        EmployeeId = employee.EmployeeId,
+                        Email = account.Email,
+                        Role = account.EmployeeRole,
+                        BranchId = employee.BranchId,
+                        RequiresPasswordChange = true
+                    };
                 }
+
+                account.PasswordHash = hasher.HashPassword(phUser, login.NewPassword);
+                account.PasswordStatus = "ACTIVE";
+                await dbContext.SaveChangesAsync();
             }
 
             var token = jwtGenerationService.GenerateJWT(account, employee);

@@ -31,7 +31,7 @@ namespace InventorySystemBackend.Services.EmployeeServices
                     return ServiceResult.Fail("Email already exists");
 
                 var branch = await dbContext.Branches
-                    .FirstOrDefaultAsync(b => b.BranchLocation == dto.BranchLocation);
+                    .FirstOrDefaultAsync(b => b.BranchLocation == dto.BranchLocation.ToUpper());
 
                 if (branch == null)
                     return ServiceResult.Fail("Branch not found");

@@ -6,8 +6,6 @@
         public required string LastName { get; set; }
         public string? MiddleName { get; set; }
 
-        public int BranchId { get; set; }
-
         public string BranchLocation { get; set; }
 
         public required string Email { get; set; }
