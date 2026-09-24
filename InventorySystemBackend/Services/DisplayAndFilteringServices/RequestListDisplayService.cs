@@ -154,7 +154,25 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                         Status = a.Status,
                         Remarks = a.Remarks,
                         ApprovedAt = a.ApprovedAt,
-                        Approver = a.ApproverIdForeign?.EmployeeDisplayId
+                        Approver = a.ApproverIdForeign?.EmployeeDisplayId,
+                        RequesterEmployeeId = (
+                            from r in dbContext.RequestApprovals
+                            join e in dbContext.EmployeeProfiles
+                                on r.RequesterEmployeeId equals e.EmployeeId
+                            select e.EmployeeDisplayId
+                        ).FirstOrDefault(),
+                        FromBranchName = (
+                            from r in dbContext.RequestApprovals
+                            join b in dbContext.Branches
+                                on r.FromBranchId equals b.BranchId
+                            select b.BranchLocation
+                        ).FirstOrDefault(),
+                        ToBranchName = (
+                            from r in dbContext.RequestApprovals
+                            join b in dbContext.Branches
+                                on r.ToBranchId equals b.BranchId
+                            select b.BranchLocation
+                        ).FirstOrDefault()
                     })
                     .ToList() ?? new List<DisplayRequestApprovalDetailsDTO>();
 

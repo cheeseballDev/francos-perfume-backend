@@ -10,5 +10,8 @@
         public DateTime? ApprovedAt { get; set; }
 
         public string? Approver { get; set; }
+        public string RequesterEmployeeId { get; set; } = string.Empty;
+        public string FromBranchName { get; set; } = string.Empty;
+        public string ToBranchName { get; set; } = string.Empty;
     }
 }

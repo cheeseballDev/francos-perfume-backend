@@ -22,6 +22,9 @@ namespace InventorySystemBackend.Models.Entities
         public string? Remarks { get; set; }
         public DateTime? ApprovedAt { get; set; }
         public int ApprovalOrder { get; set; }
+        public int RequesterEmployeeId { get; set; }
+        public int FromBranchId { get; set; }
+        public int ToBranchId { get; set; }
 
         [ForeignKey("RequestId")]
         public Requests? Request { get; set; }
