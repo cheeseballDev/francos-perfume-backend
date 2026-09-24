@@ -161,6 +161,12 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                                 on r.RequesterEmployeeId equals e.EmployeeId
                             select e.EmployeeDisplayId
                         ).FirstOrDefault(),
+                        RequesterEmployeeRole = (
+                            from r in dbContext.RequestApprovals
+                            join e in dbContext.EmployeeAuths
+                                on r.RequesterEmployeeId equals e.EmployeeId
+                            select e.EmployeeRole
+                        ).FirstOrDefault(),
                         FromBranchName = (
                             from r in dbContext.RequestApprovals
                             join b in dbContext.Branches
