@@ -140,13 +140,34 @@ namespace InventorySystemBackend.Services.RequestServices
                     .ToList();
 
                 var missingItemIds = remainingPendingItems
-                    .Where(i => !submittedItemIds.Contains(i.RequestItemId))
+                    .Where(i => !submittedItemIds.Contains(i.ProductId))
                     .Select(i => i.RequestItemId)
                     .ToList();
+
+                var nextApproval = request.RequestApprovals
+                    .Where(a =>
+                        a.Status == "PENDING" &&
+                        a.ApprovalId != currentApproval.ApprovalId)
+                    .OrderBy(a => a.ApprovalOrder)
+                    .FirstOrDefault();
 
                 currentApproval.Status = "APPROVED";
                 currentApproval.ApproverId = userId;
                 currentApproval.ApprovedAt = DateTime.UtcNow;
+                currentApproval.Remarks = "Request approved";
+
+                if (nextApproval == null)
+                {
+                    dbContext.RequestApprovals.Add(new RequestApprovals
+                    {
+                        RequestId = request.RequestId,
+                        ApprovalOrder = 4,
+                        Stage = "DISPATCH",
+                        Status = "PENDING",
+                        Remarks = "Pending dispatch"
+                    });
+                }
+
 
                 AdvanceRequestStatus(request);
 

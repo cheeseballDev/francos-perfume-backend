@@ -44,6 +44,14 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 if (delivery.FromBranchId != currentBranch)
                     return ServiceResult.Fail("Dispatch is only allowed by the delivery's source branch.");
 
+                var request = await dbContext.Requests
+                    .FirstOrDefaultAsync(r => r.RequestId == delivery.RequestId);
+
+                var currentStage = request.RequestApprovals
+                    .Where(a => a.Stage == "DISPATCH")
+                    .OrderBy(a => a.ApprovalOrder)
+                    .FirstOrDefault();
+
                 var ownerBranchId = 1;
 
                 if (delivery.FromBranchId != ownerBranchId)
@@ -94,10 +102,6 @@ namespace InventorySystemBackend.Services.DeliveryServices
 
                 delivery.DeliveryStatus = "IN TRANSIT";
 
-
-                var request = await dbContext.Requests
-                    .FirstOrDefaultAsync(r => r.RequestId == delivery.RequestId);
-
                 if (request != null)
                 {
                     request.RequestStatus = "IN TRANSIT";
@@ -109,6 +113,19 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     item.Status = "IN TRANSIT";
                 }
 
+                currentStage.Status = "DISPATCHED";
+                currentStage.ApproverId = Convert.ToInt32(claims.EmployeeDisplayId);
+                currentStage.ApprovedAt = DateTime.UtcNow;
+                currentStage.Remarks = "Delivery dispatched";
+
+                dbContext.RequestApprovals.Add(new RequestApprovals
+                {
+                    ApprovalOrder = 5,
+                    RequestId = delivery.RequestId,
+                    Stage = "TRANSIT",
+                    Status = "IN TRANSIT",
+                    Remarks = "Delivery dispatched, to be received",
+                });
 
                 dbContext.AuditLogs.Add(new AuditLogs
                 {

@@ -170,6 +170,19 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     delivery.DeliveryStatus = "IN TRANSIT";
                 }
 
+                var request = await dbContext.Requests
+                    .FirstOrDefaultAsync(r => r.RequestId == delivery.RequestId);
+
+                var currentStage = request.RequestApprovals
+                    .Where(a => a.Stage == "TRANSIT")
+                    .OrderBy(a => a.ApprovalOrder)
+                    .FirstOrDefault();
+
+                currentStage.Status = "RECEIVED";
+                currentStage.ApproverId = Convert.ToInt32(claims.EmployeeDisplayId);
+                currentStage.ApprovedAt = DateTime.UtcNow;
+                currentStage.Remarks = "Delivery received";
+
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
                     EmployeeDisplayId = claims.EmployeeDisplayId,
