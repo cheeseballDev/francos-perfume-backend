@@ -45,12 +45,21 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     return ServiceResult.Fail("Dispatch is only allowed by the delivery's source branch.");
 
                 var request = await dbContext.Requests
+                    .Include(r => r.RequestApprovals)
                     .FirstOrDefaultAsync(r => r.RequestId == delivery.RequestId);
 
+                if (request == null)
+                    return ServiceResult.Fail("Request not found.");
+
                 var currentStage = request.RequestApprovals
-                    .Where(a => a.Stage == "DISPATCH")
+                    .Where(a =>
+                        a.Stage == "DISPATCH" &&
+                        a.Status == "PENDING")
                     .OrderBy(a => a.ApprovalOrder)
                     .FirstOrDefault();
+
+                if (currentStage == null)
+                    return ServiceResult.Fail("No pending dispatch approval found.");
 
                 var ownerBranchId = 1;
 
@@ -114,7 +123,7 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 }
 
                 currentStage.Status = "DISPATCHED";
-                currentStage.ApproverId = Convert.ToInt32(claims.EmployeeDisplayId);
+                currentStage.ApproverId = Convert.ToInt32(claims.EmployeeId);
                 currentStage.ApprovedAt = DateTime.UtcNow;
                 currentStage.Remarks = "Delivery dispatched";
                 var requesterId = currentStage.RequesterEmployeeId;
@@ -130,7 +139,8 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     Remarks = "Delivery dispatched, to be received",
                     RequesterEmployeeId = requesterId,
                     FromBranchId = fromBranchId,
-                    ToBranchId = toBranchId
+                    ToBranchId = toBranchId,
+                    DeliveryId = delivery.DeliveryId
                 });
 
                 dbContext.AuditLogs.Add(new AuditLogs
@@ -156,10 +166,7 @@ namespace InventorySystemBackend.Services.DeliveryServices
             catch (Exception ex)
             {
                 await transaction.RollbackAsync();
-
-                //return ServiceResult.Fail(ex.Message);
-                return ServiceResult.Fail(
-        $"MAIN: {ex.Message}\nINNER: {ex.InnerException?.Message}");
+                return ServiceResult.Fail(ex.Message);
             }
         }
     }

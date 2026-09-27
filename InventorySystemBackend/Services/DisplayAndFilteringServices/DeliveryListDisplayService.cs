@@ -28,7 +28,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             {
                 query = query.Where(d =>
                     (d.DeliveryDisplayId != null && EF.Functions.Like(d.DeliveryDisplayId, $"%{filter.Search}%")) ||
-                    (d.Product != null && EF.Functions.Like(d.Product.ProductName, $"%{filter.Search}%")) ||
+                    (d.DeliveryItems != null && d.DeliveryItems.Any(i => EF.Functions.Like(i.Product.ProductName, $"%{filter.Search}%"))) ||
                     (d.DeliveryStatus != null && EF.Functions.Like(d.DeliveryStatus, $"%{filter.Search}%")));
             }
 

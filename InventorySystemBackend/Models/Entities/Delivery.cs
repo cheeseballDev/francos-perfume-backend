@@ -13,8 +13,6 @@ namespace InventorySystemBackend.Models.Entities
         [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
         public string? DeliveryDisplayId { get; set; }
 
-        public int ProductId { get; set; }
-
         public int FromBranchId { get; set; }
         public int ToBranchId { get; set; }
         public string? FromBranch { get; set; }
@@ -25,9 +23,6 @@ namespace InventorySystemBackend.Models.Entities
 
         public int RequestId { get; set; }
         public string? RequestMessage { get; set; }
-
-        [ForeignKey("ProductId")]
-        public virtual Products? Product { get; set; }
 
         [ForeignKey("FromBranchId")]
         public virtual Branches? FromBranchForeign { get; set; }
