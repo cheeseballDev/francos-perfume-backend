@@ -155,6 +155,9 @@ namespace InventorySystemBackend.Services.RequestServices
                 currentApproval.ApproverId = userId;
                 currentApproval.ApprovedAt = DateTime.UtcNow;
                 currentApproval.Remarks = "Request approved";
+                var requesterId = currentApproval.RequesterEmployeeId;
+                var fromBranchId = request.FromBranchId;
+                var toBranchId = request.ToBranchId;
 
                 if (nextApproval == null)
                 {
@@ -164,7 +167,10 @@ namespace InventorySystemBackend.Services.RequestServices
                         ApprovalOrder = 4,
                         Stage = "DISPATCH",
                         Status = "PENDING",
-                        Remarks = "Pending dispatch"
+                        Remarks = "Pending dispatch",
+                        RequesterEmployeeId = requesterId,
+                        FromBranchId = fromBranchId,
+                        ToBranchId = toBranchId
                     });
                 }
 

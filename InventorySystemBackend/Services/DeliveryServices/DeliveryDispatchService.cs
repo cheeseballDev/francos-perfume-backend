@@ -117,6 +117,9 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 currentStage.ApproverId = Convert.ToInt32(claims.EmployeeDisplayId);
                 currentStage.ApprovedAt = DateTime.UtcNow;
                 currentStage.Remarks = "Delivery dispatched";
+                var requesterId = currentStage.RequesterEmployeeId;
+                var fromBranchId = request.FromBranchId;
+                var toBranchId = request.ToBranchId;
 
                 dbContext.RequestApprovals.Add(new RequestApprovals
                 {
@@ -125,6 +128,9 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     Stage = "TRANSIT",
                     Status = "IN TRANSIT",
                     Remarks = "Delivery dispatched, to be received",
+                    RequesterEmployeeId = requesterId,
+                    FromBranchId = fromBranchId,
+                    ToBranchId = toBranchId
                 });
 
                 dbContext.AuditLogs.Add(new AuditLogs
