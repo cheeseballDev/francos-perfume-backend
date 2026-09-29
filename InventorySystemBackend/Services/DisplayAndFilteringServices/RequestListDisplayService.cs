@@ -23,6 +23,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .Include(r => r.ToBranch)
                 .Include(r => r.Employee)
                 .Include(r => r.RequestItems)
+                .Include(r => r.RequestApprovals)
                 .Where(r => r.RequestStatus != "CANCELLED")
                 .AsQueryable();
 
@@ -69,6 +70,30 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 else if (filter.Direction == "OUTBOUND")
                 {
                     query = query.Where(r => r.FromBranchId == Convert.ToInt32(claims.BranchId));
+                }
+            }
+
+            if(!string.IsNullOrWhiteSpace(filter.Status))
+            {
+                if (filter.Status.ToUpper() == "SOURCE BRANCH MANAGER")
+                {
+                    query = query.Where(r => r.RequestApprovals.Any(a => a.Status == "SOURCE BRANCH MANAGER"));
+                }
+                else if (filter.Status.ToUpper() == "DESTINATION BRANCH MANAGER")
+                {
+                    query = query.Where(r => r.RequestApprovals.Any(a => a.Status == "DESTINATION BRANCH MANAGER"));
+                }
+                else if (filter.Status.ToUpper() == "OWNER")
+                {
+                    query = query.Where(r => r.RequestApprovals.Any(a => a.Status == "OWNER"));
+                }
+                else if (filter.Status.ToUpper() == "DISPATCH")
+                {
+                    query = query.Where(r => r.RequestApprovals.Any(a => a.Status == "DISPATCH"));
+                }
+                else if (filter.Status.ToUpper() == "TRANSIT")
+                {
+                    query = query.Where(r => r.RequestApprovals.Any(a => a.Status == "TRANSIT"));
                 }
             }
 
@@ -227,6 +252,21 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .ToListAsync();
 
             var branchId = Convert.ToInt32(claims.BranchId);
+            
+            var stages = await dbContext.RequestApprovals
+                .AsNoTracking()
+                .Where(a => a.FromBranchId == branchId || a.ToBranchId == branchId)
+                .Select(a => a.Stage)
+                .Distinct()
+                .ToListAsync();
+
+            var direction = await dbContext.Requests
+                .AsNoTracking()
+                .Where(r => r.FromBranchId == branchId || r.ToBranchId == branchId)
+                .Select(r => r.FromBranchId == branchId ? "OUTBOUND" : "INBOUND")
+                .Distinct()
+                .ToListAsync();
+
             List<RequestProductFilterDTO> products;
 
             if (claims.Role == "OWNER")
@@ -271,6 +311,8 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             {
                 requestStatus,
                 branches,
+                direction,
+                stages,
                 products
             });
         }

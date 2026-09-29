@@ -9,5 +9,6 @@
         public DateTime? ToDate { get; set; }
         public string? RequestStatus { get; set; }
         public string? Direction { get; set; }
+        public string? Status { get; set; }
     }
 }
