@@ -4,6 +4,7 @@
     {
         public int RequestId { get; set; }
         public string RequestDisplayId { get; set; } = string.Empty;
+        public string DeliveryDisplayId { get; set; } = string.Empty;
         public int FromBranchId { get; set; }
         public int ToBranchId { get; set; }
         public string RequestedFrom { get; set; } = string.Empty;

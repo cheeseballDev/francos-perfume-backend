@@ -102,6 +102,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             var totalRequestPages = (int)Math.Ceiling(
                 totalRequests / (double)filter.PageSize);
 
+
             var data = await query
                 .OrderByDescending(r => r.RequestDateSubmitted)
                 .Skip((filter.PageCount - 1) * filter.PageSize)
@@ -110,6 +111,10 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 {
                     RequestId = r.RequestId,
                     RequestDisplayId = r.RequestDisplayId,
+                    DeliveryDisplayId = dbContext.Deliveries
+                        .Where(d => d.RequestId == r.RequestId)
+                        .Select(d => d.DeliveryDisplayId)
+                        .FirstOrDefault() ?? "N/A",
                     FromBranchId = r.FromBranchId,
                     ToBranchId = r.ToBranchId,
                     RequestedFrom = r.FromBranch != null ? (r.FromBranch.BranchLocation ?? "Unknown") : "Unknown",
@@ -211,6 +216,10 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 {
                     RequestId = request.RequestId,
                     RequestDisplayId = request.RequestDisplayId,
+                    DeliveryDisplayId = dbContext.Deliveries
+                        .Where(d => d.RequestId == request.RequestId)
+                        .Select(d => d.DeliveryDisplayId)
+                        .FirstOrDefault() ?? "N/A",
                     FromBranchId = request.FromBranchId,
                     ToBranchId = request.ToBranchId,
                     RequestedFrom = request.FromBranch?.BranchLocation ?? "Unknown",
@@ -220,7 +229,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     RequestMessage = request.RequestMessage ?? string.Empty,
                     RequestComment = request.RequestComment ?? string.Empty,
                     RequestDateSubmitted = request.RequestDateSubmitted,
-
+                    
                     Items = itemsList,
                     Approvals = approvalsList
                 };
