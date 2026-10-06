@@ -44,10 +44,10 @@ namespace InventorySystemBackend.Controllers
         }
 
         [HttpGet("")]
-        public async Task<IActionResult> DisplayDeliveries([FromQuery] DeliveryFilterDTO filter)
+        public async Task<IActionResult> DisplayDeliveries([FromQuery] DeliveryFilterDTO filter, CancellationToken cancellationToken)
         {
             var claims = new ClaimsGetter(User);
-            var result = await deliveryListDisplayService.DisplayDeliveries(filter, claims);
+            var result = await deliveryListDisplayService.DisplayDeliveries(filter, claims, cancellationToken);
             return Ok(result.Data);
         }
 

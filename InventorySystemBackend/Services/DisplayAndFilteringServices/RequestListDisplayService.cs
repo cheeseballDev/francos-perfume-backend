@@ -4,6 +4,7 @@ using InventorySystemBackend.DTOs.FilterDTOs;
 using InventorySystemBackend.DTOs.RequestDTOs;
 using InventorySystemBackend.Models.Entities;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 {
@@ -16,7 +17,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             this.dbContext = dbContext;
         }
 
-        public async Task<ServiceResult> DisplayRequests(RequestFilterDTO filter, ClaimsGetter claims)
+        public async Task<ServiceResult> DisplayRequests(RequestFilterDTO filter, ClaimsGetter claims, CancellationToken cancellationToken = default)
         {
             var query = dbContext.Requests
                 .Include(r => r.FromBranch)
@@ -39,8 +40,8 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 query = query.Where(r =>
                     EF.Functions.Like(r.RequestDisplayId, $"%{filter.Search}%") ||
                     EF.Functions.Like(r.RequestStatus, $"%{filter.Search}%") ||
-                    r.RequestItems.Any(ri => EF.Functions.Like(ri.Product.ProductName, $"%{filter.Search}%") ||
-                    EF.Functions.Like(r.RequestMessage, $"%{filter.Search}%")));
+                    EF.Functions.Like(r.RequestMessage, $"%{filter.Search}%") ||
+                    r.RequestItems.Any(ri => EF.Functions.Like(ri.Product.ProductName, $"%{filter.Search}%")));
             }
 
             if (filter.FromDate.HasValue)
@@ -97,11 +98,15 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 }
             }
 
+            if(!string.IsNullOrEmpty(filter.Stage))
+            {
+                query = query.Where(r => r.RequestApprovals.Any(a => a.Stage == filter.Stage));
+            }
+
             var totalRequests = await query.CountAsync();
 
             var totalRequestPages = (int)Math.Ceiling(
                 totalRequests / (double)filter.PageSize);
-
 
             var data = await query
                 .OrderByDescending(r => r.RequestDateSubmitted)
@@ -120,6 +125,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     RequestedFrom = r.FromBranch != null ? (r.FromBranch.BranchLocation ?? "Unknown") : "Unknown",
                     DeliveredTo = r.ToBranch != null ? (r.ToBranch.BranchLocation ?? "Unknown") : "Unknown",
                     EmployeeDisplayId = r.Employee != null ? (r.Employee.EmployeeDisplayId ?? "Unknown") : "Unknown",
+                    EmployeeName = r.Employee != null ? (r.Employee.FirstName + " " + r.Employee.LastName ?? "Unknown") : "Unknown",
                     RequestStatus = r.RequestStatus ?? string.Empty,
                     RequestStage = (r.RequestApprovals != null && r.RequestApprovals.Any(a => a.Status == "PENDING"))
                         ? r.RequestApprovals
@@ -128,6 +134,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                             .Select(a => a.Stage)
                             .FirstOrDefault() ?? string.Empty
                         : "APPROVED",
+                    RequestDirection = (r.FromBranchId == Convert.ToInt32(claims.BranchId)) ? "OUTBOUND" : "INBOUND",
                     RequestMessage = r.RequestMessage,
                     RequestComment = r.RequestComment,
                     RequestDateSubmitted = r.RequestDateSubmitted,
@@ -145,7 +152,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             });
         }
 
-        public async Task<ServiceResult> RequestDetails(int id)
+        public async Task<ServiceResult> RequestDetails(int id, ClaimsGetter claims)
         {
             try
             {
@@ -225,7 +232,9 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     RequestedFrom = request.FromBranch?.BranchLocation ?? "Unknown",
                     DeliveredTo = request.ToBranch?.BranchLocation ?? "Unknown",
                     EmployeeDisplayId = request.Employee?.EmployeeDisplayId ?? "Unknown",
+                    EmployeeName = request.Employee != null ? (request.Employee.FirstName + " " + request.Employee.LastName ?? "Unknown") : "Unknown",
                     RequestStatus = request.RequestStatus ?? string.Empty,
+                    RequestDirection = request.FromBranchId == Convert.ToInt32(claims.BranchId) ? "OUTBOUND" : "INBOUND",
                     RequestMessage = request.RequestMessage ?? string.Empty,
                     RequestComment = request.RequestComment ?? string.Empty,
                     RequestDateSubmitted = request.RequestDateSubmitted,
