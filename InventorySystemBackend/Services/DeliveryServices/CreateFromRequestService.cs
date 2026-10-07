@@ -62,8 +62,8 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     RequestId = request.RequestId,
                     FromBranchId = request.FromBranchId,
                     ToBranchId = request.ToBranchId,
-                    FromBranchForeign = request.FromBranch,
-                    ToBranchForeign = request.ToBranch,
+                    FromBranch = request.FromBranchName,
+                    ToBranch = request.ToBranchName,
                     RequestMessage = request.RequestMessage,
                     DeliveryStatus = "PENDING DISPATCH",
                     CreatedAt = DateTime.UtcNow
