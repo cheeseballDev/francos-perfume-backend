@@ -110,7 +110,7 @@ namespace InventorySystemBackend.Controllers
 
             if (!result.Success)
                 return NotFound(new { message = result.Message });
-            return Ok(result.Data);
+            return Ok(result);
         }
 
         [HttpPost("{deliveryId:int}/cancel")]

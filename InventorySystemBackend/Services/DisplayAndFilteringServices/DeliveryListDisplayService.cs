@@ -123,11 +123,19 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
         public async Task<ServiceResult> DisplayDeliveryDetails(int deliveryId, ClaimsGetter claims)
         {
             var delivery = await dbContext.Deliveries
+                .Include(d => d.Request)
                 .Include(d => d.DeliveryItems)
                     .ThenInclude(i => i.Product)
                 .FirstOrDefaultAsync(d => d.DeliveryId == deliveryId);
+
             if (delivery == null)
                 return ServiceResult.Fail("Delivery not found");
+
+            var createdBy = await dbContext.EmployeeProfiles
+                .Where(e => e.EmployeeId == delivery.Request.RequestorEmployeeId)
+                .Select(e => e.FirstName + " " + e.LastName)
+                .FirstOrDefaultAsync();
+
             var result = new DisplayDeliveryDetailsDTO
             {
                 DeliveryId = delivery.DeliveryId,
@@ -137,6 +145,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 FromBranchName = delivery.FromBranch,
                 ToBranchName = delivery.ToBranch,
                 CreatedAt = delivery.CreatedAt,
+                CreatedBy = createdBy,
                 Items = delivery.DeliveryItems != null
                     ? delivery.DeliveryItems
                         .Select(i => new DeliveryItemDTO

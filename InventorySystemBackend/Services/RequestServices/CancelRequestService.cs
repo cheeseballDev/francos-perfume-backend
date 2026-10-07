@@ -32,7 +32,7 @@ namespace InventorySystemBackend.Services.RequestServices
                     return ServiceResult.Fail("Cannot cancel a request that is already beyond the PENDING status.");
 
                 var employee = await dbContext.EmployeeProfiles
-                    .FirstOrDefaultAsync(e => e.EmployeeId == request.EmployeeId);
+                    .FirstOrDefaultAsync(e => e.EmployeeId == request.RequestorEmployeeId);
 
                 if (employee.BranchId != userBranchId && claims.Role.ToUpper() != "OWNER")
                     return ServiceResult.Fail("Only the branch that created the request or the owner can cancel this request.");
