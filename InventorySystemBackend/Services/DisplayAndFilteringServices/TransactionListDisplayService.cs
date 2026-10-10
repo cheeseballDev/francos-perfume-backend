@@ -93,5 +93,49 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 data
             });
         }
+
+        public async Task<ServiceResult> DisplayTransactionDetails(int id, ClaimsGetter claims)
+        {
+            var query = dbContext.SalesOrders
+                .Include(i => i.Employee)
+                .Include(i => i.Items)
+                    .ThenInclude(i => i.Products)
+                .AsQueryable();
+
+            if (claims.Role.ToUpper() != "ADMIN" && claims.Role.ToUpper() != "OWNER")
+            {
+                query = query.Where(i => i.BranchId == Convert.ToInt32(claims.BranchId));
+            }
+
+            query = query.Where(i => i.SalesOrderId == id);
+
+            var transaction = await query.FirstOrDefaultAsync();
+
+            if (transaction == null)
+                return ServiceResult.Fail("Transaction not found");
+
+            var data = new DisplayTransactionDTO
+            {
+                SalesOrderId = transaction.SalesOrderDisplayId ?? "Unknown",
+                ProcessedBy = string.Concat(transaction.Employee.LastName, ", ", transaction.Employee.LastName) ?? "Unknown",
+                TransactionDate = transaction.SalesTimestamp,
+                Amount = transaction.TotalAmount,
+                PaymentMethod = await dbContext.Payments
+                    .Where(p => p.SalesOrderId == transaction.SalesOrderId)
+                    .Select(p => p.PaymentMethod)
+                    .FirstOrDefaultAsync() ?? "Unknown",
+                DiscountName = await dbContext.Payments
+                    .Where(p => p.SalesOrderId == transaction.SalesOrderId)
+                    .Select(p => p.DiscountName)
+                    .FirstOrDefaultAsync() ?? "N/A",
+                ProductList = transaction.Items.Select(item => new TransactionItemDTO
+                {
+                    ProductName = item.Products?.ProductName ?? "Unknown",
+                    Qty = item.Quantity
+                }).ToList()
+            };
+
+            return ServiceResult.Ok(data);
+        }
     }
 }

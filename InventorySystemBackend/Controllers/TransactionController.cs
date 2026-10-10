@@ -38,6 +38,16 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
+        [HttpGet("{id:int}")]       
+        public async Task<IActionResult> DisplayTransactionDetails(int id)
+        {
+            var claims = new ClaimsGetter(User);
+            var result = await transactionDisplayService.DisplayTransactionDetails(id, claims);
+
+            if (!result.Success)
+                return BadRequest(result.Message);
+            return Ok(result.Data);
+        }
 
         //add claims as a parameter at deployment, I dont want to login everytime I want to test this shit
 
