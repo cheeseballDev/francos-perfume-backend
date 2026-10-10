@@ -27,9 +27,9 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
                 query = query.Where(d =>
-                    (d.DeliveryDisplayId != null && EF.Functions.Like(d.DeliveryDisplayId, $"%{filter.Search}%")) ||
+                    (d.DeliveryDisplayId != null && EF.Functions.ILike(d.DeliveryDisplayId, $"%{filter.Search}%")) ||
                     (d.DeliveryItems != null && d.DeliveryItems.Any(i => EF.Functions.Like(i.Product.ProductName, $"%{filter.Search}%"))) ||
-                    (d.DeliveryStatus != null && EF.Functions.Like(d.DeliveryStatus, $"%{filter.Search}%")));
+                    (d.DeliveryStatus != null && EF.Functions.ILike(d.DeliveryStatus, $"%{filter.Search}%")));
             }
 
             if (filter.FromDate.HasValue)
@@ -165,17 +165,23 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
         public async Task<ServiceResult> DeliveryFilters()
         {
             var fromBranches = await dbContext.Deliveries
+                .Where(d => d.FromBranch != null)
                 .Select(d => d.FromBranch)
                 .Distinct()
                 .ToListAsync();
+
             var toBranches = await dbContext.Deliveries
+                .Where(d => d.ToBranch != null)
                 .Select(d => d.ToBranch)
                 .Distinct()
                 .ToListAsync();
+
             var status = await dbContext.Deliveries
+                .Where(d => d.DeliveryStatus != null)
                 .Select(d => d.DeliveryStatus)
                 .Distinct()
                 .ToListAsync();
+
             return ServiceResult.Ok(new
             {
                 FromBranches = fromBranches,

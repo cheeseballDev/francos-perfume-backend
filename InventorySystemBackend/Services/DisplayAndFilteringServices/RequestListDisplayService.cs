@@ -38,10 +38,10 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
                 query = query.Where(r =>
-                    EF.Functions.Like(r.RequestDisplayId, $"%{filter.Search}%") ||
-                    EF.Functions.Like(r.RequestStatus, $"%{filter.Search}%") ||
-                    EF.Functions.Like(r.RequestMessage, $"%{filter.Search}%") ||
-                    r.RequestItems.Any(ri => EF.Functions.Like(ri.Product.ProductName, $"%{filter.Search}%")));
+                    EF.Functions.ILike(r.RequestDisplayId, $"%{filter.Search}%") ||
+                    EF.Functions.ILike(r.RequestStatus, $"%{filter.Search}%") ||
+                    EF.Functions.ILike(r.RequestMessage, $"%{filter.Search}%") ||
+                    r.RequestItems.Any(ri => EF.Functions.ILike(ri.Product.ProductName, $"%{filter.Search}%")));
             }
 
             if (filter.FromDate.HasValue)

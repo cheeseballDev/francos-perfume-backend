@@ -96,9 +96,11 @@ builder.Services.AddDbContext<DatabaseContext>(options =>
         npgsqlOptions =>
         {
             npgsqlOptions.EnableRetryOnFailure(
-                maxRetryCount: 5,
-                maxRetryDelay: TimeSpan.FromSeconds(10),
+                maxRetryCount: 10,
+                maxRetryDelay: TimeSpan.FromSeconds(30),
                 errorCodesToAdd: null);
+
+            npgsqlOptions.CommandTimeout(60);
         });
 });
     
