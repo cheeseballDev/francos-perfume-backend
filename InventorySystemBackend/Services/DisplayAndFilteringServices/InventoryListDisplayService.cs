@@ -22,7 +22,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             var query = dbContext.Inventories
                 .Include(i => i.Branch)
                 .Include(i => i.Products)
-                .Where(i => i.ProductId == id);
+                .Where(i => i.ProductId == id && dbContext.InventoryBatchItems.Any(b => b.ProductId == i.ProductId && b.InventoryBatch.BranchId == i.BranchId));
 
             if (role.ToUpper() != "OWNER")
             {
@@ -62,7 +62,11 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             var query = dbContext.Inventories
                 .Include(i => i.Branch)
                 .Include(i => i.Products)
-                .Where(i => i.Products.ProductStatus == null || i.Products.ProductStatus.ToLower() != "archived")
+                .Where(i => i.Products.ProductStatus == null || i.Products.ProductStatus.ToLower() != "archived"
+                            && dbContext.InventoryBatchItems.Any(b =>
+                            b.ProductId == i.ProductId &&
+                            b.InventoryBatch.BranchId == i.BranchId
+                        ))
                 .AsQueryable();
 
             var branchIdFilter = await dbContext.Branches
