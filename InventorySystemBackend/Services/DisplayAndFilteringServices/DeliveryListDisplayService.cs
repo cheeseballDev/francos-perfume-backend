@@ -13,7 +13,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             this.dbContext = dbContext;
         }
 
-        public async Task<ServiceResult> DisplayDeliveries(DeliveryFilterDTO filter, ClaimsGetter claims)
+        public async Task<ServiceResult> DisplayDeliveries(DeliveryFilterDTO filter, ClaimsGetter claims, CancellationToken cancellationToken = default)
         {
             var query = dbContext.Deliveries.AsQueryable();
 
@@ -27,9 +27,9 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
                 query = query.Where(d =>
-                    (d.DeliveryDisplayId != null && EF.Functions.Like(d.DeliveryDisplayId, $"%{filter.Search}%")) ||
-                    (d.Product != null && EF.Functions.Like(d.Product.ProductName, $"%{filter.Search}%")) ||
-                    (d.DeliveryStatus != null && EF.Functions.Like(d.DeliveryStatus, $"%{filter.Search}%")));
+                    (d.DeliveryDisplayId != null && EF.Functions.ILike(d.DeliveryDisplayId, $"%{filter.Search}%")) ||
+                    (d.DeliveryItems != null && d.DeliveryItems.Any(i => EF.Functions.Like(i.Product.ProductName, $"%{filter.Search}%"))) ||
+                    (d.DeliveryStatus != null && EF.Functions.ILike(d.DeliveryStatus, $"%{filter.Search}%")));
             }
 
             if (filter.FromDate.HasValue)
@@ -123,11 +123,19 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
         public async Task<ServiceResult> DisplayDeliveryDetails(int deliveryId, ClaimsGetter claims)
         {
             var delivery = await dbContext.Deliveries
+                .Include(d => d.Request)
                 .Include(d => d.DeliveryItems)
                     .ThenInclude(i => i.Product)
                 .FirstOrDefaultAsync(d => d.DeliveryId == deliveryId);
+
             if (delivery == null)
                 return ServiceResult.Fail("Delivery not found");
+
+            var createdBy = await dbContext.EmployeeProfiles
+                .Where(e => e.EmployeeId == delivery.Request.RequestorEmployeeId)
+                .Select(e => e.FirstName + " " + e.LastName)
+                .FirstOrDefaultAsync();
+
             var result = new DisplayDeliveryDetailsDTO
             {
                 DeliveryId = delivery.DeliveryId,
@@ -137,6 +145,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 FromBranchName = delivery.FromBranch,
                 ToBranchName = delivery.ToBranch,
                 CreatedAt = delivery.CreatedAt,
+                CreatedBy = createdBy,
                 Items = delivery.DeliveryItems != null
                     ? delivery.DeliveryItems
                         .Select(i => new DeliveryItemDTO
@@ -156,17 +165,23 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
         public async Task<ServiceResult> DeliveryFilters()
         {
             var fromBranches = await dbContext.Deliveries
+                .Where(d => d.FromBranch != null)
                 .Select(d => d.FromBranch)
                 .Distinct()
                 .ToListAsync();
+
             var toBranches = await dbContext.Deliveries
+                .Where(d => d.ToBranch != null)
                 .Select(d => d.ToBranch)
                 .Distinct()
                 .ToListAsync();
+
             var status = await dbContext.Deliveries
+                .Where(d => d.DeliveryStatus != null)
                 .Select(d => d.DeliveryStatus)
                 .Distinct()
                 .ToListAsync();
+
             return ServiceResult.Ok(new
             {
                 FromBranches = fromBranches,

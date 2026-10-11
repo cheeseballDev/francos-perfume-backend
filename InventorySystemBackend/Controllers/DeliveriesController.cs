@@ -44,10 +44,10 @@ namespace InventorySystemBackend.Controllers
         }
 
         [HttpGet("")]
-        public async Task<IActionResult> DisplayDeliveries([FromQuery] DeliveryFilterDTO filter)
+        public async Task<IActionResult> DisplayDeliveries([FromQuery] DeliveryFilterDTO filter, CancellationToken cancellationToken)
         {
             var claims = new ClaimsGetter(User);
-            var result = await deliveryListDisplayService.DisplayDeliveries(filter, claims);
+            var result = await deliveryListDisplayService.DisplayDeliveries(filter, claims, cancellationToken);
             return Ok(result.Data);
         }
 
@@ -110,7 +110,7 @@ namespace InventorySystemBackend.Controllers
 
             if (!result.Success)
                 return NotFound(new { message = result.Message });
-            return Ok(result.Data);
+            return Ok(result);
         }
 
         [HttpPost("{deliveryId:int}/cancel")]

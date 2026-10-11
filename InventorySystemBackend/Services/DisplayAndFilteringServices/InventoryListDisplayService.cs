@@ -22,7 +22,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             var query = dbContext.Inventories
                 .Include(i => i.Branch)
                 .Include(i => i.Products)
-                .Where(i => i.ProductId == id);
+                .Where(i => i.ProductId == id && dbContext.InventoryBatchItems.Any(b => b.ProductId == i.ProductId && b.InventoryBatch.BranchId == i.BranchId));
 
             if (role.ToUpper() != "OWNER")
             {
@@ -57,13 +57,22 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             return ServiceResult.Ok(displayInventory);
         }
 
-        public async Task<ServiceResult> DisplayAllInventory(ProductFilterDTO filter, ClaimsGetter claims)
+        public async Task<ServiceResult> DisplayAllInventory(ProductFilterDTO filter, ClaimsGetter claims, CancellationToken cancellationToken = default)
         {
             var query = dbContext.Inventories
                 .Include(i => i.Branch)
                 .Include(i => i.Products)
-                .Where(i => i.Products.ProductStatus == null || i.Products.ProductStatus.ToLower() != "archived")
+                .Where(i => i.Products.ProductStatus == null || i.Products.ProductStatus.ToLower() != "archived"
+                            && dbContext.InventoryBatchItems.Any(b =>
+                            b.ProductId == i.ProductId &&
+                            b.InventoryBatch.BranchId == i.BranchId
+                        ))
                 .AsQueryable();
+
+            var branchIdFilter = await dbContext.Branches
+                .Where(b => b.BranchLocation == filter.Branch)
+                .Select(b => b.BranchId)
+                .FirstOrDefaultAsync();
 
             if (claims.Role.ToUpper() != "OWNER" && claims.Role.ToUpper() != "MANAGER")
             {
@@ -73,9 +82,9 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
                 query = query.Where(i =>
-                    EF.Functions.Like(i.Products.ProductDisplayId, $"%{filter.Search}%") ||
-                    EF.Functions.Like(i.Products.ProductName, $"%{filter.Search}%") ||
-                    EF.Functions.Like(i.Products.ProductBarcode, $"%{filter.Search}%"));
+                    EF.Functions.ILike(i.Products.ProductDisplayId, $"%{filter.Search}%") ||
+                    EF.Functions.ILike(i.Products.ProductName, $"%{filter.Search}%") ||
+                    EF.Functions.ILike(i.Products.ProductBarcode, $"%{filter.Search}%"));
             }
 
             if (!string.IsNullOrWhiteSpace(filter.ProductType))
@@ -88,9 +97,9 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 query = query.Where(i => i.Products.ProductGender != null && i.Products.ProductGender.ToLower() == filter.ProductGender.ToLower());
             }
 
-            if (filter.Branch.HasValue)
+            if (!string.IsNullOrWhiteSpace(filter.Branch))
             {
-                query = query.Where(i => i.BranchId == filter.Branch.Value);
+                query = query.Where(i => i.BranchId == branchIdFilter);
             }
 
             if (filter.FromDate.HasValue)
@@ -177,7 +186,8 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .Distinct()
                 .ToListAsync();
             var branches = await dbContext.Branches
-                .Select(b => new { b.BranchId, b.BranchDisplayId })
+                .Where(b => b.BranchLocation != "WAREHOUSE")
+                .Select(b => b.BranchLocation)
                 .ToListAsync();
             return ServiceResult.Ok(new
             {

@@ -32,11 +32,11 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             if (!string.IsNullOrEmpty(filter.Search))
             {
                 query = query.Where(i =>
-                    EF.Functions.Like(i.FirstName, $"%{filter.Search}%") || 
-                    EF.Functions.Like(i.MiddleName, $"%{filter.Search}%") ||
-                    EF.Functions.Like(i.LastName, $"%{filter.Search}%") ||
-                    EF.Functions.Like(i.EmployeeAuths.Email, $"%{filter.Search}%") ||
-                    EF.Functions.Like(i.EmployeeDisplayId, $"%{filter.Search}%"));
+                    EF.Functions.ILike(i.FirstName, $"%{filter.Search}%") || 
+                    EF.Functions.ILike(i.MiddleName, $"%{filter.Search}%") ||
+                    EF.Functions.ILike(i.LastName, $"%{filter.Search}%") ||
+                    EF.Functions.ILike(i.EmployeeAuths.Email, $"%{filter.Search}%") ||
+                    EF.Functions.ILike(i.EmployeeDisplayId, $"%{filter.Search}%"));
             }
 
             if (filter.FromDate.HasValue)

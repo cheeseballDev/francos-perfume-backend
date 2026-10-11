@@ -11,6 +11,6 @@
         public string? ProductType { get; set; }
         public string? ProductGender { get; set; }
         //for inventory endpoint only
-        public int? Branch { get; set; }
+        public string? Branch { get; set; }
     }
 }

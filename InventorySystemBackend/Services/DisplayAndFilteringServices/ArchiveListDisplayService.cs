@@ -20,12 +20,12 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
                 query = query.Where(a =>
-                    EF.Functions.Like(a.AccountArchiveDisplayId, $"%{filter.Search}%") ||
-                    EF.Functions.Like(a.EmployeeDisplayId, $"%{filter.Search}%") ||
-                    EF.Functions.Like(a.Email, $"%{filter.Search}%") ||
-                    EF.Functions.Like(a.FirstName, $"%{filter.Search}%") ||
-                    EF.Functions.Like(a.MiddleName, $"%{filter.Search}%") ||
-                    EF.Functions.Like(a.LastName, $"%{filter.Search}%"));
+                    EF.Functions.ILike(a.AccountArchiveDisplayId, $"%{filter.Search}%") ||
+                    EF.Functions.ILike(a.EmployeeDisplayId, $"%{filter.Search}%") ||
+                    EF.Functions.ILike(a.Email, $"%{filter.Search}%") ||
+                    EF.Functions.ILike(a.FirstName, $"%{filter.Search}%") ||
+                    EF.Functions.ILike(a.MiddleName, $"%{filter.Search}%") ||
+                    EF.Functions.ILike(a.LastName, $"%{filter.Search}%"));
 
             }
 

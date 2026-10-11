@@ -23,9 +23,9 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
                 query = query.Where(a =>
-                    EF.Functions.Like(a.LogDisplayId, $"%{filter.Search}%") ||
-                    EF.Functions.Like(a.EmployeeDisplayId, $"%{filter.Search}%") ||
-                    EF.Functions.Like(a.LogAction, $"%{filter.Search}%"));
+                    EF.Functions.ILike(a.LogDisplayId, $"%{filter.Search}%") ||
+                    EF.Functions.ILike(a.EmployeeDisplayId, $"%{filter.Search}%") ||
+                    EF.Functions.ILike(a.LogAction, $"%{filter.Search}%"));
             }
 
             if (!string.IsNullOrWhiteSpace(filter.Module))

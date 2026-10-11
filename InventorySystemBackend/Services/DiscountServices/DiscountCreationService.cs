@@ -23,6 +23,14 @@ namespace InventorySystemBackend.Services.DiscountServices
                 var user = claims.EmployeeDisplayId;
                 var userBranch = claims.BranchLocation;
 
+                var existingDiscountName = await dbContext.Discounts.FirstOrDefaultAsync(d => d.DiscountName == dto.DiscountName);
+                if (existingDiscountName != null)
+                    return ServiceResult.Fail("A discount with this name already exists.");
+
+                var existingDiscountPrefix = await dbContext.Discounts.FirstOrDefaultAsync(d => d.DiscountPrefix == dto.DiscountPrefix);
+                if(existingDiscountPrefix != null)
+                    return ServiceResult.Fail("A discount with this prefix already exists.");
+
                 if (dto.DiscountAmount < 0 || dto.DiscountPercent < 0)
                     return ServiceResult.Fail("Discount cannot be set to negative.");
 

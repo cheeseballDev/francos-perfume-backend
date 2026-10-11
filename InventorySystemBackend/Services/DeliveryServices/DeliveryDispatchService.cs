@@ -44,6 +44,23 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 if (delivery.FromBranchId != currentBranch)
                     return ServiceResult.Fail("Dispatch is only allowed by the delivery's source branch.");
 
+                var request = await dbContext.Requests
+                    .Include(r => r.RequestApprovals)
+                    .FirstOrDefaultAsync(r => r.RequestId == delivery.RequestId);
+
+                if (request == null)
+                    return ServiceResult.Fail("Request not found.");
+
+                var currentStage = request.RequestApprovals
+                    .Where(a =>
+                        a.Stage == "DISPATCH" &&
+                        a.Status == "PENDING")
+                    .OrderBy(a => a.ApprovalOrder)
+                    .FirstOrDefault();
+
+                if (currentStage == null)
+                    return ServiceResult.Fail("No pending dispatch approval found.");
+
                 var ownerBranchId = 1;
 
                 if (delivery.FromBranchId != ownerBranchId)
@@ -94,10 +111,6 @@ namespace InventorySystemBackend.Services.DeliveryServices
 
                 delivery.DeliveryStatus = "IN TRANSIT";
 
-
-                var request = await dbContext.Requests
-                    .FirstOrDefaultAsync(r => r.RequestId == delivery.RequestId);
-
                 if (request != null)
                 {
                     request.RequestStatus = "IN TRANSIT";
@@ -109,6 +122,26 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     item.Status = "IN TRANSIT";
                 }
 
+                currentStage.Status = "DISPATCHED";
+                currentStage.ApproverId = Convert.ToInt32(claims.EmployeeId);
+                currentStage.ApprovedAt = DateTime.UtcNow;
+                currentStage.Remarks = "Delivery dispatched";
+                var requesterId = currentStage.RequesterEmployeeId;
+                var fromBranchId = request.FromBranchId;
+                var toBranchId = request.ToBranchId;
+
+                dbContext.RequestApprovals.Add(new RequestApprovals
+                {
+                    ApprovalOrder = 5,
+                    RequestId = delivery.RequestId,
+                    Stage = "TRANSIT",
+                    Status = "IN TRANSIT",
+                    Remarks = "Delivery dispatched, to be received",
+                    RequesterEmployeeId = requesterId,
+                    FromBranchId = fromBranchId,
+                    ToBranchId = toBranchId,
+                    DeliveryId = delivery.DeliveryId
+                });
 
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
@@ -133,10 +166,7 @@ namespace InventorySystemBackend.Services.DeliveryServices
             catch (Exception ex)
             {
                 await transaction.RollbackAsync();
-
-                //return ServiceResult.Fail(ex.Message);
-                return ServiceResult.Fail(
-        $"MAIN: {ex.Message}\nINNER: {ex.InnerException?.Message}");
+                return ServiceResult.Fail(ex.Message);
             }
         }
     }

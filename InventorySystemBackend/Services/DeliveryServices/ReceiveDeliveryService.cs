@@ -54,6 +54,32 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     return ServiceResult.Fail("Only the receiving branch can receive this delivery.");
                 }
 
+                var request = await dbContext.Requests
+                    .Include(r => r.RequestApprovals)
+                    .FirstOrDefaultAsync(r => r.RequestId == delivery.RequestId);
+
+                if (request == null)
+                    return ServiceResult.Fail("Request not found.");
+
+                var currentStage = request.RequestApprovals
+                    .Where(a =>
+                        a.Stage == "TRANSIT" &&
+                        a.Status == "IN TRANSIT" &&
+                        a.DeliveryId == delivery.DeliveryId)
+                    .OrderBy(a => a.ApprovalOrder)
+                    .FirstOrDefault();
+
+                if (currentStage == null)
+                {
+                    return ServiceResult.Fail("No pending transit stage found for this delivery.");
+                }
+
+                if (dto?.Items == null)
+                {
+                    await transaction.RollbackAsync();
+                    return ServiceResult.Fail("No items provided to receive.");
+                }
+
                 var batch = new InventoryBatch
                 {
                     DeliveryId = delivery.DeliveryId,
@@ -65,12 +91,6 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 dbContext.InventoryBatch.Add(batch);
 
                 await dbContext.SaveChangesAsync();
-
-                if (dto?.Items == null)
-                {
-                    await transaction.RollbackAsync();
-                    return ServiceResult.Fail("No items provided to receive.");
-                }
 
                 foreach (var item in dto.Items)
                 {
@@ -169,6 +189,11 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 {
                     delivery.DeliveryStatus = "IN TRANSIT";
                 }
+
+                currentStage.Status = "RECEIVED";
+                currentStage.ApproverId = int.Parse(claims.EmployeeId);
+                currentStage.ApprovedAt = DateTime.UtcNow;
+                currentStage.Remarks = "Delivery received";
 
                 dbContext.AuditLogs.Add(new AuditLogs
                 {

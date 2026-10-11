@@ -1,8 +1,10 @@
 ﻿using InventorySystemBackend.Data;
 using InventorySystemBackend.DTOs.ForecastingDTOs;
+using InventorySystemBackend.Models.Entities;
 using InventorySystemBackend.Models.MobaylLegends;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.ML;
+using System.Globalization;
 
 namespace InventorySystemBackend.Services.ForecastingServices
 {
@@ -36,10 +38,9 @@ namespace InventorySystemBackend.Services.ForecastingServices
             return holidays.Contains(date.Date);
         }
 
-
         public async Task<StockForeacastResultDTO> StockForecastAsync(StockForecastRequestDTO dto, ClaimsGetter claims)
         {
-            var userBranchId = Convert.ToInt32(claims.BranchId);
+            var targetBranchId = dto.BranchId > 1 ? dto.BranchId : Convert.ToInt32(claims.BranchId);
 
             var sales = await dbContext.SalesOrderDetails
                 .AsSplitQuery()
@@ -47,7 +48,7 @@ namespace InventorySystemBackend.Services.ForecastingServices
                     .ThenInclude(x => x.Payments)
                 .Include(x => x.Products)
                 .Where(x =>
-                    x.Sales.BranchId == userBranchId &&
+                    x.Sales.BranchId == targetBranchId &&
                     x.ProductId == dto.ProductId)
                 .ToListAsync();
 
@@ -55,74 +56,66 @@ namespace InventorySystemBackend.Services.ForecastingServices
                 .Include(x => x.InventoryBatch)
                 .Where(x =>
                     x.ProductId == dto.ProductId &&
-                    x.InventoryBatch.BranchId == userBranchId)
+                    x.InventoryBatch.BranchId == targetBranchId)
                 .SumAsync(x => x.Quantity);
 
-            var dailyUnitsSold = sales
+            var groupedSales = sales
                 .GroupBy(x => x.Sales.SalesTimestamp.Date)
-                .Select(g =>
-                {
-                    var payments = g
-                        .SelectMany(x => x.Sales.Payments)
-                        .ToList();
+                .ToDictionary(g => g.Key, g => g.ToList());
 
-                    var payment = payments.FirstOrDefault();
+            var dailyUnitsSold = new List<StockSalesData>();
+
+            if (groupedSales.Any())
+            {
+                var minDate = groupedSales.Keys.Min();
+                var maxDate = groupedSales.Keys.Max();
+
+                for (var date = minDate; date <= maxDate; date = date.AddDays(1))
+                {
+                    var exists = groupedSales.TryGetValue(date, out var dayDetails);
+                    var items = exists ? dayDetails! : new List<SalesOrderDetail>();
+                    var payments = items.SelectMany(x => x.Sales.Payments).ToList();
 
                     float discountPercent = 0;
                     float discountAmount = 0;
 
-                    float.TryParse(payment?.DiscountPercent, out discountPercent);
-                    float.TryParse(payment?.DiscountAmount, out discountAmount);
-
-
-
-                    return new StockSalesData
+                    if (payments.Any())
                     {
-                        Year = g.Key.Year,
-                        MonthSin = (float)Math.Sin(2 * Math.PI * g.Key.Month / 12),
-                        MonthCos = (float)Math.Cos(2 * Math.PI * g.Key.Month / 12),
-                        Month = g.Key.Month,
-                        Day = g.Key.Day,
+                        var maxPercentPayment = payments.FirstOrDefault(p => !string.IsNullOrEmpty(p.DiscountPercent));
+                        if (maxPercentPayment != null)
+                        {
+                            float.TryParse(maxPercentPayment.DiscountPercent, NumberStyles.Any, CultureInfo.InvariantCulture, out discountPercent);
+                        }
 
-                        DayOfWeek = (float)g.Key.DayOfWeek,
+                        var maxAmountPayment = payments.FirstOrDefault(p => !string.IsNullOrEmpty(p.DiscountAmount));
+                        if (maxAmountPayment != null)
+                        {
+                            float.TryParse(maxAmountPayment.DiscountAmount, NumberStyles.Any, CultureInfo.InvariantCulture, out discountAmount);
+                        }
+                    }
 
-                        IsWeekend =
-                            g.Key.DayOfWeek == DayOfWeek.Saturday ||
-                            g.Key.DayOfWeek == DayOfWeek.Sunday ? 1 : 0,
+                    bool isFebLastDay = date.Month == 2 && date.Day == DateTime.DaysInMonth(date.Year, 2);
 
+                    dailyUnitsSold.Add(new StockSalesData
+                    {
+                        Year = date.Year,
+                        MonthSin = (float)Math.Sin(2 * Math.PI * date.Month / 12),
+                        MonthCos = (float)Math.Cos(2 * Math.PI * date.Month / 12),
+                        Month = date.Month,
+                        Day = date.Day,
+                        DayOfWeek = (float)date.DayOfWeek,
+                        IsWeekend = date.DayOfWeek == DayOfWeek.Saturday || date.DayOfWeek == DayOfWeek.Sunday ? 1 : 0,
                         HasDiscount = payments.Any(p => p.DiscountName != null) ? 1 : 0,
-
                         IsPercentageDiscount = payments.Any(p => p.DiscountType == "Percentage") ? 1 : 0,
                         DiscountPercent = discountPercent,
                         DiscountAmount = discountAmount,
-
-                        IsHoliday = IsHoliday(g.Key) ? 1 : 0,
-                        IsPayday =
-                            g.Key.Day == 15 ||
-                            g.Key.Day == 30
-                            ? 1 : 0,
-
-
-                        UnitsSold = g.Sum(x => x.Quantity),
+                        IsHoliday = IsHoliday(date) ? 1 : 0,
+                        IsPayday = date.Day == 15 || date.Day == 30 || isFebLastDay ? 1 : 0,
+                        UnitsSold = items.Sum(x => x.Quantity),
                         CurrentStock = currentStock
-                    };
-                })
-                .OrderBy(x => x.Year)
-                .ThenBy(x => x.Month)
-                .ThenBy(x => x.Day)
-                .ToList();
-
-            var context = new MLContext();
-
-            int trainingCount = (int)(dailyUnitsSold.Count * 0.8);
-
-            var trainingData = dailyUnitsSold
-                .Take(trainingCount)
-                .ToList();
-
-            var testingData = dailyUnitsSold
-                .Skip(trainingCount)
-                .ToList();
+                    });
+                }
+            }
 
             for (int i = 0; i < dailyUnitsSold.Count; i++)
             {
@@ -179,8 +172,19 @@ namespace InventorySystemBackend.Services.ForecastingServices
                 }
             }
 
-            var training = context.Data.LoadFromEnumerable(trainingData);
+            var context = new MLContext();
 
+            int trainingCount = (int)(dailyUnitsSold.Count * 0.8);
+
+            var trainingData = dailyUnitsSold
+                .Take(trainingCount)
+                .ToList();
+
+            var testingData = dailyUnitsSold
+                .Skip(trainingCount)
+                .ToList();
+
+            var training = context.Data.LoadFromEnumerable(trainingData);
             var testing = context.Data.LoadFromEnumerable(testingData);
 
             var pipeline =
@@ -213,7 +217,6 @@ namespace InventorySystemBackend.Services.ForecastingServices
                     minimumExampleCountPerLeaf: 5
                 ));
 
-
             var model = pipeline.Fit(training);
 
             var testPredictions = model.Transform(testing);
@@ -235,6 +238,8 @@ namespace InventorySystemBackend.Services.ForecastingServices
             {
                 var date = new DateTime(dto.Year, dto.Month, day);
 
+                bool isFebLastDay = date.Month == 2 && date.Day == DateTime.DaysInMonth(date.Year, 2);
+
                 var prediction = predictor.Predict(new StockSalesData
                 {
                     Year = dto.Year,
@@ -242,25 +247,14 @@ namespace InventorySystemBackend.Services.ForecastingServices
                     MonthSin = (float)Math.Sin(2 * Math.PI * date.Month / 12),
                     MonthCos = (float)Math.Cos(2 * Math.PI * date.Month / 12),
                     Day = day,
-
                     DayOfWeek = (float)date.DayOfWeek,
-
-                    IsWeekend =
-                        date.DayOfWeek == DayOfWeek.Saturday ||
-                        date.DayOfWeek == DayOfWeek.Sunday ? 1 : 0,
-
+                    IsWeekend = date.DayOfWeek == DayOfWeek.Saturday || date.DayOfWeek == DayOfWeek.Sunday ? 1 : 0,
                     HasDiscount = 0,
                     IsPercentageDiscount = 0,
                     DiscountPercent = 0,
                     DiscountAmount = 0,
-
                     IsHoliday = IsHoliday(date) ? 1 : 0,
-
-                    IsPayday =
-                            date.Day == 15 ||
-                            date.Day == 30
-                            ? 1 : 0,
-
+                    IsPayday = date.Day == 15 || date.Day == 30 || isFebLastDay ? 1 : 0,
                     PreviousDayUnitsSold = forecastHistory.LastOrDefault(),
                     SameDayLastWeekUnitsSold = forecastHistory.Count >= 7 ? forecastHistory[^7] : 0,
                     SameDayLastMonthUnitsSold = forecastHistory.Count >= 30 ? forecastHistory[^30] : 0,
@@ -288,7 +282,7 @@ namespace InventorySystemBackend.Services.ForecastingServices
             }
 
             var predictionError = rmse * days;
-            var predictedUnitsSold = predictedMonthUnitsSold;
+            var predictedUnitsSold = (float)Math.Ceiling(predictedMonthUnitsSold);
             var recommendedOrderQuantity = Math.Max(0, (float)Math.Ceiling(predictedUnitsSold - currentStock));
             var product = sales.FirstOrDefault()?.Products;
 

@@ -21,9 +21,9 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             if (!string.IsNullOrEmpty(filter.Search))
             {
                 query = query.Where(d =>
-                    EF.Functions.Like(d.DiscountName, $"%{filter.Search}%") ||
-                    EF.Functions.Like(Convert.ToString(d.DiscountId), $"%{filter.Search}%") ||
-                    EF.Functions.Like(d.DiscountPrefix, $"%{filter.Search}%"));
+                    EF.Functions.ILike(d.DiscountName, $"%{filter.Search}%") ||
+                    EF.Functions.ILike(Convert.ToString(d.DiscountId), $"%{filter.Search}%") ||
+                    EF.Functions.ILike(d.DiscountPrefix, $"%{filter.Search}%"));
             }
 
             if (filter.FromDate.HasValue)

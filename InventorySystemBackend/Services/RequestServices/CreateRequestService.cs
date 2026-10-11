@@ -125,7 +125,10 @@ namespace InventorySystemBackend.Services.RequestServices
                     RequestId = request.RequestId,
                     Stage = "SOURCE BRANCH MANAGER",
                     ApprovalOrder = order++,
-                    Status = "PENDING"
+                    Status = "PENDING",
+                    RequesterEmployeeId = userId,
+                    FromBranchId = fromBranchId,
+                    ToBranchId = toBranchId
                 };
 
                 if (fromBranchId == ownerBranchId)
@@ -150,7 +153,10 @@ namespace InventorySystemBackend.Services.RequestServices
                     RequestId = request.RequestId,
                     Stage = "DESTINATION BRANCH MANAGER",
                     ApprovalOrder = order++,
-                    Status = "PENDING"
+                    Status = "PENDING",
+                    RequesterEmployeeId = userId,
+                    FromBranchId = fromBranchId,
+                    ToBranchId = toBranchId
                 };
 
                 if (creatorIsManager && toBranchId == int.Parse(claims.BranchId))
@@ -169,7 +175,10 @@ namespace InventorySystemBackend.Services.RequestServices
                     RequestId = request.RequestId,
                     Stage = "OWNER",
                     ApprovalOrder = order++,
-                    Status = "PENDING"
+                    Status = "PENDING",
+                    RequesterEmployeeId = userId,
+                    FromBranchId = fromBranchId,
+                    ToBranchId = toBranchId
                 };
 
                 if (creatorIsOwner)

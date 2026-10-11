@@ -14,6 +14,7 @@ namespace InventorySystemBackend.Models.Entities
         public string? ApprovalDisplayId { get; set; }
 
         public int RequestId { get; set; }
+        public int? DeliveryId { get; set; }
 
         public string? Stage { get; set; }
         public string? Status { get; set; }
@@ -22,9 +23,14 @@ namespace InventorySystemBackend.Models.Entities
         public string? Remarks { get; set; }
         public DateTime? ApprovedAt { get; set; }
         public int ApprovalOrder { get; set; }
+        public int RequesterEmployeeId { get; set; }
+        public int FromBranchId { get; set; }
+        public int ToBranchId { get; set; }
 
         [ForeignKey("RequestId")]
         public Requests? Request { get; set; }
+        [ForeignKey("DeliveryId")]
+        public Delivery? Delivery { get; set; }
 
         [ForeignKey("ApproverId")]
         public virtual AccountProfiles? ApproverIdForeign { get; set; }

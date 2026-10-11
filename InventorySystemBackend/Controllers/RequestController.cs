@@ -36,10 +36,10 @@ namespace InventorySystemBackend.Controllers
         }
 
         [HttpGet("")]
-        public async Task<IActionResult> DisplayRequests([FromQuery] RequestFilterDTO filter)
+        public async Task<IActionResult> DisplayRequests([FromQuery] RequestFilterDTO filter, CancellationToken cancellationToken)
         {
             var claims = new ClaimsGetter(User);
-            var result = await requestListDisplayService.DisplayRequests(filter, claims);
+            var result = await requestListDisplayService.DisplayRequests(filter, claims, cancellationToken);
             return Ok(result.Data);
         }
         
@@ -48,12 +48,13 @@ namespace InventorySystemBackend.Controllers
         [HttpGet("{id:int}")]
         public async Task<IActionResult> RequestDetails(int id)
         {
-            var result = await requestListDisplayService.RequestDetails(id);
+            var claims = new ClaimsGetter(User);
+            var result = await requestListDisplayService.RequestDetails(id, claims);
 
             if (!result.Success)
                 return NotFound(new { message = result.Message });
 
-            return Ok(result.Data);
+            return Ok(result);
         }
 
         [Authorize]

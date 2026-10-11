@@ -89,6 +89,7 @@ namespace InventorySystemBackend.Services.LoginServices
                 Email = account.Email,
                 Role = account.EmployeeRole,
                 BranchId = employee.BranchId,
+                BranchLocation = employee.Branch.BranchLocation,
                 RequiresPasswordChange = false,
             };
         }
