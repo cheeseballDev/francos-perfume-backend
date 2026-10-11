@@ -2,7 +2,8 @@
 {
     public class DisplayTransactionDTO
     {
-        public string SalesOrderId { get; set; } = string.Empty;
+        public int SalesOrderId { get; set; }
+        public string SalesOrderDisplayId { get; set; } = string.Empty;
         public List<TransactionItemDTO> ProductList { get; set; } = new List<TransactionItemDTO>();
         public string ProcessedBy { get; set; } = string.Empty;
         public decimal Amount { get; set; }

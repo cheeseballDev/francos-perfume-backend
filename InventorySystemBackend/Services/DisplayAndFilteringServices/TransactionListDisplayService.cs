@@ -65,7 +65,8 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             var data = transactions.Select(i => new DisplayTransactionDTO
             {
-                SalesOrderId = i.SalesOrderDisplayId ?? "Unknown",
+                SalesOrderId = i.SalesOrderId,
+                SalesOrderDisplayId = i.SalesOrderDisplayId ?? "Unknown",
                 ProcessedBy = String.Concat(i.Employee.LastName, ", ", i.Employee.LastName) ?? "Unknown",
                 TransactionDate = i.SalesTimestamp,
                 Amount = i.TotalAmount,
