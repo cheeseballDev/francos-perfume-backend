@@ -91,7 +91,7 @@ namespace InventorySystemBackend.Services.RequestServices
                 {
                     FromBranchId = fromBranchId,
                     ToBranchId = toBranchId,
-                    RequestorEmployeeId = userId,
+                    EmployeeId = userId,
                     RequestStatus = "PENDING",
                     RequestMessage = dto.RequestMessage,
                     RequestComment = null,

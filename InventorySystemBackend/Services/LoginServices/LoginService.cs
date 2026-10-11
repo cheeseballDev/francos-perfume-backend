@@ -19,7 +19,7 @@ namespace InventorySystemBackend.Services.LoginServices
         //JWTGenerationService is here temporarily
         private readonly JWTGenerationService jwtGenerationService;
 
-        
+
         public LoginService(DatabaseContext dbContext, IConfiguration configuration, IEmailService emailService, JWTGenerationService jwtGenerationService)
         {
             this.dbContext = dbContext;
@@ -49,11 +49,10 @@ namespace InventorySystemBackend.Services.LoginServices
 
             if (string.IsNullOrEmpty(account.PasswordHash))
                 return null;
-          
+
             var result = hasher.VerifyHashedPassword(phUser, account.PasswordHash, login.Password);
 
             if (result == PasswordVerificationResult.Failed)
-
                 return null;
 
             var employee = await dbContext.EmployeeProfiles
@@ -62,8 +61,6 @@ namespace InventorySystemBackend.Services.LoginServices
 
             if (employee == null)
                 return null;
-
-
 
             if (account.PasswordStatus == "TEMPORARY")
             {
@@ -98,4 +95,3 @@ namespace InventorySystemBackend.Services.LoginServices
         }
     }
 }
-
