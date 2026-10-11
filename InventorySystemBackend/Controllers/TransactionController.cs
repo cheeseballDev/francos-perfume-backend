@@ -64,7 +64,7 @@ namespace InventorySystemBackend.Controllers
         //remove AllowAnonymous at deployment
         [AllowAnonymous]
         [HttpGet("excel")]
-        public async Task<IActionResult> GenerateTransactionXlsx(TransactionFilterDTO filter)
+        public async Task<IActionResult> GenerateTransactionXlsx([FromQuery] TransactionFilterDTO filter)
         {
             //var claims = new ClaimsGetter(User);
             var excelBytes = await transactionExportService.GenerateTransactionXlsx(filter);

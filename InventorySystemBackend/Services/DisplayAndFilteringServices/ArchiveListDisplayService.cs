@@ -41,14 +41,16 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             if (filter.FromDate.HasValue)
             {
-                query = query.Where(a =>
-                    a.DateArchived >= filter.FromDate.Value);
+                var fromDate = DateTime.SpecifyKind(filter.FromDate.Value, DateTimeKind.Utc);
+
+                query = query.Where(a => a.DateArchived >= fromDate);
             }
 
             if (filter.ToDate.HasValue)
             {
-                query = query.Where(a =>
-                    a.DateArchived <= filter.ToDate.Value);
+                var toDate = DateTime.SpecifyKind(filter.ToDate.Value, DateTimeKind.Utc);
+
+                query = query.Where(a => a.DateArchived <= toDate);
             }
 
             var totalAccounts = await query.CountAsync();

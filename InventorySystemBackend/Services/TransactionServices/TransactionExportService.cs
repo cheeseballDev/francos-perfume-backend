@@ -87,11 +87,16 @@ namespace InventorySystemBackend.Services.TransactionServices
             {
                 if (filter.FromDate.HasValue)
                 {
-                    query = query.Where(so => so.SalesTimestamp >= filter.FromDate.Value);
+                    var fromDate = DateTime.SpecifyKind(filter.FromDate.Value, DateTimeKind.Utc);
+
+                    query = query.Where(so => so.SalesTimestamp >= fromDate);
                 }
+
                 if (filter.ToDate.HasValue)
                 {
-                    query = query.Where(so => so.SalesTimestamp <= filter.ToDate.Value);
+                    var toDate = DateTime.SpecifyKind(filter.ToDate.Value, DateTimeKind.Utc);
+
+                    query = query.Where(so => so.SalesTimestamp <= toDate);
                 }
             }
 
