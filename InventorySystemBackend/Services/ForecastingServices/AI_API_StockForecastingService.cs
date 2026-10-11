@@ -44,7 +44,8 @@ namespace InventorySystemBackend.Services.ForecastingServices
 
         public async Task<StockForeacastResultDTO> ForecastStockUsingAI(StockForecastRequestDTO dto, ClaimsGetter claims)
         {
-            var targetBranchId = dto.BranchId > 1 ? dto.BranchId : Convert.ToInt32(claims.BranchId);
+            if (dto.BranchId <= 1)
+                throw new InvalidOperationException("This branch is not eligible for stock forecasting");
 
             var salesDetails = await dbContext.SalesOrderDetails
                 .AsSplitQuery()
@@ -52,7 +53,7 @@ namespace InventorySystemBackend.Services.ForecastingServices
                     .ThenInclude(x => x.Payments)
                 .Include(x => x.Products)
                 .Where(x =>
-                    x.Sales.BranchId == targetBranchId &&
+                    x.Sales.BranchId == dto.BranchId &&
                     x.ProductId == dto.ProductId)
                 .OrderBy(x => x.Sales.SalesTimestamp)
                 .ToListAsync();
@@ -61,7 +62,7 @@ namespace InventorySystemBackend.Services.ForecastingServices
                 .Include(x => x.InventoryBatch)
                 .Where(x =>
                     x.ProductId == dto.ProductId &&
-                    x.InventoryBatch.BranchId == targetBranchId)
+                    x.InventoryBatch.BranchId == dto.BranchId)
                 .SumAsync(x => x.Quantity);
 
             var productName = salesDetails
@@ -331,8 +332,10 @@ namespace InventorySystemBackend.Services.ForecastingServices
             var json = JsonSerializer.Serialize(requestBody);
             var content = new StringContent(json, Encoding.UTF8, "application/json");
             var httpClient = httpClientFactory.CreateClient("GeminiService");
-            var response = await httpClient.PostAsync($"models/gemini-3.6-flash:generateContent", content);
-            var responseJson = await response.Content.ReadAsStringAsync();
+            var response = await httpClient.PostAsync(
+                "models/gemini-2.5-flash:generateContent",
+                content
+            ); var responseJson = await response.Content.ReadAsStringAsync();
             response.EnsureSuccessStatusCode();
 
             var geminiResponse = JsonSerializer.Deserialize<GeminiResponseDTO>(responseJson);

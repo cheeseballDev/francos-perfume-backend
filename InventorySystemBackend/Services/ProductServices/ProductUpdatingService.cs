@@ -31,7 +31,6 @@ namespace InventorySystemBackend.Services.ProductServices
                 products.ProductName = dto.ProductName;
                 products.ProductType = dto.ProductType;
                 products.ProductGender = dto.ProductGender;
-                products.ProductBarcode = dto.ProductBarcode;
                 products.ProductDescription = dto.ProductDescription;
                 products.ProductPrice = dto.ProductPrice;
                 products.ProductImageUrl = dto.ProductImageUrl;

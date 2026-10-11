@@ -40,7 +40,8 @@ namespace InventorySystemBackend.Services.ForecastingServices
 
         public async Task<StockForeacastResultDTO> StockForecastAsync(StockForecastRequestDTO dto, ClaimsGetter claims)
         {
-            var targetBranchId = dto.BranchId > 1 ? dto.BranchId : Convert.ToInt32(claims.BranchId);
+            if (dto.BranchId <= 1)
+                throw new InvalidOperationException("This branch is not eligible for stock forecasting");
 
             var sales = await dbContext.SalesOrderDetails
                 .AsSplitQuery()
@@ -48,7 +49,7 @@ namespace InventorySystemBackend.Services.ForecastingServices
                     .ThenInclude(x => x.Payments)
                 .Include(x => x.Products)
                 .Where(x =>
-                    x.Sales.BranchId == targetBranchId &&
+                    x.Sales.BranchId == dto.BranchId &&
                     x.ProductId == dto.ProductId)
                 .ToListAsync();
 
@@ -56,7 +57,7 @@ namespace InventorySystemBackend.Services.ForecastingServices
                 .Include(x => x.InventoryBatch)
                 .Where(x =>
                     x.ProductId == dto.ProductId &&
-                    x.InventoryBatch.BranchId == targetBranchId)
+                    x.InventoryBatch.BranchId == dto.BranchId)
                 .SumAsync(x => x.Quantity);
 
             var groupedSales = sales
