@@ -17,7 +17,7 @@ namespace InventorySystemBackend.Services.TransactionServices
         }
 
         //add claims as a parameter at deployment
-        public async Task<byte[]> GenerateTransactionPDF()
+        public async Task<byte[]> GenerateTransactionPDF(TransactionFilterDTO? filter = null)
         {
             //var role = claims.Role;
             //var userBranchId = int.Parse(claims.BranchId);
@@ -26,7 +26,21 @@ namespace InventorySystemBackend.Services.TransactionServices
                 .Include(i => i.Payments)
                 .Include(i => i.Items)
                     .ThenInclude(i => i.Products)
-            .AsQueryable();
+                .AsQueryable();
+
+            if (filter != null)
+            {
+                if (filter.FromDate.HasValue)
+                {
+                    query = query.Where(so => so.SalesTimestamp >= filter.FromDate.Value);
+                }
+                if (filter.ToDate.HasValue)
+                {
+                    query = query.Where(so => so.SalesTimestamp <= filter.ToDate.Value);
+                }
+            }
+
+            query = query.OrderByDescending(so => so.SalesTimestamp);
 
             //uncomment when deployed
             /*
@@ -58,7 +72,7 @@ namespace InventorySystemBackend.Services.TransactionServices
             return document.GeneratePdf();
         }
 
-        public async Task<byte[]> GenerateTransactionXlsx()
+        public async Task<byte[]> GenerateTransactionXlsx(TransactionFilterDTO? filter = null)
         {
             //var role = claims.Role;
             //var userBranchId = int.Parse(claims.BranchId);
@@ -68,6 +82,20 @@ namespace InventorySystemBackend.Services.TransactionServices
                 .Include(i => i.Items)
                     .ThenInclude(i => i.Products)
                 .AsQueryable();
+
+            if (filter != null)
+            {
+                if (filter.FromDate.HasValue)
+                {
+                    query = query.Where(so => so.SalesTimestamp >= filter.FromDate.Value);
+                }
+                if (filter.ToDate.HasValue)
+                {
+                    query = query.Where(so => so.SalesTimestamp <= filter.ToDate.Value);
+                }
+            }
+
+            query = query.OrderByDescending(so => so.SalesTimestamp);
 
             //uncomment when deployed
             /*
