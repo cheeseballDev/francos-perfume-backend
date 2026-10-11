@@ -40,7 +40,8 @@ namespace InventorySystemBackend.Services.TransactionServices
 
             var data = transactions.Select(i => new DisplayTransactionDTO
             {
-                SalesOrderId = i.SalesOrderDisplayId ?? "N/A",
+                SalesOrderId = i.SalesOrderId,
+                SalesOrderDisplayId = i.SalesOrderDisplayId ?? "N/A",
                 ProcessedBy = String.Concat(i.Employee.LastName, ", ", i.Employee.FirstName) ?? "Unknown",
                 TransactionDate = i.SalesTimestamp,
                 Amount = i.TotalAmount,
@@ -80,7 +81,8 @@ namespace InventorySystemBackend.Services.TransactionServices
 
             var data = transactions.Select(i => new DisplayTransactionDTO
             {
-                SalesOrderId = i.SalesOrderDisplayId ?? "N/A",
+                SalesOrderId = i.SalesOrderId,
+                SalesOrderDisplayId = i.SalesOrderDisplayId ?? "N/A",
                 ProcessedBy = String.Concat(i.Employee.LastName, ", ", i.Employee.FirstName) ?? "Unknown",
                 TransactionDate = i.SalesTimestamp,
                 Amount = i.TotalAmount,

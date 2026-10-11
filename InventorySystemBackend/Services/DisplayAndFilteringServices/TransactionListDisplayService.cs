@@ -117,8 +117,9 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             var data = new DisplayTransactionDTO
             {
-                SalesOrderId = transaction.SalesOrderDisplayId ?? "Unknown",
-                ProcessedBy = string.Concat(transaction.Employee.LastName, ", ", transaction.Employee.LastName) ?? "Unknown",
+                SalesOrderId = transaction.SalesOrderId,
+                SalesOrderDisplayId = transaction.SalesOrderDisplayId ?? "Unknown",
+                ProcessedBy = string.Concat(transaction.Employee.LastName, ", ", transaction.Employee.FirstName) ?? "Unknown",
                 TransactionDate = transaction.SalesTimestamp,
                 Amount = transaction.TotalAmount,
                 PaymentMethod = await dbContext.Payments
