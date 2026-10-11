@@ -74,7 +74,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 }
             }
 
-            if(!string.IsNullOrWhiteSpace(filter.Status))
+            if (!string.IsNullOrWhiteSpace(filter.Status))
             {
                 if (filter.Status.ToUpper() == "SOURCE BRANCH MANAGER")
                 {
@@ -98,7 +98,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 }
             }
 
-            if(!string.IsNullOrEmpty(filter.Stage))
+            if (!string.IsNullOrEmpty(filter.Stage))
             {
                 query = query.Where(r => r.RequestApprovals.Any(a => a.Stage == filter.Stage));
             }
@@ -238,7 +238,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     RequestMessage = request.RequestMessage ?? string.Empty,
                     RequestComment = request.RequestComment ?? string.Empty,
                     RequestDateSubmitted = request.RequestDateSubmitted,
-                    
+
                     Items = itemsList,
                     Approvals = approvalsList
                 };
@@ -251,7 +251,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             }
         }
 
-        public async Task<ServiceResult> RequestFilters(ClaimsGetter claims)
+        public async Task<ServiceResult> RequestFilters(ClaimsGetter claims, int? selectedBranchId = null)
         {
             var requestStatus = await dbContext.Requests
                 .AsNoTracking()
@@ -270,7 +270,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .ToListAsync();
 
             var branchId = Convert.ToInt32(claims.BranchId);
-            
+
             var stages = await dbContext.RequestApprovals
                 .AsNoTracking()
                 .Where(a => a.FromBranchId == branchId || a.ToBranchId == branchId)
@@ -287,7 +287,10 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             List<RequestProductFilterDTO> products;
 
-            if (claims.Role == "OWNER")
+            // Use the passed branchId if provided, otherwise default to user's branch
+            var targetInventoryBranchId = selectedBranchId ?? branchId;
+
+            if (claims.Role == "OWNER" && selectedBranchId == null)
             {
                 products = await dbContext.Products
                     .AsNoTracking()
@@ -302,7 +305,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             {
                 products = await dbContext.Inventories
                     .AsNoTracking()
-                    .Where(i => i.BranchId == branchId)
+                    .Where(i => i.BranchId == targetInventoryBranchId)
                     .GroupJoin(
                         dbContext.InventoryBatchItems,
                         i => new
@@ -313,7 +316,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                         ibi => new
                         {
                             ibi.ProductId,
-                            ibi.InventoryBatch.BranchId
+                            BranchId = ibi.InventoryBatch.BranchId
                         },
                         (i, batchItems) => new RequestProductFilterDTO
                         {

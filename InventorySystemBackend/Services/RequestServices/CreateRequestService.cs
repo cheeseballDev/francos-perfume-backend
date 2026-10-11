@@ -86,18 +86,18 @@ namespace InventorySystemBackend.Services.RequestServices
                         }
                     }
                 }
-                
+
                 var request = new Requests
                 {
                     FromBranchId = fromBranchId,
                     ToBranchId = toBranchId,
-                    EmployeeId = userId,
+                    RequestorEmployeeId = userId, // FIXED: Matches your model
                     RequestStatus = "PENDING",
                     RequestMessage = dto.RequestMessage,
                     RequestComment = null,
                     FromBranchName = fromBranch.BranchLocation,
                     ToBranchName = toBranch.BranchLocation,
-                    RequestDateSubmitted = DateTime.UtcNow
+                    RequestDateSubmitted = DateTime.UtcNow // FIXED: Removed the 's' to match your model
                 };
 
                 dbContext.Requests.Add(request);
