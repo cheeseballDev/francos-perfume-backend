@@ -179,25 +179,25 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
         }
         public async Task<ServiceResult> InventoryFilters()
         {
-            var productTypes = await dbContext.Products
+            var productType = await dbContext.Products
                 .Where(p => p.ProductType != null)
                 .Select(p => p.ProductType)
                 .Distinct()
                 .ToListAsync();
-            var productGenders = await dbContext.Products
+            var productGender = await dbContext.Products
                 .Where(p => p.ProductGender != null)
                 .Select(p => p.ProductGender)
                 .Distinct()
                 .ToListAsync();
-            var branches = await dbContext.Branches
+            var branch = await dbContext.Branches
                 .Where(b => b.BranchLocation != "WAREHOUSE")
                 .Select(b => b.BranchLocation)
                 .ToListAsync();
             return ServiceResult.Ok(new
             {
-                ProductTypes = productTypes,
-                ProductGenders = productGenders,
-                Branches = branches
+                ProductType = productType,
+                ProductGender = productGender,
+                Branch = branch
             });
         }
     }
