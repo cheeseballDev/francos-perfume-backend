@@ -42,7 +42,6 @@ namespace InventorySystemBackend.Controllers
             var result = await requestListDisplayService.DisplayRequests(filter, claims, cancellationToken);
             return Ok(result.Data);
         }
-        
 
         [Authorize]
         [HttpGet("{id:int}")]
@@ -109,10 +108,10 @@ namespace InventorySystemBackend.Controllers
 
         [AllowAnonymous]
         [HttpGet("filters")]
-        public async Task<IActionResult> RequestFilters()
+        public async Task<IActionResult> RequestFilters([FromQuery] int? branchId = null)
         {
             ClaimsGetter claims = new ClaimsGetter(User);
-            var result = await requestListDisplayService.RequestFilters(claims);
+            var result = await requestListDisplayService.RequestFilters(claims, branchId);
             if (!result.Success)
                 return BadRequest(result.Message);
             return Ok(result.Data);
@@ -129,8 +128,8 @@ namespace InventorySystemBackend.Controllers
         }
 
         [HttpPatch("{requestId}/cancel")]
-        public async Task<IActionResult> CancelRequest(int requestId) 
-        { 
+        public async Task<IActionResult> CancelRequest(int requestId)
+        {
             var claims = new ClaimsGetter(User);
             var result = await cancelRequestService.CancelRequestAsync(requestId, claims);
             if (!result.Success)

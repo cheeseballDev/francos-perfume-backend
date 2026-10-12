@@ -14,6 +14,7 @@ namespace InventorySystemBackend.Controllers
     {
         private readonly LoginService loginService;
         private readonly OTPService otpService;
+
         public AuthController(LoginService loginService, OTPService otpService)
         {
             this.loginService = loginService;

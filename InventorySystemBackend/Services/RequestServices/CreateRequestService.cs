@@ -86,7 +86,7 @@ namespace InventorySystemBackend.Services.RequestServices
                         }
                     }
                 }
-                
+
                 var request = new Requests
                 {
                     FromBranchId = fromBranchId,
