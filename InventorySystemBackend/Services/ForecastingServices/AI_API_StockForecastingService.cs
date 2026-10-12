@@ -332,10 +332,8 @@ namespace InventorySystemBackend.Services.ForecastingServices
             var json = JsonSerializer.Serialize(requestBody);
             var content = new StringContent(json, Encoding.UTF8, "application/json");
             var httpClient = httpClientFactory.CreateClient("GeminiService");
-            var response = await httpClient.PostAsync(
-                "models/gemini-2.5-flash:generateContent",
-                content
-            ); var responseJson = await response.Content.ReadAsStringAsync();
+            var response = await httpClient.PostAsync("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent", content); 
+            var responseJson = await response.Content.ReadAsStringAsync();
             response.EnsureSuccessStatusCode();
 
             var geminiResponse = JsonSerializer.Deserialize<GeminiResponseDTO>(responseJson);
