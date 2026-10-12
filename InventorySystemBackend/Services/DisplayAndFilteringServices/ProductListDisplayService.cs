@@ -24,10 +24,11 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             var stockQuery = dbContext.InventoryBatchItems.AsQueryable();
 
-            if (!string.IsNullOrWhiteSpace(filter.Branch.ToUpper()))
+            if (!string.IsNullOrWhiteSpace(filter.Branch))
             {
                 stockQuery = stockQuery.Where(b => b.InventoryBatch.Branch.BranchLocation == filter.Branch);
             }
+
 
             var totalStock = await stockQuery
                 .GroupBy(b => b.ProductId)

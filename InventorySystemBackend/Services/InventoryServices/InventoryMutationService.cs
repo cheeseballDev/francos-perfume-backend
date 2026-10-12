@@ -41,7 +41,7 @@ namespace InventorySystemBackend.Services.InventoryServices
                 }
 
 
-                batch.ExpiryDate = DateTime.SpecifyKind(dto.ExpiryDate, DateTimeKind.Utc);
+                batch.ExpiryDate = dto.ExpiryDate.HasValue ? DateTime.SpecifyKind(dto.ExpiryDate.Value, DateTimeKind.Utc) : null;
                 batchItems.Quantity = dto.Quantity;
 
                 dbContext.AuditLogs.Add(new AuditLogs
