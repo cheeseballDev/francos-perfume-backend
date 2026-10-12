@@ -11,5 +11,6 @@
         public int Quantity { get; set; }
 
         public string Status { get; set; } = string.Empty;
+        public int RequestItemId { get; set; }
     }
 }
