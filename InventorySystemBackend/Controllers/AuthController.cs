@@ -9,11 +9,12 @@ using InventorySystemBackend.DTOs.LoginDTOs;
 namespace InventorySystemBackend.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/[controller]")] // <-- Reverted to include "api/" to match the new .env global prefix
     public class AuthController : ControllerBase
     {
         private readonly LoginService loginService;
         private readonly OTPService otpService;
+
         public AuthController(LoginService loginService, OTPService otpService)
         {
             this.loginService = loginService;

@@ -95,7 +95,7 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 foreach (var item in dto.Items)
                 {
                     var requestItem = delivery.Request.RequestItems
-                        .FirstOrDefault(r => r.RequestItemId == item.RequestItemId);
+    .FirstOrDefault(r => r.ProductId == item.RequestItemId);
 
                     if (requestItem == null)
                     {
