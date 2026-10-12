@@ -46,14 +46,16 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             if (filter.FromDate.HasValue)
             {
-                query = query.Where(r =>
-                    r.RequestDateSubmitted >= filter.FromDate.Value);
+                var fromDate = DateTime.SpecifyKind(filter.FromDate.Value, DateTimeKind.Utc);
+
+                query = query.Where(r => r.RequestDateSubmitted >= fromDate);
             }
 
             if (filter.ToDate.HasValue)
             {
-                query = query.Where(r =>
-                    r.RequestDateSubmitted <= filter.ToDate.Value);
+                var toDate = DateTime.SpecifyKind(filter.ToDate.Value, DateTimeKind.Utc);
+
+                query = query.Where(r => r.RequestDateSubmitted <= toDate);
             }
 
             if (!string.IsNullOrWhiteSpace(filter.RequestStatus))

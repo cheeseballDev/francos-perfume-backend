@@ -44,14 +44,16 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             if (filter.FromDate.HasValue)
             {
-                query = query.Where(p =>
-                    p.ProductDateCreated >= filter.FromDate.Value);
+                var fromDate = DateTime.SpecifyKind(filter.FromDate.Value, DateTimeKind.Utc);
+
+                query = query.Where(p => p.ProductDateCreated >= fromDate);
             }
 
             if (filter.ToDate.HasValue)
             {
-                query = query.Where(p =>
-                    p.ProductDateCreated <= filter.ToDate.Value);
+                var toDate = DateTime.SpecifyKind(filter.ToDate.Value, DateTimeKind.Utc);
+
+                query = query.Where(p => p.ProductDateCreated <= toDate);
             }
 
             var totalProducts = await query.CountAsync();

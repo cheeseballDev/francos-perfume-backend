@@ -34,14 +34,16 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             if (filter.FromDate.HasValue)
             {
-                query = query.Where(d =>
-                    d.CreatedAt >= filter.FromDate.Value);
+                var fromDate = DateTime.SpecifyKind(filter.FromDate.Value, DateTimeKind.Utc);
+
+                query = query.Where(d => d.CreatedAt >= fromDate);
             }
 
             if (filter.ToDate.HasValue)
             {
-                query = query.Where(d =>
-                    d.CreatedAt <= filter.ToDate.Value);
+                var toDate = DateTime.SpecifyKind(filter.ToDate.Value, DateTimeKind.Utc);
+
+                query = query.Where(d => d.CreatedAt <= toDate);
             }
 
             if (!string.IsNullOrWhiteSpace(filter.FromBranch))
@@ -124,6 +126,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
         {
             var delivery = await dbContext.Deliveries
                 .Include(d => d.Request)
+                    .ThenInclude(r => r.RequestItems)
                 .Include(d => d.DeliveryItems)
                     .ThenInclude(i => i.Product)
                 .FirstOrDefaultAsync(d => d.DeliveryId == deliveryId);
@@ -154,7 +157,11 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                             ProductId = i.ProductId,
                             ProductName = i.Product != null ? i.Product.ProductName : "Unknown",
                             Quantity = i.Quantity,
-                            Status = i.Status
+                            Status = i.Status,
+                            RequestItemId = delivery.Request?.RequestItems != null ? delivery.Request.RequestItems
+                                    .Where(ri => ri.ProductId == i.ProductId)
+                                    .Select(ri => ri.RequestItemId)
+                                    .FirstOrDefault() : 0
                         })
                         .ToList()
                     : new List<DeliveryItemDTO>()

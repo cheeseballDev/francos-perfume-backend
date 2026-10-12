@@ -91,13 +91,13 @@ namespace InventorySystemBackend.Services.RequestServices
                 {
                     FromBranchId = fromBranchId,
                     ToBranchId = toBranchId,
-                    RequestorEmployeeId = userId, // FIXED: Matches your model
+                    RequestorEmployeeId = userId,
                     RequestStatus = "PENDING",
                     RequestMessage = dto.RequestMessage,
                     RequestComment = null,
                     FromBranchName = fromBranch.BranchLocation,
                     ToBranchName = toBranch.BranchLocation,
-                    RequestDateSubmitted = DateTime.UtcNow // FIXED: Removed the 's' to match your model
+                    RequestDateSubmitted = DateTime.UtcNow
                 };
 
                 dbContext.Requests.Add(request);

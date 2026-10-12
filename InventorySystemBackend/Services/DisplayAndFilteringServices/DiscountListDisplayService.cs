@@ -28,12 +28,16 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             if (filter.FromDate.HasValue)
             {
-                query = query.Where(d => d.DiscountCreated >= filter.FromDate.Value);
+                var fromDate = DateTime.SpecifyKind(filter.FromDate.Value, DateTimeKind.Utc);
+
+                query = query.Where(d => d.DiscountCreated >= fromDate);
             }
 
             if (filter.ToDate.HasValue)
             {
-                query = query.Where(d => d.DiscountCreated <= filter.ToDate.Value);
+                var toDate = DateTime.SpecifyKind(filter.ToDate.Value, DateTimeKind.Utc);
+
+                query = query.Where(d => d.DiscountCreated <= toDate);
             }
 
             if (!string.IsNullOrEmpty(filter.DiscountStatus))

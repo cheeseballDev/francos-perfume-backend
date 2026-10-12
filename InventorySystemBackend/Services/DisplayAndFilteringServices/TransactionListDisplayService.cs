@@ -41,12 +41,14 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             if (filter.FromDate.HasValue)
             {
-                query = query.Where(i => i.SalesTimestamp >= filter.FromDate.Value);
+                var fromDate = DateTime.SpecifyKind(filter.FromDate.Value, DateTimeKind.Utc);
+                query = query.Where(so => so.SalesTimestamp >= fromDate);
             }
 
             if (filter.ToDate.HasValue)
             {
-                query = query.Where(i => i.SalesTimestamp <= filter.ToDate.Value);
+                var toDate = DateTime.SpecifyKind(filter.ToDate.Value, DateTimeKind.Utc);
+                query = query.Where(so => so.SalesTimestamp <= toDate);
             }
 
             if (filter.ProcessedBy.HasValue)
@@ -65,7 +67,8 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             var data = transactions.Select(i => new DisplayTransactionDTO
             {
-                SalesOrderId = i.SalesOrderDisplayId ?? "Unknown",
+                SalesOrderId = i.SalesOrderId,
+                SalesOrderDisplayId = i.SalesOrderDisplayId ?? "Unknown",
                 ProcessedBy = String.Concat(i.Employee.LastName, ", ", i.Employee.LastName) ?? "Unknown",
                 TransactionDate = i.SalesTimestamp,
                 Amount = i.TotalAmount,
@@ -116,8 +119,9 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             var data = new DisplayTransactionDTO
             {
-                SalesOrderId = transaction.SalesOrderDisplayId ?? "Unknown",
-                ProcessedBy = string.Concat(transaction.Employee.LastName, ", ", transaction.Employee.LastName) ?? "Unknown",
+                SalesOrderId = transaction.SalesOrderId,
+                SalesOrderDisplayId = transaction.SalesOrderDisplayId ?? "Unknown",
+                ProcessedBy = string.Concat(transaction.Employee.LastName, ", ", transaction.Employee.FirstName) ?? "Unknown",
                 TransactionDate = transaction.SalesTimestamp,
                 Amount = transaction.TotalAmount,
                 PaymentMethod = await dbContext.Payments
