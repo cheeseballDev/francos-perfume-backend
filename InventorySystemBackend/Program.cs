@@ -187,6 +187,7 @@ builder.Services.AddScoped<AuditLogExportService>();
 builder.Services.AddScoped<TransactionImportService>();
 builder.Services.AddScoped<KPISerivces>();
 builder.Services.AddScoped<BarcodeLabelService>();
+builder.Services.AddScoped<BarcodeListDisplayService>();
 builder.Services.AddAuthentication();
 builder.Services.AddAuthorization();
 var app = builder.Build();

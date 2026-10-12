@@ -1,6 +1,7 @@
 ﻿using InventorySystemBackend.Data;
 using InventorySystemBackend.DTOs;
 using InventorySystemBackend.DTOs.FilterDTOs;
+using InventorySystemBackend.DTOs.FilterDTOs.InventorySystemBackend.DTOs.FilterDTOs;
 using InventorySystemBackend.DTOs.ProductDTOs;
 using InventorySystemBackend.Models.Entities;
 using InventorySystemBackend.Services;
@@ -25,18 +26,21 @@ namespace InventorySystemBackend.Controllers
         private readonly ProductUpdatingService productUpdatingService;
         private readonly ProductListDisplayService productListDisplayService;
         private readonly BarcodeLabelService barcodeLabelService;
+        private readonly BarcodeListDisplayService barcodeListDisplayService;
 
         public ProductsController(DatabaseContext dbContext,
             ProductAddingService productAddingService,
             ProductUpdatingService productUpdatingService,
             ProductListDisplayService productListDisplayService,
-            BarcodeLabelService barcodeLabelService)
+            BarcodeLabelService barcodeLabelService,
+            BarcodeListDisplayService barcodeListDisplayService)
         {
             this.dbContext = dbContext;
             this.productAddingService = productAddingService;
             this.productUpdatingService = productUpdatingService;
             this.productListDisplayService = productListDisplayService;
             this.barcodeLabelService = barcodeLabelService;
+            this.barcodeListDisplayService = barcodeListDisplayService;
         }
 
         [AllowAnonymous]
@@ -96,7 +100,27 @@ namespace InventorySystemBackend.Controllers
         }
 
         [AllowAnonymous]
+        [HttpGet("barcodes")]
+        public async Task<IActionResult> ProductBarcodeDisplay([FromQuery] BarcodeFilterDTO filter)
+        {
+            var result = await barcodeListDisplayService.DisplayBarcodes(filter);
+            if (!result.Success)
+                return BadRequest(result.Message);
+            return Ok(result.Data);
+        }
+
+        [AllowAnonymous]
         [HttpGet("{id:int}/barcode")]
+        public async Task<IActionResult> ProductBarcodeDisplayById(int id)
+        {
+            var result = await barcodeListDisplayService.DisplayBarcodeById(id);
+            if (!result.Success)
+                return BadRequest(result.Message);
+            return Ok(result.Data);
+        }
+
+        [AllowAnonymous]
+        [HttpGet("{id:int}/barcode/download")]
         public async Task<IActionResult> GenerateBarcodeLabel(int id)
         {
             var claims = new ClaimsGetter(User);
@@ -122,7 +146,7 @@ namespace InventorySystemBackend.Controllers
         }
 
         [AllowAnonymous]
-        [HttpGet("barcodes")]
+        [HttpGet("barcodes/download")]
         public async Task<IActionResult> GenerateAllBarcodeLabels()
         {
             var products = await dbContext.Products
