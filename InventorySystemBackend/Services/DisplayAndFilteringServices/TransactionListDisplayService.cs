@@ -27,10 +27,10 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     .ThenInclude(i => i.Products)
                 .AsQueryable();
 
-            if (claims.Role.ToUpper() != "ADMIN" && claims.Role.ToUpper() != "OWNER")
-            {
-                query = query.Where(i => i.BranchId == Convert.ToInt32(claims.BranchId));
-            }
+                if (claims.Role.ToUpper() != "ADMIN" && claims.Role.ToUpper() != "OWNER")
+                {
+                    query = query.Where(i => i.BranchId == Convert.ToInt32(claims.BranchId));
+                }
 
             if (!string.IsNullOrEmpty(filter.Search))
             {
@@ -80,6 +80,10 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     .Where(p => p.SalesOrderId == i.SalesOrderId)
                     .Select(p => p.DiscountName)
                     .FirstOrDefault() ?? "N/A",
+                BranchLocation = dbContext.Branches
+                    .Where(b => b.BranchId == i.BranchId)
+                    .Select(b => b.BranchLocation)
+                    .FirstOrDefault() ?? "Unknown",
                 ProductList = i.Items.Select(item => new TransactionItemDTO
                 {
                     ProductName = item.Products?.ProductName ?? "Unknown",
@@ -128,6 +132,10 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     .Where(p => p.SalesOrderId == transaction.SalesOrderId)
                     .Select(p => p.PaymentMethod)
                     .FirstOrDefaultAsync() ?? "Unknown",
+                BranchLocation = dbContext.Branches
+                    .Where(b => b.BranchId == transaction.BranchId)
+                    .Select(b => b.BranchLocation)
+                    .FirstOrDefault() ?? "Unknown",
                 DiscountName = await dbContext.Payments
                     .Where(p => p.SalesOrderId == transaction.SalesOrderId)
                     .Select(p => p.DiscountName)
