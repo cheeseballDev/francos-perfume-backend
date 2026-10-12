@@ -8,10 +8,13 @@ namespace InventorySystemBackend.Services.DeliveryServices
     public class ReceiveDeliveryService
     {
         private readonly DatabaseContext dbContext;
+        private readonly NotificationService notificationService;
 
-        public ReceiveDeliveryService(DatabaseContext dbContext)
+
+        public ReceiveDeliveryService(DatabaseContext dbContext, NotificationService notificationService)
         {
             this.dbContext = dbContext;
+            this.notificationService = notificationService;
         }
 
         public async Task<ServiceResult> ReceiveDeliveryAsync(int deliveryId, ReceiveDeliveryDTO dto, ClaimsGetter claims)
@@ -95,7 +98,7 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 foreach (var item in dto.Items)
                 {
                     var requestItem = delivery.Request.RequestItems
-    .FirstOrDefault(r => r.ProductId == item.RequestItemId);
+                         .FirstOrDefault(r => r.ProductId == item.RequestItemId);
 
                     if (requestItem == null)
                     {
@@ -203,6 +206,14 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     LogModule = "Delivery",
                     LogTimestamp = DateTime.UtcNow
                 });
+
+                await notificationService.NotifyBranch(
+                    delivery.FromBranchId,
+                    "Delivery Received",
+                    $"Delivery {delivery.DeliveryDisplayId} has been received.",
+                    "DELIVERY",
+                    delivery.DeliveryId.ToString()
+                );
 
                 await dbContext.SaveChangesAsync();
                 await transaction.CommitAsync();

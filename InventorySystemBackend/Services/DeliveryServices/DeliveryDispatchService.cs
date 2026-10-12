@@ -8,13 +8,16 @@ namespace InventorySystemBackend.Services.DeliveryServices
     {
         private readonly DatabaseContext dbContext;
         private readonly DeliveryInventoryService inventoryService;
+        private readonly NotificationService notificationService;
 
         public DeliveryDispatchService(
             DatabaseContext dbContext,
-            DeliveryInventoryService inventoryService)
+            DeliveryInventoryService inventoryService,
+            NotificationService notificationService)
         {
             this.dbContext = dbContext;
             this.inventoryService = inventoryService;
+            this.notificationService = notificationService;
         }
 
         public async Task<ServiceResult> DispatchAsync(int deliveryId, ClaimsGetter claims)
@@ -152,6 +155,13 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     LogTimestamp = DateTime.UtcNow
                 });
 
+                await notificationService.NotifyBranch(
+                    delivery.ToBranchId,
+                    "Delivery In Transit",
+                    $"Delivery {delivery.DeliveryDisplayId} is on its way to your branch.",
+                    "DELIVERY",
+                    delivery.DeliveryId.ToString()
+                );
 
                 await dbContext.SaveChangesAsync();
                 await transaction.CommitAsync();

@@ -7,10 +7,12 @@ namespace InventorySystemBackend.Services.RequestServices
     public class CancelRequestService
     {
         private readonly DatabaseContext dbContext;
+        private readonly NotificationService notificationService;
 
-        public CancelRequestService(DatabaseContext dbContext)
+        public CancelRequestService(DatabaseContext dbContext, NotificationService notificationService)
         {
             this.dbContext = dbContext;
+            this.notificationService = notificationService;
         }
 
         public async Task<ServiceResult> CancelRequestAsync(int requestId, ClaimsGetter claims)
@@ -68,6 +70,14 @@ namespace InventorySystemBackend.Services.RequestServices
                     LogModule = "Request Management",
                     LogTimestamp = DateTime.UtcNow
                 });
+
+                await notificationService.NotifyBranch(
+                    request.FromBranchId,
+                    "Request Cancelled",
+                    $"Request {request.RequestDisplayId} has been cancelled.",
+                    "REQUEST",
+                    request.RequestId.ToString()
+                );
 
                 await dbContext.SaveChangesAsync();
                 await transaction.CommitAsync();

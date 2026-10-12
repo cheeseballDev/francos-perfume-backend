@@ -3,6 +3,7 @@ using InventorySystemBackend.DTOs.RequestDTOs;
 using InventorySystemBackend.Models.Entities;
 using InventorySystemBackend.Services.DeliveryServices;
 using Microsoft.EntityFrameworkCore;
+using Org.BouncyCastle.Asn1.Ocsp;
 
 namespace InventorySystemBackend.Services.RequestServices
 {
@@ -10,13 +11,16 @@ namespace InventorySystemBackend.Services.RequestServices
     {
         private readonly DatabaseContext dbContext;
         private readonly CreateFromRequestService createFromRequestService;
+        private readonly NotificationService notificationService;   
 
         public RequestApprovalService(
             DatabaseContext dbContext,
-            CreateFromRequestService createFromRequestService)
+            CreateFromRequestService createFromRequestService,
+            NotificationService notificationService)
         {
             this.dbContext = dbContext;
             this.createFromRequestService = createFromRequestService;
+            this.notificationService = notificationService;
         }
 
         private void AdvanceRequestStatus(Requests request)
@@ -162,10 +166,66 @@ namespace InventorySystemBackend.Services.RequestServices
 
                 if (nextApproval != null)
                 {
+                    var ownerId = await dbContext.EmployeeProfiles
+                        .Where(e => e.EmployeeAuths.EmployeeRole == "OWNER")
+                        .Select(e => e.EmployeeId)
+                        .FirstOrDefaultAsync();
+
+                    var ownerBranchId = await dbContext.EmployeeProfiles
+                        .Where(e => e.EmployeeAuths.EmployeeRole == "OWNER")
+                        .Select(e => e.BranchId)
+                        .FirstOrDefaultAsync();
+
+
+                    switch (nextApproval.Stage)
+                    {
+                        case "SOURCE BRANCH MANAGER":
+                            await notificationService.NotifyBranch(
+                                request.FromBranchId,
+                                "Request Approval Required",
+                                $"Request {request.RequestDisplayId} needs source branch manager approval.",
+                                "REQUEST",
+                                request.RequestId.ToString()
+                            );
+                            break;
+
+                        case "DESTINATION BRANCH MANAGER":
+                            await notificationService.NotifyBranch(
+                                request.ToBranchId,
+                                "Request Approval Required",
+                                $"Request {request.RequestDisplayId} needs destination branch manager approval.",
+                                "REQUEST",
+                                request.RequestId.ToString()
+                            );
+                            break;
+
+                        case "OWNER":
+                            await notificationService.NotifyEmployee(
+                                ownerId,
+                                ownerBranchId,
+                                "Request Approval Required",
+                                $"Request {request.RequestDisplayId} needs owner approval.",
+                                "REQUEST",
+                                request.RequestId.ToString()
+                            );
+                            break;
+
+
+                    }
                     AdvanceRequestStatus(request);
                 }
+
                 else
                 {
+                    await notificationService.NotifyEmployee(
+                        request.RequestorEmployeeId,
+                        request.ToBranchId,
+                        "Request Approved",
+                        $"Request {request.RequestDisplayId} has been approved and is awaiting dispatch.",
+                        "REQUEST",
+                        request.RequestId.ToString()
+                    );
+
                     await dbContext.SaveChangesAsync();
 
                     var existingDelivery = await dbContext.Deliveries

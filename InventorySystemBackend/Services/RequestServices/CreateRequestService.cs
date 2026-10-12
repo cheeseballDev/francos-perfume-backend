@@ -8,10 +8,12 @@ namespace InventorySystemBackend.Services.RequestServices
     public class CreateRequestService
     {
         private readonly DatabaseContext dbContext;
+        private readonly NotificationService notificationService;
 
-        public CreateRequestService(DatabaseContext dbContext)
+        public CreateRequestService(DatabaseContext dbContext, NotificationService notificationService)
         {
             this.dbContext = dbContext;
+            this.notificationService = notificationService;
         }
 
         public async Task<ServiceResult> CreateRequestAsync(
@@ -201,6 +203,14 @@ namespace InventorySystemBackend.Services.RequestServices
                     LogModule = "Request Management",
                     LogTimestamp = DateTime.UtcNow
                 });
+
+                await notificationService.NotifyBranch(
+                    fromBranchId,
+                    "New Transfer Request",
+                    $"Transfer request {request.RequestDisplayId} requires source branch approval.",
+                    "REQUEST",
+                    request.RequestId.ToString()
+                );
 
 
                 await dbContext.SaveChangesAsync();

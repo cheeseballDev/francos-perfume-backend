@@ -188,8 +188,10 @@ builder.Services.AddScoped<TransactionImportService>();
 builder.Services.AddScoped<KPISerivces>();
 builder.Services.AddScoped<BarcodeLabelService>();
 builder.Services.AddScoped<BarcodeListDisplayService>();
+builder.Services.AddScoped<NotificationService>();
 builder.Services.AddAuthentication();
 builder.Services.AddAuthorization();
+builder.Services.AddHostedService<LowStockCheckerService>();
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
