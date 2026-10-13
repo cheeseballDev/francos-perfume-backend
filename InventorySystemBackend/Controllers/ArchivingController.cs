@@ -103,7 +103,7 @@ namespace InventorySystemBackend.Controllers
             var result = await archiveDisplayService.DisplayArchiveAccountDetails(id);
             if (!result.Success)
                 return BadRequest(new { message = result.Message });
-            return Ok(new { message = result.Message });
+            return Ok(result.Data);
         }
 
         [HttpGet("product/{id:int}")]
@@ -112,7 +112,7 @@ namespace InventorySystemBackend.Controllers
             var result = await archiveDisplayService.DisplayArchiveProductDetails(id);
             if (!result.Success)
                 return BadRequest(new { message = result.Message });
-            return Ok(new { message = result.Message });
+            return Ok(result.Data);
         }
 
         [AllowAnonymous]
