@@ -119,16 +119,22 @@ namespace InventorySystemBackend.Services.ArchivingServices
                 if (archiver.Branch == null)
                     return ServiceResult.Fail("Restoring employee branch not found.");
 
+                var archivedAccount = await dbContext.ArchivedAccounts
+                    .FirstOrDefaultAsync(x => x.AccountArchiveId == id);
+
+                if (archivedAccount == null)
+                    return ServiceResult.Fail("Archived account record not found");
+
                 var profile = await dbContext.EmployeeProfiles
                     .Include(x => x.Branch)
-                    .FirstOrDefaultAsync(x => x.EmployeeId == id);
+                    .FirstOrDefaultAsync(x => x.EmployeeId == archivedAccount.EmployeeId);
 
                 if (profile == null)
                     return ServiceResult.Fail("Profile not found");
 
                 var auth = await dbContext.EmployeeAuths
                     .Include(x => x.Employee)
-                    .FirstOrDefaultAsync(x => x.EmployeeId == id);
+                    .FirstOrDefaultAsync(x => x.EmployeeId == archivedAccount.EmployeeId);
 
                 if (auth == null)
                     return ServiceResult.Fail("Auth record not found");
@@ -138,13 +144,7 @@ namespace InventorySystemBackend.Services.ArchivingServices
 
                 auth.AccountStatus = "ACTIVE";
 
-                var archivedAccount = await dbContext.ArchivedAccounts
-                    .FirstOrDefaultAsync(x => x.EmployeeId == id);
-
-                if (archivedAccount != null)
-                {
-                    dbContext.ArchivedAccounts.Remove(archivedAccount);
-                }
+                dbContext.ArchivedAccounts.Remove(archivedAccount);
 
                 var audit = new AuditLogs
                 {
