@@ -228,7 +228,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             var branches = await dbContext.Branches
                 .Select(b => b.BranchLocation)
-                .Where(location => location != null && location != "")
+                .Where(location => location != null && location != "" && location != "WAREHOUSE")
                 .Distinct()
                 .OrderBy(location => location)
                 .ToListAsync();
