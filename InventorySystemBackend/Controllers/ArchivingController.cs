@@ -72,6 +72,19 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
+        [HttpPatch("product/restore/{id:int}")]
+        public async Task<IActionResult> RestoreArchivedProduct(int id)
+        {
+            var claims = new ClaimsGetter(User);
+
+            var result = await productArchivingService.RestoreProduct(id, claims);
+
+            if (!result.Success)
+                return BadRequest(result.Message);
+
+            return Ok(result.Data);
+        }
+
         [HttpPatch("product/archive/{id:int}")]
         public async Task<IActionResult> ArchiveProduct(int id)
         {
