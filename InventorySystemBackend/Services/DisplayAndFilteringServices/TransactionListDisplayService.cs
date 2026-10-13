@@ -18,7 +18,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
         {
             this.dbContext = dbContext;
         }
-      
+
         public async Task<ServiceResult> DisplayTransactions(TransactionFilterDTO filter, ClaimsGetter claims)
         {
             var query = dbContext.SalesOrders
@@ -36,7 +36,26 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             {
                 query = query.Where(i =>
                     EF.Functions.ILike(i.SalesOrderDisplayId, $"%{filter.Search}%") ||
-                    EF.Functions.ILike(String.Concat(i.Employee.LastName, ", ", i.Employee.LastName), $"%{filter.Search}%"));
+                    EF.Functions.ILike(String.Concat(i.Employee.LastName, ", ", i.Employee.FirstName), $"%{filter.Search}%") ||
+                    EF.Functions.ILike(i.Items
+                        .Where(item => item.Products != null)
+                        .Select(item => item.Products.ProductName)
+                        .FirstOrDefault() ?? "", $"%{filter.Search}%") ||
+                    EF.Functions.ILike(dbContext.Payments
+                        .Where(p => p.SalesOrderId == i.SalesOrderId)
+                        .Select(p => p.PaymentMethod)
+                        .FirstOrDefault() ?? "", $"%{filter.Search}%") ||
+                    EF.Functions.ILike(dbContext.Discounts
+                        .Where(d => d.DiscountName == dbContext.Payments
+                            .Where(p => p.SalesOrderId == i.SalesOrderId)
+                            .Select(p => p.DiscountName)
+                            .FirstOrDefault())
+                        .Select(d => d.DiscountName)
+                        .FirstOrDefault() ?? "", $"%{filter.Search}%") ||
+                    EF.Functions.ILike(dbContext.Branches
+                        .Where(b => b.BranchId == i.BranchId)
+                        .Select(b => b.BranchLocation)
+                        .FirstOrDefault() ?? "", $"%{filter.Search}%"));
             }
 
             if (filter.FromDate.HasValue)
