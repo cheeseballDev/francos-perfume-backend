@@ -149,5 +149,51 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             return ServiceResult.Ok(data);
         }
+
+        public async Task<ServiceResult> TransactionFilters()
+        {
+            var products = await dbContext.Products
+                .Select(p => p.ProductName)
+                .Where(name => name != null && name != "")
+                .Distinct()
+                .OrderBy(name => name)
+                .ToListAsync();
+
+            var employees = await dbContext.EmployeeProfiles
+                .Select(e => string.Concat(e.LastName, ", ", e.FirstName))
+                .Distinct()
+                .OrderBy(name => name)
+                .ToListAsync();
+
+            var paymentMethods = await dbContext.Payments
+                .Select(p => p.PaymentMethod)
+                .Where(method => method != null && method != "")
+                .Distinct()
+                .OrderBy(method => method)
+                .ToListAsync();
+
+            var branches = await dbContext.Branches
+                .Select(b => b.BranchLocation)
+                .Where(location => location != null && location != "")
+                .Distinct()
+                .OrderBy(location => location)
+                .ToListAsync();
+
+            var discounts = await dbContext.Payments
+                .Select(p => p.DiscountName)
+                .Where(discount => discount != null && discount != "")
+                .Distinct()
+                .OrderBy(discount => discount)
+                .ToListAsync();
+
+            return ServiceResult.Ok(new
+            {
+                Products = products,
+                Employees = employees,
+                PaymentMethods = paymentMethods,
+                Branches = branches,
+                Discounts = discounts
+            });
+        }
     }
 }

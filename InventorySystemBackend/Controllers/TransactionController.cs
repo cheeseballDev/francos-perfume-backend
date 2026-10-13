@@ -86,5 +86,15 @@ namespace InventorySystemBackend.Controllers
 
             return Ok("Transactions imported successfully.");
         }
+
+        [AllowAnonymous]
+        [HttpGet("filters")]
+        public async Task<IActionResult> TransactionFilters()
+        {
+            var result = await transactionDisplayService.TransactionFilters();
+            if (!result.Success)
+                return BadRequest(result.Message);
+            return Ok(result.Data);
+        }
     }
 }
