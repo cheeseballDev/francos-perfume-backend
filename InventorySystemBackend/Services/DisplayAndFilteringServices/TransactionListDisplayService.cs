@@ -27,10 +27,10 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     .ThenInclude(i => i.Products)
                 .AsQueryable();
 
-                if (claims.Role.ToUpper() != "ADMIN" && claims.Role.ToUpper() != "OWNER")
-                {
-                    query = query.Where(i => i.BranchId == Convert.ToInt32(claims.BranchId));
-                }
+            if (claims.Role.ToUpper() != "ADMIN" && claims.Role.ToUpper() != "OWNER")
+            {
+                query = query.Where(i => i.BranchId == Convert.ToInt32(claims.BranchId));
+            }
 
             if (!string.IsNullOrEmpty(filter.Search))
             {
@@ -54,6 +54,41 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             if (filter.ProcessedBy.HasValue)
             {
                 query = query.Where(i => i.Employee.EmployeeId == filter.ProcessedBy.Value);
+            }
+
+            if(!string.IsNullOrEmpty(filter.Branch))
+            {
+                query = query.Where(i => dbContext.Branches
+                    .Where(b => b.BranchLocation == filter.Branch)
+                    .Select(b => b.BranchId)
+                    .Contains(i.BranchId));
+            }
+
+            if(!string.IsNullOrEmpty(filter.Product))
+            {
+                query = query.Where(i => i.Items
+                    .Any(item => item.Products != null && item.Products.ProductName == filter.Product));
+            }
+
+            if(!string.IsNullOrEmpty(filter.Employee))
+            {
+                query = query.Where(i => String.Concat(i.Employee.LastName, ", ", i.Employee.FirstName) == filter.Employee);
+            }
+
+            if(!string.IsNullOrEmpty(filter.Discount))
+            {
+                query = query.Where(i => dbContext.Payments
+                    .Where(p => p.SalesOrderId == i.SalesOrderId)
+                    .Select(p => p.DiscountName)
+                    .Contains(filter.Discount));
+            }
+
+            if(!string.IsNullOrEmpty(filter.PaymentMethod))
+            {
+                query = query.Where(i => dbContext.Payments
+                    .Where(p => p.SalesOrderId == i.SalesOrderId)
+                    .Select(p => p.PaymentMethod)
+                    .Contains(filter.PaymentMethod));
             }
 
             var totalTransactions = await query.CountAsync();

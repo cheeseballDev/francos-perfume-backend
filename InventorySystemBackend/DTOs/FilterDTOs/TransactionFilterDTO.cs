@@ -8,5 +8,10 @@
         public DateTime? FromDate { get; set; }
         public DateTime? ToDate { get; set; }
         public int? ProcessedBy { get; set; }
+        public string? Branch { get; set; }
+        public string? Product { get; set; }
+        public string? Employee { get; set; }
+        public string? Discount { get; set; }
+        public string? PaymentMethod { get; set; }
     }
 }
