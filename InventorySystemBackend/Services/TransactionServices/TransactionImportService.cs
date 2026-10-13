@@ -1,6 +1,5 @@
 ﻿using ClosedXML.Excel;
 using InventorySystemBackend.Data;
-using InventorySystemBackend.DTOs.TransactionDTOs;
 using InventorySystemBackend.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 using System.Text.RegularExpressions;
@@ -37,16 +36,41 @@ namespace InventorySystemBackend.Services.TransactionServices
                     if (worksheet.Cell(row, 1).IsEmpty()) continue;
 
                     string processedBy = worksheet.Cell(row, 2).GetString()?.Trim() ?? string.Empty;
-                    decimal amount = (decimal)worksheet.Cell(row, 3).GetDouble();
-                    string paymentMethod = worksheet.Cell(row, 4).GetString()?.Trim() ?? "CASH";
+                    decimal amount = 0;
+                    if (!worksheet.Cell(row, 3).IsEmpty())
+                    {
+                        try { amount = (decimal)worksheet.Cell(row, 3).GetDouble(); } catch { }
+                    }
+
+                    string paymentMethod = worksheet.Cell(row, 4).GetString()?.Trim();
+                    if (string.IsNullOrEmpty(paymentMethod)) paymentMethod = "CASH";
+
                     string discountName = worksheet.Cell(row, 5).GetString()?.Trim();
-                    if (string.Equals(discountName, "N/A", StringComparison.OrdinalIgnoreCase)) discountName = null;
+                    if (string.Equals(discountName, "N/A", StringComparison.OrdinalIgnoreCase) || string.IsNullOrEmpty(discountName))
+                        discountName = null;
 
                     string productListStr = worksheet.Cell(row, 6).GetString() ?? string.Empty;
-                    DateTime transactionDate = DateTime.SpecifyKind(worksheet.Cell(row, 7).GetDateTime(), DateTimeKind.Utc);
+
+                    DateTime transactionDate = DateTime.UtcNow;
+                    var dateCell = worksheet.Cell(row, 7);
+                    if (!dateCell.IsEmpty())
+                    {
+                        if (dateCell.TryGetValue<DateTime>(out var parsedDate))
+                        {
+                            transactionDate = DateTime.SpecifyKind(parsedDate, DateTimeKind.Utc);
+                        }
+                        else
+                        {
+                            string dateStr = dateCell.GetString();
+                            if (DateTime.TryParse(dateStr, out var parsedStrDate))
+                            {
+                                transactionDate = DateTime.SpecifyKind(parsedStrDate, DateTimeKind.Utc);
+                            }
+                        }
+                    }
 
                     int? employeeId = null;
-                    if (!string.IsNullOrEmpty(processedBy))
+                    if (!string.IsNullOrEmpty(processedBy) && processedBy != ",")
                     {
                         var parts = processedBy.Split(new[] { ',' }, 2);
                         if (parts.Length == 2)
