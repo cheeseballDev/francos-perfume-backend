@@ -18,7 +18,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
         public async Task<ServiceResult> DisplayBarcodes(BarcodeFilterDTO filter)
         {
             var query = dbContext.Products
-                .Where(p => p.ProductStatus == null || p.ProductStatus.ToLower() != "archived")
+                .Where(p => p.ProductStatus == null || p.ProductStatus.ToUpper() != "ARCHIVED")
                 .Where(p => !string.IsNullOrWhiteSpace(p.ProductBarcode))
                 .AsQueryable();
 
