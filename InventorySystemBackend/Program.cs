@@ -126,9 +126,11 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
+var port = Environment.GetEnvironmentVariable("PORT") ?? "5000";
+
 builder.WebHost.ConfigureKestrel(options =>
 {
-    options.ListenAnyIP(5000);
+    options.ListenAnyIP(int.Parse(port));
 });
 
 builder.Services.AddAuthorization(options =>
@@ -191,7 +193,10 @@ builder.Services.AddScoped<BarcodeListDisplayService>();
 builder.Services.AddScoped<NotificationService>();
 builder.Services.AddAuthentication();
 builder.Services.AddAuthorization();
+
 builder.Services.AddHostedService<LowStockCheckerService>();
+builder.Services.AddHostedService<OTPCleanupService>();
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -211,4 +216,4 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-app.Run("http://*:5000");
+app.Run($"http://*:{port}");
