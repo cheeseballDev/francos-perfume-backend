@@ -46,6 +46,7 @@ namespace InventorySystemBackend.Services.AuditLogServices
                     {
                         header.Cell().Text("Log Display ID").Bold().FontSize(8);
                         header.Cell().Text("Employee Display ID").Bold().FontSize(8);
+                        header.Cell().Text("Employee Name").Bold().FontSize(8);
                         header.Cell().Text("Branch Location").Bold().FontSize(8);
                         header.Cell().Text("Log Action").Bold().FontSize(8);
                         header.Cell().Text("Log Module").Bold().FontSize(8);
@@ -56,6 +57,7 @@ namespace InventorySystemBackend.Services.AuditLogServices
                     {
                         table.Cell().Text(t.LogDisplayId).FontSize(8);
                         table.Cell().Text(t.EmployeeDisplayId).FontSize(8);
+                        table.Cell().Text(t.EmployeeName).FontSize(8);
                         table.Cell().Text(t.BranchLocation).FontSize(8);
                         table.Cell().Text(t.LogAction).FontSize(8);
                         table.Cell().Text(t.LogModule).FontSize(8);

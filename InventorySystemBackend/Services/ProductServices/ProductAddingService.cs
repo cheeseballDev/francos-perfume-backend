@@ -76,6 +76,7 @@ namespace InventorySystemBackend.Services.ProductServices
                 var audit = new AuditLogs
                 {
                     EmployeeDisplayId = user,
+                    EmployeeName = claims.EmployeeName,
                     BranchLocation = userBranchLocation,
                     LogAction = $"Added product ({products.ProductDisplayId})",
                     LogModule = "Product Management",

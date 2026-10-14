@@ -88,6 +88,7 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
                     EmployeeDisplayId = claims.EmployeeDisplayId,
+                    EmployeeName = claims.EmployeeName,
                     BranchLocation = claims.BranchLocation,
                     LogAction = $"Created Delivery ({delivery.DeliveryDisplayId})",
                     LogModule = "Delivery",

@@ -65,6 +65,7 @@ namespace InventorySystemBackend.Services.RequestServices
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
                     EmployeeDisplayId = claims.EmployeeDisplayId ?? string.Empty,
+                    EmployeeName = claims.EmployeeName ?? string.Empty,
                     BranchLocation = claims.BranchLocation ?? string.Empty,
                     LogAction = $"Cancelled request ({request.RequestId})",
                     LogModule = "Request Management",

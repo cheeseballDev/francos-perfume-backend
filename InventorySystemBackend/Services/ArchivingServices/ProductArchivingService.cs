@@ -41,8 +41,6 @@ namespace InventorySystemBackend.Services.ArchivingServices
                 if(productQty > 0)
                     return ServiceResult.Fail("Product cannot be archived because it has remaining stock");
 
-                var archivedBy = profile?.EmployeeDisplayId ?? "Jeffrey Epstein";
-
                 var archive = new ArchivedProducts
                 {
                     ProductId = product.ProductId,
@@ -51,7 +49,7 @@ namespace InventorySystemBackend.Services.ArchivingServices
                     ProductType = product.ProductType,
                     ProductGender = product.ProductGender,
                     ProductBarcode = product.ProductBarcode,
-                    ArchivedBy = archivedBy,
+                    ArchivedBy = $"{profile.FirstName} {profile.LastName}" ?? "Jeffrey Epstein",
                     DateArchived = DateTime.UtcNow
                 };
                 dbContext.ArchivedProducts.Add(archive);
@@ -61,6 +59,7 @@ namespace InventorySystemBackend.Services.ArchivingServices
                 var audit = new AuditLogs
                 {
                     EmployeeDisplayId = profile.EmployeeDisplayId,
+                    EmployeeName = claims.EmployeeName,
                     BranchLocation = profile.Branch.BranchLocation,
                     LogAction = $"Archived product ({product.ProductDisplayId})",
                     LogModule = "Product Management",
@@ -102,6 +101,7 @@ namespace InventorySystemBackend.Services.ArchivingServices
                 var audit = new AuditLogs
                 {
                     EmployeeDisplayId = profile.EmployeeDisplayId,
+                    EmployeeName = claims.EmployeeName,
                     BranchLocation = profile.Branch.BranchLocation,
                     LogAction = $"Restored product ({product.ProductDisplayId})",
                     LogModule = "Product Management",

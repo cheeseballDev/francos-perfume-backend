@@ -53,7 +53,6 @@ namespace InventorySystemBackend.Services.ArchivingServices
                     return ServiceResult.Fail("Employee branch not found.");
 
                 // congratulations, you found the egg of the easters
-                var archivedBy = archiver.EmployeeDisplayId ?? "Jeffrey Epstein";
 
                 var archive = new ArchivedAccounts
                 {
@@ -66,7 +65,7 @@ namespace InventorySystemBackend.Services.ArchivingServices
                     EmployeeRole = auth.EmployeeRole ?? null,
                     BranchId = branch.BranchId,
                     BranchLocation = branch.BranchLocation ?? "Unknown",
-                    ArchivedBy = archivedBy ?? "System",
+                    ArchivedBy = $"{archiver.FirstName} {archiver.LastName}" ?? "Jeffrey Epstein",
                     DateArchived = DateTime.UtcNow
                 };
                 dbContext.ArchivedAccounts.Add(archive);
@@ -76,6 +75,7 @@ namespace InventorySystemBackend.Services.ArchivingServices
                 var audit = new AuditLogs
                 {
                     EmployeeDisplayId = archiver.EmployeeDisplayId,
+                    EmployeeName = claims.EmployeeName,
                     BranchLocation = branch.BranchLocation,
                     LogAction = $"Archived account ({profile.EmployeeDisplayId})",
                     LogModule = "Employee Management",
@@ -149,6 +149,7 @@ namespace InventorySystemBackend.Services.ArchivingServices
                 var audit = new AuditLogs
                 {
                     EmployeeDisplayId = archiver.EmployeeDisplayId,
+                    EmployeeName = claims.EmployeeName,
                     BranchLocation = archiver.Branch.BranchLocation,
                     LogAction = $"Restored account ({profile.EmployeeDisplayId})",
                     LogModule = "Employee Management",

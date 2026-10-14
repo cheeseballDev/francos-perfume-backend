@@ -38,6 +38,7 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 var audit = new AuditLogs
                 {
                     EmployeeDisplayId = claims.EmployeeDisplayId,
+                    EmployeeName = claims.EmployeeName,
                     BranchLocation = claims.BranchLocation,
                     LogAction = $"Updated custom password for ({auth.Employee.EmployeeDisplayId})",
                     LogModule = "Employee Management",
@@ -85,6 +86,7 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 var audit = new AuditLogs
                 {
                     EmployeeDisplayId = user,
+                    EmployeeName = claims.EmployeeName,
                     BranchLocation = userBranch,
                     LogAction = $"Reset password for ({auth.Employee.EmployeeDisplayId})",
                     LogModule = "Employee Management",
@@ -144,6 +146,7 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 var audit = new AuditLogs
                 {
                     EmployeeDisplayId = user,
+                    EmployeeName = claims.EmployeeName,
                     BranchLocation = userBranch,
                     LogAction = logAction,
                     LogModule = "Employee Management",

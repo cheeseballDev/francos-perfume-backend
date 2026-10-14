@@ -61,6 +61,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     LogId = a.LogId,
                     LogDisplayId = a.LogDisplayId,
                     EmployeeDisplayId = a.EmployeeDisplayId,
+                    EmployeeName = a.EmployeeName,
                     BranchLocation = a.BranchLocation,
                     LogAction = a.LogAction,
                     LogModule = a.LogModule,
@@ -68,7 +69,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 })
                 .ToListAsync();
 
-            return ServiceResult.Ok(new
+            return ServiceResult.Ok(new 
             {
                 totalAuditLogs,
                 totalAuditPages,
@@ -87,6 +88,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     LogId = a.LogId,
                     LogDisplayId = a.LogDisplayId,
                     EmployeeDisplayId = a.EmployeeDisplayId,
+                    EmployeeName = a.EmployeeName,
                     BranchLocation = a.BranchLocation,
                     LogAction = a.LogAction,
                     LogModule = a.LogModule,

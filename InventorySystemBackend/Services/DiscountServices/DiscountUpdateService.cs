@@ -52,6 +52,7 @@ namespace InventorySystemBackend.Services.DiscountServices
                 var audit = new AuditLogs
                 {
                     EmployeeDisplayId = user,
+                    EmployeeName = claims.EmployeeName,
                     BranchLocation = userBranch,
                     LogAction = $"Updated discount details ({dto.DiscountName})",
                     LogModule = "Discount Management",
@@ -114,6 +115,7 @@ namespace InventorySystemBackend.Services.DiscountServices
                 var audit = new AuditLogs
                 {
                     EmployeeDisplayId = user,
+                    EmployeeName = claims.EmployeeName,
                     BranchLocation = userBranch,
                     LogAction = logAction,
                     LogModule = "Discount Management",
