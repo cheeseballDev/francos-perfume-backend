@@ -289,10 +289,15 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             List<RequestProductFilterDTO> products;
 
-            // Use the passed branchId if provided, otherwise default to user's branch
             var targetInventoryBranchId = selectedBranchId ?? branchId;
+            var targetBranchLocation = branches
+                .Where(b => b.BranchId == targetInventoryBranchId)
+                .Select(b => b.BranchLocation)
+                .FirstOrDefault();
 
-            if (string.Equals(claims.Role, "OWNER", StringComparison.OrdinalIgnoreCase) && selectedBranchId == null)
+            bool isWarehouse = string.Equals(targetBranchLocation, "WAREHOUSE", StringComparison.OrdinalIgnoreCase);
+
+            if (string.Equals(claims.Role, "OWNER", StringComparison.OrdinalIgnoreCase) && selectedBranchId == null || isWarehouse)
             {
                 products = await dbContext.Products
                     .AsNoTracking()
@@ -300,8 +305,9 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     {
                         ProductId = p.ProductId,
                         ProductName = p.ProductName,
+                        ProductQty = 0
                     })
-                    .ToListAsync();
+            .ToListAsync();
             }
             else
             {
@@ -310,16 +316,8 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     .Where(i => i.BranchId == targetInventoryBranchId)
                     .GroupJoin(
                         dbContext.InventoryBatchItems,
-                        i => new
-                        {
-                            i.Products.ProductId,
-                            i.BranchId
-                        },
-                        ibi => new
-                        {
-                            ibi.ProductId,
-                            BranchId = ibi.InventoryBatch.BranchId
-                        },
+                        i => new { i.Products.ProductId, i.BranchId },
+                        ibi => new { ibi.ProductId, BranchId = ibi.InventoryBatch.BranchId },
                         (i, batchItems) => new RequestProductFilterDTO
                         {
                             ProductId = i.Products.ProductId,

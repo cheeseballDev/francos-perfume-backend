@@ -54,7 +54,7 @@ namespace InventorySystemBackend.Services.ProductServices
                     ProductGender = dto.ProductGender,
                     ProductBarcode = barcodeToUse,
                     ProductDateCreated = DateTime.UtcNow,
-                    ProductStatus = "active",
+                    ProductStatus = "ACTIVE",
                     ProductDescription = dto.ProductDescription,
                     ProductPrice = dto.ProductPrice,
                     ProductImageUrl = dto.ProductImageUrl
@@ -62,15 +62,7 @@ namespace InventorySystemBackend.Services.ProductServices
 
                 dbContext.Products.Add(products);
                 await dbContext.SaveChangesAsync();
-
-                //pending for removal
-                var addInventory = new Inventory
-                {
-                    ProductId = products.ProductId,
-                    BranchId = int.Parse(userBranch),
-                };
                
-                dbContext.Inventories.Add(addInventory);
                 await dbContext.SaveChangesAsync();
 
                 var audit = new AuditLogs
