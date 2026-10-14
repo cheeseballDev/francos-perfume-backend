@@ -292,7 +292,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             // Use the passed branchId if provided, otherwise default to user's branch
             var targetInventoryBranchId = selectedBranchId ?? branchId;
 
-            if (claims.Role == "OWNER" && selectedBranchId == null)
+            if (string.Equals(claims.Role, "OWNER", StringComparison.OrdinalIgnoreCase) && selectedBranchId == null)
             {
                 products = await dbContext.Products
                     .AsNoTracking()
