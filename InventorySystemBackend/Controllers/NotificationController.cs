@@ -20,6 +20,7 @@ namespace InventorySystemBackend.Controllers
             this.notificationService = notificationService;
         }
 
+        [AllowAnonymous]
         [HttpGet("")]
         public async Task<IActionResult> GetNotifications()
         {
@@ -48,6 +49,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(new { notifications, unreadCount });
         }
 
+        [AllowAnonymous]
         [HttpPatch("{id:int}/read")]
         public async Task<IActionResult> MarkAsRead(int id)
         {
@@ -66,6 +68,7 @@ namespace InventorySystemBackend.Controllers
             return Ok();
         }
 
+        [AllowAnonymous]
         [HttpPatch("read-all")]
         public async Task<IActionResult> MarkAllAsRead()
         {
