@@ -19,5 +19,7 @@ namespace InventorySystemBackend.Models.Entities
 
         [ForeignKey("EmployeeId")]
         public virtual AccountProfiles Employee { get; set; }
+        [ForeignKey("BranchId")]
+        public virtual Branches Branch { get; set; }
     }
 }
