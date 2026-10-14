@@ -49,5 +49,48 @@ namespace InventorySystemBackend.Controllers
                 return NotFound(new { message = result.Message });
             return Ok(result.Data);
         }
+
+        [HttpGet("pendingApprovals")]
+        public async Task<IActionResult> GetPendingApprovalsKPI()
+        {
+            var claims = new ClaimsGetter(User);
+            var result = await kpiServices.GetPendingApprovalsKPI(claims);
+
+            if (!result.Success)
+                return NotFound(new { message = result.Message });
+            return Ok(result.Data);
+        }
+
+        [HttpGet("totalRevenue")]
+        public async Task<IActionResult> GetTotalRevenueKPI()
+        {
+            var claims = new ClaimsGetter(User);
+            var result = await kpiServices.GetTotalRevenueKPI(claims);
+
+            if (!result.Success)
+                return NotFound(new { message = result.Message });
+            return Ok(result.Data);
+        }
+
+        [HttpGet("totalTransactions")]
+        public async Task<IActionResult> GetTotalTransactionsKPI()
+        {
+            var claims = new ClaimsGetter(User);
+            var result = await kpiServices.GetTotalTransactionsKPI(claims);
+
+            if (!result.Success)
+                return NotFound(new { message = result.Message });
+            return Ok(result.Data);
+        }
+
+        [HttpGet("inventoryStockCount")]
+        public async Task<IActionResult> GetInventoryStockCountKPI()
+        {
+            var claims = new ClaimsGetter(User);
+            var result = await kpiServices.GetInventoryStockCountKPI(claims);
+            if (!result.Success)
+                return NotFound(new { message = result.Message });
+            return Ok(result.Data);
+        }
     }
 }
