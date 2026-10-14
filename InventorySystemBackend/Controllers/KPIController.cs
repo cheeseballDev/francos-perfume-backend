@@ -17,7 +17,7 @@ namespace InventorySystemBackend.Controllers
             this.kpiServices = kpiServices;
         }
 
-        [HttpGet("low-stock")]
+        [HttpGet("inventory/low-stock")]
         public async Task<IActionResult> GetLowStockKPI()
         {
             var claims = new ClaimsGetter(User);
@@ -28,7 +28,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpGet("request-approvals")]
+        [HttpGet("request/pending")]
         public async Task<IActionResult> GetRequestsInUserStageKPI()
         {
             var claims = new ClaimsGetter(User);
@@ -39,7 +39,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpGet("upcoming-deliveries")]
+        [HttpGet("delivery/upcoming")]
         public async Task<IActionResult> GetUpcomingDeliveriesKPI()
         {
             var claims = new ClaimsGetter(User);
@@ -50,7 +50,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpGet("pendingApprovals")]
+        [HttpGet("request/pending/approval")]
         public async Task<IActionResult> GetPendingApprovalsKPI()
         {
             var claims = new ClaimsGetter(User);
@@ -61,7 +61,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpGet("totalRevenue")]
+        [HttpGet("revenue/total")]
         public async Task<IActionResult> GetTotalRevenueKPI()
         {
             var claims = new ClaimsGetter(User);
@@ -72,7 +72,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpGet("totalTransactions")]
+        [HttpGet("transaction/total")]
         public async Task<IActionResult> GetTotalTransactionsKPI()
         {
             var claims = new ClaimsGetter(User);
@@ -83,7 +83,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpGet("inventoryStockCount")]
+        [HttpGet("inventory/stock-count")]
         public async Task<IActionResult> GetInventoryStockCountKPI()
         {
             var claims = new ClaimsGetter(User);
