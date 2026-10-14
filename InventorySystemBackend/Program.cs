@@ -36,7 +36,7 @@ builder.Services.AddHttpClient("GeminiService", client =>
 
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowAll", policy =>
+    options.AddPolicy("AllowAllOrigins", policy =>
     {
         policy.WithOrigins("http://localhost:5173")
               .AllowAnyMethod()
@@ -209,8 +209,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseRouting();
 
-app.UseCors("AllowAll");
-
+app.UseCors("AllowAllOrigins");
 app.UseAuthentication();
 app.UseAuthorization();
 
