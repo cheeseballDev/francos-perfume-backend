@@ -17,7 +17,7 @@ namespace InventorySystemBackend.Controllers
             this.kpiServices = kpiServices;
         }
 
-        [HttpGet("inventory/low_stock")]
+        [HttpGet("low-stock")]
         public async Task<IActionResult> GetLowStockKPI()
         {
             var claims = new ClaimsGetter(User);
@@ -28,7 +28,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpGet("requests")]
+        [HttpGet("request-approvals")]
         public async Task<IActionResult> GetRequestsInUserStageKPI()
         {
             var claims = new ClaimsGetter(User);
@@ -39,7 +39,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpGet("deliveries")]
+        [HttpGet("upcoming-deliveries")]
         public async Task<IActionResult> GetUpcomingDeliveriesKPI()
         {
             var claims = new ClaimsGetter(User);
