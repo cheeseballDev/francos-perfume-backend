@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace InventorySystemBackend.Models.Entities
 {
+    [Table("notifications")]
     public class Notifications
     {
         [Key]
