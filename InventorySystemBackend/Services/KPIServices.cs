@@ -4,11 +4,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace InventorySystemBackend.Services
 {
-    public class KPISerivces
+    public class KPIServices
     {
         private readonly DatabaseContext dbContext;
 
-        public KPISerivces(DatabaseContext dbContext)
+        public KPIServices(DatabaseContext dbContext)
         {
             this.dbContext = dbContext;
         }
@@ -24,18 +24,22 @@ namespace InventorySystemBackend.Services
                 query = query.Where(i => i.BranchId == branchId);
             }
 
-            var lowStockProducts = await query
-                .CountAsync(i =>
+            var lowStockProductsList = await query
+                .Where(i =>
                     (dbContext.InventoryBatchItems
                         .Where(b =>
                             b.ProductId == i.ProductId &&
                             b.InventoryBatch.BranchId == i.BranchId)
                         .Sum(b => (int?)b.Quantity) ?? 0) < 4
-                );
+                )
+                .ToListAsync();
+
+            var lowStockProductCount = lowStockProductsList.Count;
 
             return ServiceResult.Ok(new
             {
-                lowStockProducts
+                lowStockProductsList,
+                lowStockProductCount
             });
         }
 
@@ -83,11 +87,13 @@ namespace InventorySystemBackend.Services
                 query = query.Where(d => d.FromBranchId == userBranchId || d.ToBranchId == userBranchId);
             }
 
-            var upcomingDeliveries = await query.CountAsync();
+            var upcomingDeliveriesList = await query.ToListAsync();
+            var upcomingDeliveriesCount = upcomingDeliveriesList.Count;
 
             return ServiceResult.Ok(new
             {
-                upcomingDeliveries
+                upcomingDeliveriesList,
+                upcomingDeliveriesCount
             });
         }
 
@@ -96,14 +102,19 @@ namespace InventorySystemBackend.Services
             var userId = int.Parse(claims.EmployeeId);
             var userRole = claims.Role.ToUpper();
             var userBranchId = int.Parse(claims.BranchId);
-            var pendingApprovals = await dbContext.RequestApprovals
+
+            var pendingApprovalsList = await dbContext.RequestApprovals
                 .Where(a => a.Status == "PENDING" && ((a.Stage == "OWNER" && userRole == "OWNER") ||
                     (a.Stage == "SOURCE BRANCH MANAGER" && userRole == "MANAGER" && userBranchId == a.Request.FromBranchId) ||
                     (a.Stage == "DESTINATION BRANCH MANAGER" && userRole == "MANAGER" && userBranchId == a.Request.ToBranchId)))
-                .CountAsync();
+                    .ToListAsync();
+
+            var pendingApprovalsCount = pendingApprovalsList.Count;
+
             return ServiceResult.Ok(new
             {
-                pendingApprovals
+                pendingApprovalsList,
+                pendingApprovalsCount
             });
         }
 
@@ -139,11 +150,13 @@ namespace InventorySystemBackend.Services
                 query = query.Where(s => s.BranchId == userBranchId);
             }
 
-            var totalTransactions = await query.CountAsync();
+            var totalTransactionsList = await query.ToListAsync();
+            var totalTransactionsCount = totalTransactionsList.Count;
 
             return ServiceResult.Ok(new
             {
-                totalTransactions
+                totalTransactionsList,
+                totalTransactionsCount
             });
         }
 

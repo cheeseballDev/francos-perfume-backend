@@ -9,9 +9,9 @@ namespace InventorySystemBackend.Controllers
     public class KPIController : ControllerBase
     {
         private readonly DatabaseContext dbContext;
-        private readonly KPISerivces kpiServices;
+        private readonly KPIServices kpiServices;
 
-        public KPIController(DatabaseContext dbContext, KPISerivces kpiServices)
+        public KPIController(DatabaseContext dbContext, KPIServices kpiServices)
         {
             this.dbContext = dbContext;
             this.kpiServices = kpiServices;
