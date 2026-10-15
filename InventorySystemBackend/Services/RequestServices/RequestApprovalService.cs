@@ -188,6 +188,17 @@ namespace InventorySystemBackend.Services.RequestServices
                                 "REQUEST",
                                 request.RequestId.ToString()
                             );
+                            if(request.FromBranchId == ownerBranchId)
+                            {
+                                await notificationService.NotifyEmployee(
+                                    ownerId,
+                                    ownerBranchId,
+                                    "Request Approval Required",
+                                    $"Request {request.RequestDisplayId} needs source branch manager approval.",
+                                    "REQUEST",
+                                    request.RequestId.ToString()
+                                );
+                            }
                             break;
 
                         case "DESTINATION BRANCH MANAGER":
