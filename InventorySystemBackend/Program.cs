@@ -38,7 +38,7 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll", policy =>
     {
-        policy.WithOrigins("http://localhost:5173", "https://francos-perfume-frontend-production.up.railway.app/")
+        policy.WithOrigins("http://localhost:5173", "https://francos-perfume-frontend-production.up.railway.app")
               .AllowAnyMethod()
               .AllowAnyHeader()
               .AllowCredentials()
