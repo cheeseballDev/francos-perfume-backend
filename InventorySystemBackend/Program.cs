@@ -134,12 +134,14 @@ builder.WebHost.ConfigureKestrel(options =>
     options.ListenAnyIP(int.Parse(port));
 });
 
+/*
 builder.Services.AddAuthorization(options =>
 {
     options.FallbackPolicy = new AuthorizationPolicyBuilder()
         .RequireAuthenticatedUser()
         .Build();
 });
+*/
 
 builder.Services.AddScoped<AccountArchivingService>();
 builder.Services.AddScoped<ProductArchivingService>();
