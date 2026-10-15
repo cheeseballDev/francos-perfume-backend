@@ -20,6 +20,7 @@ namespace InventorySystemBackend.Models.Entities
         public string? Status { get; set; }
 
         public int? ApproverId { get; set; }
+        public string? ApproverName { get; set; }
         public string? Remarks { get; set; }
         public DateTime? ApprovedAt { get; set; }
         public int ApprovalOrder { get; set; }

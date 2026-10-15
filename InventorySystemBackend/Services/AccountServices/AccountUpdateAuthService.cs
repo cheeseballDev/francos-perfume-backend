@@ -32,6 +32,9 @@ namespace InventorySystemBackend.Services.EmployeeServices
 
                 var hasher = new PasswordHasher<object>();
                 var phUser = new object();
+                var verificationResult = hasher.VerifyHashedPassword(phUser, auth.PasswordHash, dto.OldPassword);
+                if (verificationResult == PasswordVerificationResult.Failed)
+                    return ServiceResult.Fail("Old password is incorrect");
                 auth.PasswordHash = hasher.HashPassword(phUser, dto.NewPassword);
                 auth.PasswordStatus = "active";
 

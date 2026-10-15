@@ -197,6 +197,7 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 currentStage.ApproverId = int.Parse(claims.EmployeeId);
                 currentStage.ApprovedAt = DateTime.UtcNow;
                 currentStage.Remarks = "Delivery received";
+                currentStage.ApproverName = claims.EmployeeName;
 
                 dbContext.AuditLogs.Add(new AuditLogs
                 {

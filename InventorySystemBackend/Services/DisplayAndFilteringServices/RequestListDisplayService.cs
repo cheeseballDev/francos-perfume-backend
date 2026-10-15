@@ -193,7 +193,8 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                         Status = a.Status,
                         Remarks = a.Remarks,
                         ApprovedAt = a.ApprovedAt,
-                        Approver = a.ApproverIdForeign?.EmployeeDisplayId,
+                        ApproverId = a.ApproverIdForeign?.EmployeeDisplayId,
+                        ApproverName = a.ApproverIdForeign != null ? (a.ApproverIdForeign.FirstName + " " + a.ApproverIdForeign.LastName ?? "Unknown") : "Unknown",
                         RequesterEmployeeId = (
                             from r in dbContext.RequestApprovals
                             join e in dbContext.EmployeeProfiles

@@ -152,6 +152,7 @@ namespace InventorySystemBackend.Services.RequestServices
                 currentApproval.ApproverId = userId;
                 currentApproval.ApprovedAt = DateTime.UtcNow;
                 currentApproval.Remarks = "Request approved";
+                currentApproval.ApproverName = claims.EmployeeName;
 
                 var requesterId = currentApproval.RequesterEmployeeId;
                 var fromBranchId = request.FromBranchId;
@@ -303,7 +304,8 @@ namespace InventorySystemBackend.Services.RequestServices
                                 RequesterEmployeeId = requesterId,
                                 FromBranchId = fromBranchId,
                                 ToBranchId = toBranchId,
-                                DeliveryId = deliveryData.DeliveryId
+                                DeliveryId = deliveryData.DeliveryId,
+                                ApproverName = null
                             });
 
                             request.RequestStatus = "PENDING DISPATCH";
@@ -396,6 +398,7 @@ namespace InventorySystemBackend.Services.RequestServices
                 currentApproval.ApproverId = userId;
                 currentApproval.ApprovedAt = DateTime.UtcNow;
                 currentApproval.Remarks = remarks;
+                currentApproval.ApproverName = claims.EmployeeName;
                 
                 foreach (var approval in request.RequestApprovals
                     .Where(a => a.Status == "PENDING"))

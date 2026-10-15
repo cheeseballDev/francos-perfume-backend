@@ -130,7 +130,8 @@ namespace InventorySystemBackend.Services.RequestServices
                     Status = "PENDING",
                     RequesterEmployeeId = userId,
                     FromBranchId = fromBranchId,
-                    ToBranchId = toBranchId
+                    ToBranchId = toBranchId,
+                    ApproverName = null
                 };
 
                 if (fromBranchId == ownerBranchId)
@@ -139,6 +140,7 @@ namespace InventorySystemBackend.Services.RequestServices
                     sourceApproval.ApproverId = creatorIsOwner ? userId : null;
                     sourceApproval.ApprovedAt = DateTime.UtcNow;
                     sourceApproval.Remarks = "Bypassed, source branch is the warehouse.";
+                    sourceApproval.ApproverName = creatorIsOwner ? claims.EmployeeName : null;
                 }
                 else if (creatorIsManager && fromBranchId == int.Parse(claims.BranchId))
                 {
@@ -146,6 +148,7 @@ namespace InventorySystemBackend.Services.RequestServices
                     sourceApproval.ApproverId = userId;
                     sourceApproval.ApprovedAt = DateTime.UtcNow;
                     sourceApproval.Remarks = "Bypassed, requester is the source branch manager.";
+                    sourceApproval.ApproverName = claims.EmployeeName;
                 }
 
                 approvals.Add(sourceApproval);
@@ -158,7 +161,8 @@ namespace InventorySystemBackend.Services.RequestServices
                     Status = "PENDING",
                     RequesterEmployeeId = userId,
                     FromBranchId = fromBranchId,
-                    ToBranchId = toBranchId
+                    ToBranchId = toBranchId,
+                    ApproverName = null
                 };
 
                 if (creatorIsManager && toBranchId == int.Parse(claims.BranchId))
@@ -166,8 +170,8 @@ namespace InventorySystemBackend.Services.RequestServices
                     destinationApproval.Status = "APPROVED";
                     destinationApproval.ApproverId = userId;
                     destinationApproval.ApprovedAt = DateTime.UtcNow;
-                    destinationApproval.Remarks =
-                        "Bypassed, requester is the destination branch manager.";
+                    destinationApproval.Remarks = "Bypassed, requester is the destination branch manager.";
+                    destinationApproval.ApproverName = claims.EmployeeName;
                 }
 
                 approvals.Add(destinationApproval);
@@ -180,7 +184,8 @@ namespace InventorySystemBackend.Services.RequestServices
                     Status = "PENDING",
                     RequesterEmployeeId = userId,
                     FromBranchId = fromBranchId,
-                    ToBranchId = toBranchId
+                    ToBranchId = toBranchId,
+                    ApproverName = null
                 };
 
                 if (creatorIsOwner)
@@ -189,6 +194,7 @@ namespace InventorySystemBackend.Services.RequestServices
                     ownerApproval.ApproverId = userId;
                     ownerApproval.ApprovedAt = DateTime.UtcNow;
                     ownerApproval.Remarks = "Bypassed, request created by owner.";
+                    ownerApproval.ApproverName = claims.EmployeeName;
                 }
 
                 approvals.Add(ownerApproval);

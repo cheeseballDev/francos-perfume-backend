@@ -129,6 +129,7 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 currentStage.ApproverId = Convert.ToInt32(claims.EmployeeId);
                 currentStage.ApprovedAt = DateTime.UtcNow;
                 currentStage.Remarks = "Delivery dispatched";
+                currentStage.ApproverName = claims.EmployeeName;
                 var requesterId = currentStage.RequesterEmployeeId;
                 var fromBranchId = request.FromBranchId;
                 var toBranchId = request.ToBranchId;
@@ -143,7 +144,8 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     RequesterEmployeeId = requesterId,
                     FromBranchId = fromBranchId,
                     ToBranchId = toBranchId,
-                    DeliveryId = delivery.DeliveryId
+                    DeliveryId = delivery.DeliveryId,
+                    ApproverName = claims.EmployeeName
                 });
 
                 dbContext.AuditLogs.Add(new AuditLogs

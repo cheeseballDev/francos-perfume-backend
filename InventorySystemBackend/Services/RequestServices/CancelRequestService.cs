@@ -60,6 +60,9 @@ namespace InventorySystemBackend.Services.RequestServices
                 {
                     approval.Status = "CANCELLED";
                     approval.Remarks = $"Request cancelled by {claims.EmployeeDisplayId}";
+                    approval.ApproverId = int.Parse(claims.EmployeeId);
+                    approval.ApprovedAt = DateTime.UtcNow;
+                    approval.ApproverName = claims.EmployeeName;
                 }
 
                 dbContext.AuditLogs.Add(new AuditLogs
