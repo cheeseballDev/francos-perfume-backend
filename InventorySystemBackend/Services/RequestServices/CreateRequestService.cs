@@ -140,6 +140,8 @@ namespace InventorySystemBackend.Services.RequestServices
                     sourceApproval.ApproverId = creatorIsOwner ? userId : null;
                     sourceApproval.ApprovedAt = DateTime.UtcNow;
                     sourceApproval.Remarks = "Bypassed, source branch is the warehouse.";
+                    sourceApproval.FromBranchId = fromBranchId;
+                    sourceApproval.ToBranchId = toBranchId;
                     sourceApproval.ApproverName = creatorIsOwner ? claims.EmployeeName : null;
                 }
                 else if (creatorIsManager && fromBranchId == int.Parse(claims.BranchId))
@@ -148,6 +150,8 @@ namespace InventorySystemBackend.Services.RequestServices
                     sourceApproval.ApproverId = userId;
                     sourceApproval.ApprovedAt = DateTime.UtcNow;
                     sourceApproval.Remarks = "Bypassed, requester is the source branch manager.";
+                    sourceApproval.FromBranchId = fromBranchId;
+                    sourceApproval.ToBranchId = toBranchId;
                     sourceApproval.ApproverName = claims.EmployeeName;
                 }
 
@@ -171,6 +175,8 @@ namespace InventorySystemBackend.Services.RequestServices
                     destinationApproval.ApproverId = userId;
                     destinationApproval.ApprovedAt = DateTime.UtcNow;
                     destinationApproval.Remarks = "Bypassed, requester is the destination branch manager.";
+                    destinationApproval.FromBranchId = fromBranchId;
+                    destinationApproval.ToBranchId = toBranchId;
                     destinationApproval.ApproverName = claims.EmployeeName;
                 }
 
@@ -194,6 +200,8 @@ namespace InventorySystemBackend.Services.RequestServices
                     ownerApproval.ApproverId = userId;
                     ownerApproval.ApprovedAt = DateTime.UtcNow;
                     ownerApproval.Remarks = "Bypassed, request created by owner.";
+                    ownerApproval.FromBranchId = fromBranchId;
+                    ownerApproval.ToBranchId = toBranchId;
                     ownerApproval.ApproverName = claims.EmployeeName;
                 }
 
