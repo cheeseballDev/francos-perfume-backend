@@ -13,8 +13,8 @@ namespace InventorySystemBackend.Models.Entities
         [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
         public string? RequestDisplayId { get; set; }
 
-        public int? FromBranchId { get; set; }
-        public int? ToBranchId { get; set; }
+        public int FromBranchId { get; set; }
+        public int ToBranchId { get; set; }
         public string? FromBranchName { get; set; }
         public string? ToBranchName { get; set; }
 
