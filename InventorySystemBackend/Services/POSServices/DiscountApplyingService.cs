@@ -27,7 +27,8 @@ namespace InventorySystemBackend.Services
 
             if(discount.DiscountType.ToUpper() == "PERCENTAGE")
             {
-                return (total * (1 - discount.DiscountPercent), null);
+                decimal totalDiscount = discount.DiscountPercent / 100;
+                return (Math.Max(0, total * (1 - totalDiscount)), null);
             }
             else if (discount.DiscountType.ToUpper() == "FIXED")
             {

@@ -73,10 +73,15 @@ public class POSService
 
             total = finalTotal;
 
-            if (posdto.AmountPaid < total)
+            if(posdto.PaymentMethod.ToUpper() == "CASH" && posdto.AmountPaid < total)
             {
                 await transaction.RollbackAsync();
                 return ServiceResult.Fail("Amount paid is less than total.");
+            }
+
+            if (posdto.PaymentMethod.ToUpper() == "GCASH")
+            {
+                posdto.AmountPaid = total;
             }
 
             order.TotalAmount = total;
