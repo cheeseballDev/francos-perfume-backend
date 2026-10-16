@@ -19,7 +19,7 @@ namespace InventorySystemBackend.Services
             var discount = await dbContext.Discounts
                 .FirstOrDefaultAsync(d => d.DiscountId == discountId);
 
-            if (discount == null || discount.DiscountStatus.ToUpper() == "INACTIVE")
+            if (discount.DiscountStatus.ToUpper() == "INACTIVE")
                 return (total, "Discount is inactive");
 
             if(discount.DiscountStatus.ToUpper() == "ARCHIVED")

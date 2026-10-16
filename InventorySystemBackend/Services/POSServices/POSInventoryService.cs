@@ -22,7 +22,6 @@ namespace InventorySystemBackend.Services
                 .Where(p => productIds.Contains(p.ProductId))
                 .ToDictionaryAsync(p => p.ProductId);
 
-            // This table tracks the overall branch stock, which we must deduct from
             var inventories = await dbContext.Inventories
                 .Where(i => productIds.Contains(i.ProductId) && i.BranchId == branchId)
                 .ToDictionaryAsync(i => i.ProductId);
