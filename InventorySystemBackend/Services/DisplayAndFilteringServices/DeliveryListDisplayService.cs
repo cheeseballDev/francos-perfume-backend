@@ -17,7 +17,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
         {
             var query = dbContext.Deliveries.AsQueryable();
 
-            if (claims.Role != "owner")
+            if (claims.Role != "OWNER")
             {
                 query = query.Where(d =>
                     d.FromBranchId == Convert.ToInt32(claims.BranchId) ||
