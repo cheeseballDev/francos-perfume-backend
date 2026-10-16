@@ -14,10 +14,13 @@ namespace InventorySystemBackend.Services
 
         public async Task<(decimal, string?)> ApplyDiscount(int? discountId, decimal total)
         {
-            if (discountId == null) return (total, null);
+            if (discountId == 0) return (total, null);
 
             var discount = await dbContext.Discounts
                 .FirstOrDefaultAsync(d => d.DiscountId == discountId);
+
+            if (discount == null)
+                return (total, "Discount not found");
 
             if (discount.DiscountStatus.ToUpper() == "INACTIVE")
                 return (total, "Discount is inactive");
