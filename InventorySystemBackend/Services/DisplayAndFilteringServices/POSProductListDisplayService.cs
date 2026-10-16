@@ -104,8 +104,8 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .ToListAsync();
             return ServiceResult.Ok(new
             {
-                ProductTypes = productTypes,
-                ProductGenders = productGenders
+                ProductType = productTypes,
+                ProductGender = productGenders
             });
         }
     }
