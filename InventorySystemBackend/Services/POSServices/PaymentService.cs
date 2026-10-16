@@ -19,6 +19,7 @@ namespace InventorySystemBackend.Services
             {
                 SalesOrderId = orderId,
                 PaymentMethod = dto.PaymentMethod,
+                ReferenceNumber = dto.ReferenceNumber,
                 AmountPaid = dto.AmountPaid,
                 ChangeAmount = dto.AmountPaid - total,
                 DiscountName = dto.DiscountId > 0 ? dbContext.Discounts.FirstOrDefault(d => d.DiscountId == dto.DiscountId)?.DiscountName : null,

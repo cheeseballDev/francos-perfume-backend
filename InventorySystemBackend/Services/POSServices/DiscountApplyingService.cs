@@ -12,27 +12,30 @@ namespace InventorySystemBackend.Services
             this.dbContext = dbContext;
         }
 
-        public async Task<decimal> ApplyDiscount(int? discountId, decimal total)
+        public async Task<(decimal, string?)> ApplyDiscount(int? discountId, decimal total)
         {
-            if (discountId == null) return total;
+            if (discountId == null) return (total, null);
 
             var discount = await dbContext.Discounts
                 .FirstOrDefaultAsync(d => d.DiscountId == discountId);
 
-            if (discount == null || discount.DiscountStatus.ToUpper() == "INACTIVE" || discount.DiscountStatus.ToUpper() == "ARCHIVED")
-                return total;
+            if (discount == null || discount.DiscountStatus.ToUpper() == "INACTIVE")
+                return (total, "Discount is inactive");
+
+            if(discount.DiscountStatus.ToUpper() == "ARCHIVED")
+                return (total, "Discount is archived");
 
             if(discount.DiscountType.ToUpper() == "PERCENTAGE")
             {
-                return total * (1 - discount.DiscountPercent);
+                return (total * (1 - discount.DiscountPercent), null);
             }
             else if (discount.DiscountType.ToUpper() == "FIXED")
             {
-                return Math.Max(0, total - discount.DiscountAmount);
+                return (Math.Max(0, total - discount.DiscountAmount), null);
             }
             else
             {
-                return total;
+                return (total, "Invalid discount type");
             }
         }
     }

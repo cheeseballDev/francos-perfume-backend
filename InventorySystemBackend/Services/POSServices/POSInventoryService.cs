@@ -57,7 +57,6 @@ namespace InventorySystemBackend.Services
                 if (totalBatchQty < item.Quantity)
                     return (0, new List<SalesOrderDetail>(), "Insufficient batch stock");
 
-                // Deduct from the specific batches (FIFO)
                 foreach (var batch in batchItems)
                 {
                     if (remainingQty <= 0)
@@ -76,8 +75,6 @@ namespace InventorySystemBackend.Services
                 }
 
               
-
-                // FIXED: Actually calculate the total price by multiplying unit price by quantity
                 total += (product.ProductPrice * item.Quantity);
 
                 details.Add(new SalesOrderDetail

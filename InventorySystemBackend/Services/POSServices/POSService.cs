@@ -57,12 +57,27 @@ public class POSService
                 await inventoryService.ProcessItems(posdto.Items, branchId, order.SalesOrderId);
 
             if (error != null)
+            {
+                await transaction.RollbackAsync();
                 return ServiceResult.Fail(error);
+            }
 
-            total = await discountService.ApplyDiscount(posdto.DiscountId, total);
+            var (finalTotal, discountError) = await discountService.ApplyDiscount(posdto.DiscountId, total);
+
+            if (discountError != null)
+            {
+                await transaction.RollbackAsync();
+                return ServiceResult.Fail(discountError);
+
+            }
+
+            total = finalTotal;
 
             if (posdto.AmountPaid < total)
+            {
+                await transaction.RollbackAsync();
                 return ServiceResult.Fail("Amount paid is less than total.");
+            }
 
             order.TotalAmount = total;
 
