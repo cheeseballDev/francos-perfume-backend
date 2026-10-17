@@ -43,6 +43,14 @@ namespace InventorySystemBackend.Services.ForecastingServices
             if (dto.BranchId <= 1)
                 throw new InvalidOperationException("This branch is not eligible for stock forecasting");
 
+            var targetDate = new DateTime(dto.Year, dto.Month, 1);
+            var currentMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+
+            if (targetDate < currentMonth)
+            {
+                throw new InvalidOperationException("Cannot generate a forecast for a date older than today.");
+            }
+
             var sales = await dbContext.SalesOrderDetails
                 .AsSplitQuery()
                 .Include(x => x.Sales)

@@ -47,6 +47,14 @@ namespace InventorySystemBackend.Services.ForecastingServices
             if (dto.BranchId <= 1)
                 throw new InvalidOperationException("This branch is not eligible for stock forecasting");
 
+            var targetDate = new DateTime(dto.Year, dto.Month, 1);
+            var currentMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+
+            if (targetDate < currentMonth)
+            {
+                throw new InvalidOperationException("Cannot generate a forecast for a date older than today.");
+            }
+
             var salesDetails = await dbContext.SalesOrderDetails
                 .AsSplitQuery()
                 .Include(x => x.Sales)
@@ -332,7 +340,7 @@ namespace InventorySystemBackend.Services.ForecastingServices
             var json = JsonSerializer.Serialize(requestBody);
             var content = new StringContent(json, Encoding.UTF8, "application/json");
             var httpClient = httpClientFactory.CreateClient("GeminiService");
-            var response = await httpClient.PostAsync("https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent", content);
+            var response = await httpClient.PostAsync("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent", content);
             var responseJson = await response.Content.ReadAsStringAsync();
 
             if (!response.IsSuccessStatusCode)
