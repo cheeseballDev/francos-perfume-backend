@@ -45,8 +45,6 @@ namespace InventorySystemBackend.Services.DiscountServices
                 decimal percentageValue = discountType == "PERCENTAGE" ? Math.Abs(dto.DiscountPercent) : 0;
                 decimal fixedValue = discountType == "FIXED" ? Math.Abs(dto.DiscountAmount) : 0;
 
-                decimal finalPercent = percentageValue > 1 ? percentageValue / 100m : percentageValue;
-
                 var discount = new Discounts
                 {
                     DiscountName = dto.DiscountName,
