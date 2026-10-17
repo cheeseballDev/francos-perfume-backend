@@ -21,7 +21,6 @@ namespace InventorySystemBackend.Controllers
             this.AI_API_ForecastingService = AI_API_ForecastingService;
         }
 
-        [AllowAnonymous]
         [HttpPost("stocks")]
         public async Task<IActionResult> ForecastStocks([FromBody] StockForecastRequestDTO dto)
         {
@@ -30,7 +29,6 @@ namespace InventorySystemBackend.Controllers
             return Ok(result);
         }
 
-        [AllowAnonymous]
         [HttpPost("revenue")]
         public async Task<IActionResult> ForecastRevenue([FromBody] RevenueForecastRequestDTO dto)
         {
@@ -38,7 +36,6 @@ namespace InventorySystemBackend.Controllers
             return Ok(result);
         }
 
-        [AllowAnonymous]
         [HttpPost("ai")]
         public async Task<IActionResult> ForecastStocksAI([FromBody] StockForecastRequestDTO dto)
         {
