@@ -15,6 +15,8 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
         public async Task<ServiceResult> DisplayDeliveries(DeliveryFilterDTO filter, ClaimsGetter claims, CancellationToken cancellationToken = default)
         {
+            var branchIdInt = 0;
+            int.TryParse(claims.BranchId, out branchIdInt);
             var query = dbContext.Deliveries.AsQueryable();
 
             if (claims.Role != "OWNER")
@@ -23,6 +25,17 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     d.FromBranchId == Convert.ToInt32(claims.BranchId) ||
                     d.ToBranchId == Convert.ToInt32(claims.BranchId));
             }
+
+            var pendingDispatchCount = await query.CountAsync(d => d.DeliveryStatus == "PENDING DISPATCH", cancellationToken);
+            var pendingDispatchInboundCount = await query.CountAsync(d => d.DeliveryStatus == "PENDING DISPATCH" && d.ToBranchId == branchIdInt, cancellationToken);
+            var pendingDispatchOutboundCount = await query.CountAsync(d => d.DeliveryStatus == "PENDING DISPATCH" && d.FromBranchId == branchIdInt, cancellationToken);
+            var outboundDeliveriesCount = await query.CountAsync(d => d.FromBranchId == branchIdInt, cancellationToken);
+            var incompleteOutboundDeliveriesCount = await query.CountAsync(d => d.FromBranchId == branchIdInt && d.DeliveryStatus != "COMPLETED" && d.DeliveryStatus != "CANCELLED", cancellationToken);
+            var inboundDeliveriesCount = await query.CountAsync(d => d.ToBranchId == branchIdInt, cancellationToken);
+            var incompleteInboundDeliveriesCount = await query.CountAsync(d => d.ToBranchId == branchIdInt && d.DeliveryStatus != "COMPLETED", cancellationToken);
+            var completedDeliveriesCount = await query.CountAsync(d => d.DeliveryStatus == "COMPLETED", cancellationToken);
+            var completedInboundDeliveriesCount = await query.CountAsync(d => d.ToBranchId == branchIdInt && d.DeliveryStatus == "COMPLETED", cancellationToken);
+            var completedOutboundDeliveriesCount = await query.CountAsync(d => d.FromBranchId == branchIdInt && d.DeliveryStatus == "COMPLETED", cancellationToken);
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
@@ -78,7 +91,6 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             var totalDeliveryPages = (int)Math.Ceiling(
                 totalDeliveries / (double)filter.PageSize);
 
-            var branchIdInt = 0;
             int.TryParse(claims.BranchId, out branchIdInt);
 
             var data = await query
@@ -114,6 +126,16 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             return ServiceResult.Ok(new
             {
+                pendingDispatchCount,
+                pendingDispatchInboundCount,
+                pendingDispatchOutboundCount,
+                outboundDeliveriesCount,
+                incompleteOutboundDeliveriesCount,
+                inboundDeliveriesCount,
+                incompleteInboundDeliveriesCount,
+                completedDeliveriesCount,
+                completedInboundDeliveriesCount,
+                completedOutboundDeliveriesCount,
                 totalDeliveries,
                 totalDeliveryPages,
                 filter.PageCount,
