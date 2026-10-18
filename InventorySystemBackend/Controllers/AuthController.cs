@@ -1,10 +1,12 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using InventorySystemBackend.Data;
+using InventorySystemBackend.DTOs.AuthDTOs;
+using InventorySystemBackend.Services;
+using InventorySystemBackend.Services.AuthServices;
+using InventorySystemBackend.Services.LoginServices;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using InventorySystemBackend.Data;
-using Microsoft.AspNetCore.Authorization;
-using InventorySystemBackend.Services.LoginServices;
-using InventorySystemBackend.DTOs.LoginDTOs;
 
 namespace InventorySystemBackend.Controllers
 {
@@ -14,11 +16,13 @@ namespace InventorySystemBackend.Controllers
     {
         private readonly LoginService loginService;
         private readonly OTPService otpService;
+        private readonly ForgotPasswordService forgotPasswordService;
 
-        public AuthController(LoginService loginService, OTPService otpService)
+        public AuthController(LoginService loginService, OTPService otpService, ForgotPasswordService forgotPasswordService)
         {
             this.loginService = loginService;
             this.otpService = otpService;
+            this.forgotPasswordService = forgotPasswordService;
         }
 
         [AllowAnonymous]
@@ -47,5 +51,40 @@ namespace InventorySystemBackend.Controllers
             return Ok(result);
         }
         */
+
+        [AllowAnonymous]
+        [HttpPost("send-forgot-password-otp")]
+        public async Task<IActionResult> SendOtp([FromBody] ForgotPasswordDTO dto)
+        {
+            var result = await forgotPasswordService.SendForgotPasswordOtpAsync(dto.Email);
+
+            if (!result.Success)
+                return BadRequest(result);
+
+            return Ok(result);
+        }
+
+        [AllowAnonymous]
+        [HttpPost("verify-forgot-password-otp")]
+        public async Task<IActionResult> VerifyOtp([FromBody] ForgotPasswordOTPDTO dto)
+        {
+            var resetToken = await otpService.VerifyOtpForPasswordResetAsync(dto);
+
+            if (string.IsNullOrEmpty(resetToken))
+                return Unauthorized(ServiceResult.Fail("Invalid or expired verification code."));
+
+            return Ok(new { token = resetToken, message = "OTP verified successfully." });
+        }
+
+        [AllowAnonymous]
+        [HttpPost("reset")]
+        public async Task<IActionResult> ResetPassword([FromBody] ChangePasswordDTO dto)
+        {
+            var result = await forgotPasswordService.ChangePassword(dto);
+            if (!result.Success)
+                return BadRequest(result);
+
+            return Ok(result);
+        }
     }
 }

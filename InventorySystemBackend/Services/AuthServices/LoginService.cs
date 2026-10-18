@@ -1,5 +1,5 @@
 ﻿using InventorySystemBackend.Data;
-using InventorySystemBackend.DTOs.LoginDTOs;
+using InventorySystemBackend.DTOs.AuthDTOs;
 using InventorySystemBackend.Models.Entities;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
@@ -83,6 +83,25 @@ namespace InventorySystemBackend.Services.LoginServices
                 await dbContext.SaveChangesAsync();
             }
 
+            /*
+            var otpCode = new Random().Next(100000, 999999).ToString();
+
+            var otpEntity = new OTP
+            {
+                EmployeeId = employee.EmployeeId,
+                OtpCode = otpCode,
+                Expiry = DateTime.UtcNow.AddMinutes(5),
+                CreatedAt = DateTime.UtcNow,
+                IsUsed = false
+            };
+
+            dbContext.OTP.Add(otpEntity);
+            await dbContext.SaveChangesAsync();
+
+            string fullName = $"{employee.FirstName} {employee.LastName}";
+            await emailService.SendOTPAsync(account.Email, fullName, otpCode);
+            */
+
             var token = jwtGenerationService.GenerateJWT(account, employee);
             return new LoginResponseModel
             {
@@ -92,6 +111,7 @@ namespace InventorySystemBackend.Services.LoginServices
                 Role = account.EmployeeRole,
                 BranchId = employee.BranchId,
                 BranchLocation = employee.Branch.BranchLocation,
+                //RequiresOtp = true,
                 RequiresPasswordChange = false,
             };
         }

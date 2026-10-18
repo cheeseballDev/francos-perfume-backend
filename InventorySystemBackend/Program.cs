@@ -21,6 +21,7 @@ using System.Text.Json;
 using System.Text;
 using InventorySystemBackend.Services.TransactionServices;
 using QuestPDF.Infrastructure;
+using InventorySystemBackend.Services.AuthServices;
 
 QuestPDF.Settings.License = LicenseType.Community;
 
@@ -180,6 +181,7 @@ builder.Services.AddScoped<RequestListDisplayService>();
 builder.Services.AddScoped<TransactionListDisplayService>();
 builder.Services.AddScoped<TransactionExportService>();
 builder.Services.AddScoped<LoginService>();
+builder.Services.AddScoped<ForgotPasswordService>();
 builder.Services.AddScoped<JWTGenerationService>();
 builder.Services.AddScoped<OTPService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
