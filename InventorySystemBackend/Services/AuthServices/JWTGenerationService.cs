@@ -40,7 +40,7 @@ namespace InventorySystemBackend.Services.LoginServices
                 issuer: configuration["JwtConfig:Issuer"],
                 audience: configuration["JwtConfig:Audience"],
                 claims: claims,
-                expires: DateTime.UtcNow.AddHours(2),
+                expires: DateTime.UtcNow.AddHours(24),
                 signingCredentials: creds);
 
             return new JwtSecurityTokenHandler()
