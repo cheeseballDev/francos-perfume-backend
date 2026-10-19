@@ -22,6 +22,10 @@ namespace InventorySystemBackend.Services.DiscountServices
             {
                 var user = claims.EmployeeDisplayId;
                 var userBranch = claims.BranchLocation;
+                var existingDiscount = await dbContext.Discounts.FirstOrDefaultAsync(d => d.DiscountName.ToLower() == dto.DiscountName.ToLower());
+
+                if (existingDiscount != null)
+                    return ServiceResult.Fail("A discount with the same name already exists.");
 
                 var existingDiscountName = await dbContext.Discounts.FirstOrDefaultAsync(d => d.DiscountName == dto.DiscountName);
                 if (existingDiscountName != null)
