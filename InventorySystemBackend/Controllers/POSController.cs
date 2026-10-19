@@ -62,7 +62,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpPost("scan")]
+        [HttpGet("scan")]
         public async Task<IActionResult> ScanBarcode([FromBody] BarcodeScanDTO dto)
         {
             var claims = new ClaimsGetter(User);
