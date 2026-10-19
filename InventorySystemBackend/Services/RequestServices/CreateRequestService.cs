@@ -136,7 +136,7 @@ namespace InventorySystemBackend.Services.RequestServices
 
                 if (fromBranchId == ownerBranchId)
                 {
-                    sourceApproval.Status = "APPROVED";
+                    sourceApproval.Status = "BYPASSED";
                     sourceApproval.ApproverId = creatorIsOwner ? userId : null;
                     sourceApproval.ApprovedAt = DateTime.UtcNow;
                     sourceApproval.Remarks = "Bypassed, source branch is the warehouse.";
@@ -146,7 +146,7 @@ namespace InventorySystemBackend.Services.RequestServices
                 }
                 else if (creatorIsManager && fromBranchId == int.Parse(claims.BranchId))
                 {
-                    sourceApproval.Status = "APPROVED";
+                    sourceApproval.Status = "BYPASSED";
                     sourceApproval.ApproverId = userId;
                     sourceApproval.ApprovedAt = DateTime.UtcNow;
                     sourceApproval.Remarks = "Bypassed, requester is the source branch manager.";
@@ -171,7 +171,7 @@ namespace InventorySystemBackend.Services.RequestServices
 
                 if (creatorIsManager && toBranchId == int.Parse(claims.BranchId))
                 {
-                    destinationApproval.Status = "APPROVED";
+                    destinationApproval.Status = "BYPASSED";
                     destinationApproval.ApproverId = userId;
                     destinationApproval.ApprovedAt = DateTime.UtcNow;
                     destinationApproval.Remarks = "Bypassed, requester is the destination branch manager.";
@@ -196,7 +196,7 @@ namespace InventorySystemBackend.Services.RequestServices
 
                 if (creatorIsOwner)
                 {
-                    ownerApproval.Status = "APPROVED";
+                    ownerApproval.Status = "BYPASSED";
                     ownerApproval.ApproverId = userId;
                     ownerApproval.ApprovedAt = DateTime.UtcNow;
                     ownerApproval.Remarks = "Bypassed, request created by owner.";

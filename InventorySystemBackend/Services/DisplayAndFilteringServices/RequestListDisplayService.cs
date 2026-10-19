@@ -186,6 +186,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     .ToList() ?? new List<DisplayRequestItemDetailsDTO>();
 
                 var approvalsList = request.RequestApprovals?
+                    .Where(a => a.Status != "BYPASSED")
                     .OrderBy(a => a.ApprovalOrder)
                     .Select(a => new DisplayRequestApprovalDetailsDTO
                     {

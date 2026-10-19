@@ -35,7 +35,7 @@ namespace InventorySystemBackend.Services.DeliveryServices
                         a.RequestId == requestId &&
                         a.Stage != "DISPATCH" &&
                         a.Stage != "TRANSIT")
-                    .AllAsync(a => a.Status == "APPROVED");
+                    .AllAsync(a => a.Status == "APPROVED" || a.Status == "BYPASSED");
 
                 if (!allApproved)
                     return ServiceResult.Fail("Request is not fully approved");

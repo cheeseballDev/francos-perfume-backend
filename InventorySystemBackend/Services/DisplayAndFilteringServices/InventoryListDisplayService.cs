@@ -29,27 +29,28 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 query = query.Where(i => i.BranchId == branchId);
             }
 
-            var displayInventory = await query.Select(i => new DisplayInventoryDTO
-            {
-                ProductId = i.ProductId,
-                BranchDisplayId = i.Branch.BranchDisplayId,
-                BranchName = i.Branch.BranchLocation,
-                ProductQuantity = dbContext.InventoryBatchItems
-                    .Where(b => b.ProductId == i.ProductId && b.InventoryBatch.BranchId == i.BranchId)
-                    .Sum(b => (int?)b.Quantity) ?? 0,
-                ProductBatchCount = dbContext.InventoryBatchItems
-                    .Where(b => b.ProductId == i.ProductId && b.InventoryBatch.BranchId == i.BranchId)
-                    .Count(),
-                ProductDisplayId = i.Products.ProductDisplayId,
-                ProductName = i.Products.ProductName,
-                ProductType = i.Products.ProductType,
-                ProductGender = i.Products.ProductGender,
-                ProductBarcode = i.Products.ProductBarcode,
-                ProductStatus = i.Products.ProductStatus,
-                ProductPrice = i.Products.ProductPrice,
-                ProductImageUrl = i.Products.ProductImageUrl,
-                ProductDateCreated = i.Products.ProductDateCreated
-            }).FirstOrDefaultAsync();
+            var displayInventory = await query.Where(i => dbContext.InventoryBatchItems.Any(b => b.ProductId == i.ProductId && b.InventoryBatch.BranchId == i.BranchId && b.Quantity > 0))
+                .Select(i => new DisplayInventoryDTO
+                {
+                    ProductId = i.ProductId,
+                    BranchDisplayId = i.Branch.BranchDisplayId,
+                    BranchName = i.Branch.BranchLocation,
+                    ProductQuantity = dbContext.InventoryBatchItems
+                        .Where(b => b.ProductId == i.ProductId && b.InventoryBatch.BranchId == i.BranchId)
+                        .Sum(b => (int?)b.Quantity) ?? 0,
+                    ProductBatchCount = dbContext.InventoryBatchItems
+                        .Where(b => b.ProductId == i.ProductId && b.InventoryBatch.BranchId == i.BranchId)
+                        .Count(),
+                    ProductDisplayId = i.Products.ProductDisplayId,
+                    ProductName = i.Products.ProductName,
+                    ProductType = i.Products.ProductType,
+                    ProductGender = i.Products.ProductGender,
+                    ProductBarcode = i.Products.ProductBarcode,
+                    ProductStatus = i.Products.ProductStatus,
+                    ProductPrice = i.Products.ProductPrice,
+                    ProductImageUrl = i.Products.ProductImageUrl,
+                    ProductDateCreated = i.Products.ProductDateCreated
+                }).FirstOrDefaultAsync();
 
             if (displayInventory == null)
                 return ServiceResult.Fail("Inventory not found");
