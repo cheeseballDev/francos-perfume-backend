@@ -33,7 +33,7 @@ namespace InventorySystemBackend.Services.InventoryServices
                 .OrderByDescending(b => b.CreatedAt)
                 .Select(b => new
                 {
-                    // currently not being used in frontend: batchitemid, productid, productname, branchlocation,
+                    // currently not being used in frontend: batchitemid, branchlocation,
                     b.BatchId,
                     b.InventoryBatch.BatchDisplayId,
                     b.BatchItemId,

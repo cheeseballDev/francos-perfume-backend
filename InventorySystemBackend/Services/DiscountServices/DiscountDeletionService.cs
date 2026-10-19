@@ -32,6 +32,8 @@ namespace InventorySystemBackend.Services.DiscountServices
                 var audit = new AuditLogs
                 {
                     EmployeeDisplayId = user,
+                    EmployeeName = claims.EmployeeName,
+                    BranchLocation = claims.BranchLocation,
                     LogAction = $"Deleted a discount ({discount.DiscountName})",
                     LogModule = "Discount Management",
                     LogTimestamp = DateTime.UtcNow

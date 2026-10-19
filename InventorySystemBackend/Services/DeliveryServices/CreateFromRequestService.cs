@@ -1,5 +1,6 @@
 ﻿using InventorySystemBackend.Data;
 using InventorySystemBackend.DTOs.DeliveryDTOs;
+using InventorySystemBackend.DTOs.RequestDTOs;
 using InventorySystemBackend.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -20,19 +21,25 @@ namespace InventorySystemBackend.Services.DeliveryServices
             {
                 var request = await dbContext.Requests
                     .Include(r => r.RequestItems)
+                    .Include(r => r.RequestApprovals)
                     .Include(r => r.FromBranch)
                     .Include(r => r.ToBranch)
                     .FirstOrDefaultAsync(r => r.RequestId == requestId);
+
 
                 if (request == null)
                     return ServiceResult.Fail("Request not found");
 
                 var allApproved = await dbContext.RequestApprovals
-                    .Where(a => a.RequestId == requestId)
+                    .Where(a =>
+                        a.RequestId == requestId &&
+                        a.Stage != "DISPATCH" &&
+                        a.Stage != "TRANSIT")
                     .AllAsync(a => a.Status == "APPROVED");
 
                 if (!allApproved)
                     return ServiceResult.Fail("Request is not fully approved");
+
 
                 var existingDelivery = await dbContext.Deliveries
                     .AnyAsync(d => d.RequestId == requestId);
@@ -41,10 +48,10 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     return ServiceResult.Fail("Delivery already exists for this request");
 
                 var deliveryItems = request.RequestItems
-                .Where(i =>
-                    i.ItemStatus != "REJECTED" &&
-                    i.ItemStatus != "CANCELLED" &&
-                    i.RequestedQty > 0)
+                    .Where(i =>
+                        i.ItemStatus != "REJECTED" &&
+                        i.ItemStatus != "CANCELLED" &&
+                        i.RequestedQty > 0)
                     .ToList();
 
                 if (!deliveryItems.Any())
@@ -55,8 +62,8 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     RequestId = request.RequestId,
                     FromBranchId = request.FromBranchId,
                     ToBranchId = request.ToBranchId,
-                    FromBranchForeign = request.FromBranch,
-                    ToBranchForeign = request.ToBranch,
+                    FromBranch = request.FromBranchName,
+                    ToBranch = request.ToBranchName,
                     RequestMessage = request.RequestMessage,
                     DeliveryStatus = "PENDING DISPATCH",
                     CreatedAt = DateTime.UtcNow
@@ -81,6 +88,7 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
                     EmployeeDisplayId = claims.EmployeeDisplayId,
+                    EmployeeName = claims.EmployeeName,
                     BranchLocation = claims.BranchLocation,
                     LogAction = $"Created Delivery ({delivery.DeliveryDisplayId})",
                     LogModule = "Delivery",
@@ -89,18 +97,14 @@ namespace InventorySystemBackend.Services.DeliveryServices
 
                 await dbContext.SaveChangesAsync();
 
-                return ServiceResult.Ok(new
+                return ServiceResult.Ok(new CreateDeliveryResultDTO
                 {
-                    delivery.DeliveryId,
-                    delivery.DeliveryDisplayId,
-                    delivery.DeliveryStatus
+                    DeliveryId = delivery.DeliveryId
                 });
             }
             catch (Exception ex)
             {
-                return ServiceResult.Fail(
-                    $"EXCEPTION: {ex}\n\nINNER: {ex.InnerException?.Message}"
-                );
+                return ServiceResult.Fail($"EXCEPTION: {ex}\n\nINNER: {ex.InnerException?.Message}");
             }
         }
     }

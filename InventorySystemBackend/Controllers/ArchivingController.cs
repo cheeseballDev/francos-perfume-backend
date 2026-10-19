@@ -72,6 +72,19 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
+        [HttpPatch("product/restore/{id:int}")]
+        public async Task<IActionResult> RestoreArchivedProduct(int id)
+        {
+            var claims = new ClaimsGetter(User);
+
+            var result = await productArchivingService.RestoreProduct(id, claims);
+
+            if (!result.Success)
+                return BadRequest(result.Message);
+
+            return Ok(result.Data);
+        }
+
         [HttpPatch("product/archive/{id:int}")]
         public async Task<IActionResult> ArchiveProduct(int id)
         {
@@ -90,7 +103,7 @@ namespace InventorySystemBackend.Controllers
             var result = await archiveDisplayService.DisplayArchiveAccountDetails(id);
             if (!result.Success)
                 return BadRequest(new { message = result.Message });
-            return Ok(new { message = result.Message });
+            return Ok(result.Data);
         }
 
         [HttpGet("product/{id:int}")]
@@ -99,7 +112,7 @@ namespace InventorySystemBackend.Controllers
             var result = await archiveDisplayService.DisplayArchiveProductDetails(id);
             if (!result.Success)
                 return BadRequest(new { message = result.Message });
-            return Ok(new { message = result.Message });
+            return Ok(result.Data);
         }
 
         [AllowAnonymous]

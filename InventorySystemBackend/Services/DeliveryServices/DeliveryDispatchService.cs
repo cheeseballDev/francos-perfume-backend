@@ -8,13 +8,16 @@ namespace InventorySystemBackend.Services.DeliveryServices
     {
         private readonly DatabaseContext dbContext;
         private readonly DeliveryInventoryService inventoryService;
+        private readonly NotificationService notificationService;
 
         public DeliveryDispatchService(
             DatabaseContext dbContext,
-            DeliveryInventoryService inventoryService)
+            DeliveryInventoryService inventoryService,
+            NotificationService notificationService)
         {
             this.dbContext = dbContext;
             this.inventoryService = inventoryService;
+            this.notificationService = notificationService;
         }
 
         public async Task<ServiceResult> DispatchAsync(int deliveryId, ClaimsGetter claims)
@@ -45,12 +48,21 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     return ServiceResult.Fail("Dispatch is only allowed by the delivery's source branch.");
 
                 var request = await dbContext.Requests
+                    .Include(r => r.RequestApprovals)
                     .FirstOrDefaultAsync(r => r.RequestId == delivery.RequestId);
 
+                if (request == null)
+                    return ServiceResult.Fail("Request not found.");
+
                 var currentStage = request.RequestApprovals
-                    .Where(a => a.Stage == "DISPATCH")
+                    .Where(a =>
+                        a.Stage == "DISPATCH" &&
+                        a.Status == "PENDING")
                     .OrderBy(a => a.ApprovalOrder)
                     .FirstOrDefault();
+
+                if (currentStage == null)
+                    return ServiceResult.Fail("No pending dispatch approval found.");
 
                 var ownerBranchId = 1;
 
@@ -114,9 +126,10 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 }
 
                 currentStage.Status = "DISPATCHED";
-                currentStage.ApproverId = Convert.ToInt32(claims.EmployeeDisplayId);
+                currentStage.ApproverId = Convert.ToInt32(claims.EmployeeId);
                 currentStage.ApprovedAt = DateTime.UtcNow;
                 currentStage.Remarks = "Delivery dispatched";
+                currentStage.ApproverName = claims.EmployeeName;
                 var requesterId = currentStage.RequesterEmployeeId;
                 var fromBranchId = request.FromBranchId;
                 var toBranchId = request.ToBranchId;
@@ -130,18 +143,28 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     Remarks = "Delivery dispatched, to be received",
                     RequesterEmployeeId = requesterId,
                     FromBranchId = fromBranchId,
-                    ToBranchId = toBranchId
+                    ToBranchId = toBranchId,
+                    DeliveryId = delivery.DeliveryId,
+                    ApproverName = claims.EmployeeName
                 });
 
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
                     EmployeeDisplayId = claims.EmployeeDisplayId,
+                    EmployeeName = claims.EmployeeName,
                     BranchLocation = claims.BranchLocation,
                     LogAction = $"Dispatched Delivery {delivery.DeliveryDisplayId}",
                     LogModule = "Delivery",
                     LogTimestamp = DateTime.UtcNow
                 });
 
+                await notificationService.NotifyBranch(
+                    delivery.ToBranchId,
+                    "Delivery In Transit",
+                    $"Delivery {delivery.DeliveryDisplayId} is on its way to your branch.",
+                    "DELIVERY",
+                    delivery.DeliveryId.ToString()
+                );
 
                 await dbContext.SaveChangesAsync();
                 await transaction.CommitAsync();
@@ -156,10 +179,7 @@ namespace InventorySystemBackend.Services.DeliveryServices
             catch (Exception ex)
             {
                 await transaction.RollbackAsync();
-
-                //return ServiceResult.Fail(ex.Message);
-                return ServiceResult.Fail(
-        $"MAIN: {ex.Message}\nINNER: {ex.InnerException?.Message}");
+                return ServiceResult.Fail(ex.Message);
             }
         }
     }

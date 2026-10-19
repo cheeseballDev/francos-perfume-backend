@@ -4,6 +4,7 @@ using InventorySystemBackend.DTOs.FilterDTOs;
 using InventorySystemBackend.DTOs.RequestDTOs;
 using InventorySystemBackend.Models.Entities;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 {
@@ -16,13 +17,14 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             this.dbContext = dbContext;
         }
 
-        public async Task<ServiceResult> DisplayRequests(RequestFilterDTO filter, ClaimsGetter claims)
+        public async Task<ServiceResult> DisplayRequests(RequestFilterDTO filter, ClaimsGetter claims, CancellationToken cancellationToken = default)
         {
             var query = dbContext.Requests
                 .Include(r => r.FromBranch)
                 .Include(r => r.ToBranch)
                 .Include(r => r.Employee)
                 .Include(r => r.RequestItems)
+                .Include(r => r.RequestApprovals)
                 .Where(r => r.RequestStatus != "CANCELLED")
                 .AsQueryable();
 
@@ -36,22 +38,24 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
                 query = query.Where(r =>
-                    EF.Functions.Like(r.RequestDisplayId, $"%{filter.Search}%") ||
-                    EF.Functions.Like(r.RequestStatus, $"%{filter.Search}%") ||
-                    r.RequestItems.Any(ri => EF.Functions.Like(ri.Product.ProductName, $"%{filter.Search}%") ||
-                    EF.Functions.Like(r.RequestMessage, $"%{filter.Search}%")));
+                    EF.Functions.ILike(r.RequestDisplayId, $"%{filter.Search}%") ||
+                    EF.Functions.ILike(r.RequestStatus, $"%{filter.Search}%") ||
+                    EF.Functions.ILike(r.RequestMessage, $"%{filter.Search}%") ||
+                    r.RequestItems.Any(ri => EF.Functions.ILike(ri.Product.ProductName, $"%{filter.Search}%")));
             }
 
             if (filter.FromDate.HasValue)
             {
-                query = query.Where(r =>
-                    r.RequestDateSubmitted >= filter.FromDate.Value);
+                var fromDate = DateTime.SpecifyKind(filter.FromDate.Value, DateTimeKind.Utc);
+
+                query = query.Where(r => r.RequestDateSubmitted >= fromDate);
             }
 
             if (filter.ToDate.HasValue)
             {
-                query = query.Where(r =>
-                    r.RequestDateSubmitted <= filter.ToDate.Value);
+                var toDate = DateTime.SpecifyKind(filter.ToDate.Value, DateTimeKind.Utc);
+
+                query = query.Where(r => r.RequestDateSubmitted <= toDate);
             }
 
             if (!string.IsNullOrWhiteSpace(filter.RequestStatus))
@@ -72,6 +76,35 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 }
             }
 
+            if (!string.IsNullOrWhiteSpace(filter.Status))
+            {
+                if (filter.Status.ToUpper() == "SOURCE BRANCH MANAGER")
+                {
+                    query = query.Where(r => r.RequestApprovals.Any(a => a.Status == "SOURCE BRANCH MANAGER"));
+                }
+                else if (filter.Status.ToUpper() == "DESTINATION BRANCH MANAGER")
+                {
+                    query = query.Where(r => r.RequestApprovals.Any(a => a.Status == "DESTINATION BRANCH MANAGER"));
+                }
+                else if (filter.Status.ToUpper() == "OWNER")
+                {
+                    query = query.Where(r => r.RequestApprovals.Any(a => a.Status == "OWNER"));
+                }
+                else if (filter.Status.ToUpper() == "DISPATCH")
+                {
+                    query = query.Where(r => r.RequestApprovals.Any(a => a.Status == "DISPATCH"));
+                }
+                else if (filter.Status.ToUpper() == "TRANSIT")
+                {
+                    query = query.Where(r => r.RequestApprovals.Any(a => a.Status == "TRANSIT"));
+                }
+            }
+
+            if (!string.IsNullOrEmpty(filter.Stage))
+            {
+                query = query.Where(r => r.RequestApprovals.Any(a => a.Stage == filter.Stage));
+            }
+
             var totalRequests = await query.CountAsync();
 
             var totalRequestPages = (int)Math.Ceiling(
@@ -85,11 +118,16 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 {
                     RequestId = r.RequestId,
                     RequestDisplayId = r.RequestDisplayId,
+                    DeliveryDisplayId = dbContext.Deliveries
+                        .Where(d => d.RequestId == r.RequestId)
+                        .Select(d => d.DeliveryDisplayId)
+                        .FirstOrDefault() ?? "N/A",
                     FromBranchId = r.FromBranchId,
                     ToBranchId = r.ToBranchId,
                     RequestedFrom = r.FromBranch != null ? (r.FromBranch.BranchLocation ?? "Unknown") : "Unknown",
                     DeliveredTo = r.ToBranch != null ? (r.ToBranch.BranchLocation ?? "Unknown") : "Unknown",
                     EmployeeDisplayId = r.Employee != null ? (r.Employee.EmployeeDisplayId ?? "Unknown") : "Unknown",
+                    EmployeeName = r.Employee != null ? (r.Employee.FirstName + " " + r.Employee.LastName ?? "Unknown") : "Unknown",
                     RequestStatus = r.RequestStatus ?? string.Empty,
                     RequestStage = (r.RequestApprovals != null && r.RequestApprovals.Any(a => a.Status == "PENDING"))
                         ? r.RequestApprovals
@@ -98,6 +136,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                             .Select(a => a.Stage)
                             .FirstOrDefault() ?? string.Empty
                         : "APPROVED",
+                    RequestDirection = (r.FromBranchId == Convert.ToInt32(claims.BranchId)) ? "OUTBOUND" : "INBOUND",
                     RequestMessage = r.RequestMessage,
                     RequestComment = r.RequestComment,
                     RequestDateSubmitted = r.RequestDateSubmitted,
@@ -115,7 +154,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             });
         }
 
-        public async Task<ServiceResult> RequestDetails(int id)
+        public async Task<ServiceResult> RequestDetails(int id, ClaimsGetter claims)
         {
             try
             {
@@ -154,7 +193,8 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                         Status = a.Status,
                         Remarks = a.Remarks,
                         ApprovedAt = a.ApprovedAt,
-                        Approver = a.ApproverIdForeign?.EmployeeDisplayId,
+                        ApproverId = a.ApproverIdForeign?.EmployeeDisplayId,
+                        ApproverName = a.ApproverIdForeign != null ? (a.ApproverIdForeign.FirstName + " " + a.ApproverIdForeign.LastName ?? "Unknown") : "Unknown",
                         RequesterEmployeeId = (
                             from r in dbContext.RequestApprovals
                             join e in dbContext.EmployeeProfiles
@@ -186,12 +226,18 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 {
                     RequestId = request.RequestId,
                     RequestDisplayId = request.RequestDisplayId,
+                    DeliveryDisplayId = dbContext.Deliveries
+                        .Where(d => d.RequestId == request.RequestId)
+                        .Select(d => d.DeliveryDisplayId)
+                        .FirstOrDefault() ?? "N/A",
                     FromBranchId = request.FromBranchId,
                     ToBranchId = request.ToBranchId,
                     RequestedFrom = request.FromBranch?.BranchLocation ?? "Unknown",
                     DeliveredTo = request.ToBranch?.BranchLocation ?? "Unknown",
                     EmployeeDisplayId = request.Employee?.EmployeeDisplayId ?? "Unknown",
+                    EmployeeName = request.Employee != null ? (request.Employee.FirstName + " " + request.Employee.LastName ?? "Unknown") : "Unknown",
                     RequestStatus = request.RequestStatus ?? string.Empty,
+                    RequestDirection = request.FromBranchId == Convert.ToInt32(claims.BranchId) ? "OUTBOUND" : "INBOUND",
                     RequestMessage = request.RequestMessage ?? string.Empty,
                     RequestComment = request.RequestComment ?? string.Empty,
                     RequestDateSubmitted = request.RequestDateSubmitted,
@@ -208,7 +254,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             }
         }
 
-        public async Task<ServiceResult> RequestFilters(ClaimsGetter claims)
+        public async Task<ServiceResult> RequestFilters(ClaimsGetter claims, int? selectedBranchId = null)
         {
             var requestStatus = await dbContext.Requests
                 .AsNoTracking()
@@ -227,9 +273,32 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .ToListAsync();
 
             var branchId = Convert.ToInt32(claims.BranchId);
+
+            var stages = await dbContext.RequestApprovals
+                .AsNoTracking()
+                .Where(a => a.FromBranchId == branchId || a.ToBranchId == branchId)
+                .Select(a => a.Stage)
+                .Distinct()
+                .ToListAsync();
+
+            var direction = await dbContext.Requests
+                .AsNoTracking()
+                .Where(r => r.FromBranchId == branchId || r.ToBranchId == branchId)
+                .Select(r => r.FromBranchId == branchId ? "OUTBOUND" : "INBOUND")
+                .Distinct()
+                .ToListAsync();
+
             List<RequestProductFilterDTO> products;
 
-            if (claims.Role == "OWNER")
+            var targetInventoryBranchId = selectedBranchId ?? branchId;
+            var targetBranchLocation = branches
+                .Where(b => b.BranchId == targetInventoryBranchId)
+                .Select(b => b.BranchLocation)
+                .FirstOrDefault();
+
+            bool isWarehouse = string.Equals(targetBranchLocation, "WAREHOUSE", StringComparison.OrdinalIgnoreCase);
+
+            if (string.Equals(claims.Role, "OWNER", StringComparison.OrdinalIgnoreCase) && selectedBranchId == null || isWarehouse)
             {
                 products = await dbContext.Products
                     .AsNoTracking()
@@ -237,26 +306,19 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     {
                         ProductId = p.ProductId,
                         ProductName = p.ProductName,
+                        ProductQty = 0
                     })
-                    .ToListAsync();
+            .ToListAsync();
             }
             else
             {
                 products = await dbContext.Inventories
                     .AsNoTracking()
-                    .Where(i => i.BranchId == branchId)
+                    .Where(i => i.BranchId == targetInventoryBranchId)
                     .GroupJoin(
                         dbContext.InventoryBatchItems,
-                        i => new
-                        {
-                            i.Products.ProductId,
-                            i.BranchId
-                        },
-                        ibi => new
-                        {
-                            ibi.ProductId,
-                            ibi.InventoryBatch.BranchId
-                        },
+                        i => new { i.Products.ProductId, i.BranchId },
+                        ibi => new { ibi.ProductId, BranchId = ibi.InventoryBatch.BranchId },
                         (i, batchItems) => new RequestProductFilterDTO
                         {
                             ProductId = i.Products.ProductId,
@@ -271,6 +333,8 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             {
                 requestStatus,
                 branches,
+                direction,
+                stages,
                 products
             });
         }

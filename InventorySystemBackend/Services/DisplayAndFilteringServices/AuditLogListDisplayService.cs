@@ -23,9 +23,9 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
                 query = query.Where(a =>
-                    EF.Functions.Like(a.LogDisplayId, $"%{filter.Search}%") ||
-                    EF.Functions.Like(a.EmployeeDisplayId, $"%{filter.Search}%") ||
-                    EF.Functions.Like(a.LogAction, $"%{filter.Search}%"));
+                    EF.Functions.ILike(a.LogDisplayId, $"%{filter.Search}%") ||
+                    EF.Functions.ILike(a.EmployeeDisplayId, $"%{filter.Search}%") ||
+                    EF.Functions.ILike(a.LogAction, $"%{filter.Search}%"));
             }
 
             if (!string.IsNullOrWhiteSpace(filter.Module))
@@ -35,14 +35,16 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             if (filter.FromDate.HasValue)
             {
-                query = query.Where(a =>
-                    a.LogTimestamp >= filter.FromDate.Value);
+                var fromDate = DateTime.SpecifyKind(filter.FromDate.Value, DateTimeKind.Utc);
+
+                query = query.Where(a => a.LogTimestamp >= fromDate);
             }
 
             if (filter.ToDate.HasValue)
             {
-                query = query.Where(a =>
-                    a.LogTimestamp <= filter.ToDate.Value);
+                var toDate = DateTime.SpecifyKind(filter.ToDate.Value, DateTimeKind.Utc);
+
+                query = query.Where(a => a.LogTimestamp <= toDate);
             }
 
             var totalAuditLogs = await query.CountAsync();
@@ -59,6 +61,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     LogId = a.LogId,
                     LogDisplayId = a.LogDisplayId,
                     EmployeeDisplayId = a.EmployeeDisplayId,
+                    EmployeeName = a.EmployeeName,
                     BranchLocation = a.BranchLocation,
                     LogAction = a.LogAction,
                     LogModule = a.LogModule,
@@ -66,7 +69,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 })
                 .ToListAsync();
 
-            return ServiceResult.Ok(new
+            return ServiceResult.Ok(new 
             {
                 totalAuditLogs,
                 totalAuditPages,
@@ -85,6 +88,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     LogId = a.LogId,
                     LogDisplayId = a.LogDisplayId,
                     EmployeeDisplayId = a.EmployeeDisplayId,
+                    EmployeeName = a.EmployeeName,
                     BranchLocation = a.BranchLocation,
                     LogAction = a.LogAction,
                     LogModule = a.LogModule,

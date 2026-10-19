@@ -1,4 +1,4 @@
-﻿namespace InventorySystemBackend.DTOs.LoginDTOs
+﻿namespace InventorySystemBackend.DTOs.AuthDTOs
 {
     public class LoginDTO
     {

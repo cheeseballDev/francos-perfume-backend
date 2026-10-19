@@ -24,11 +24,17 @@ namespace InventorySystemBackend.Services.ArchivingServices
             {
                 var employeeId = Convert.ToInt32(claims.EmployeeId);
 
+                var archiver = await dbContext.EmployeeProfiles
+                    .FirstOrDefaultAsync(x => x.EmployeeId == employeeId);
+
                 var profile = await dbContext.EmployeeProfiles
                     .FirstOrDefaultAsync(x => x.EmployeeId == id);
 
                 if (profile == null)
                     return ServiceResult.Fail("Archiving user profile not found.");
+
+                if (archiver == null)
+                    return ServiceResult.Fail("Archiving employee profile not found.");
 
                 var auth = await dbContext.EmployeeAuths
                     .Include(x => x.Employee)
@@ -37,14 +43,16 @@ namespace InventorySystemBackend.Services.ArchivingServices
                 if (auth == null)
                     return ServiceResult.Fail($"Account with ID {id} not found.");
 
-                if (auth.AccountStatus == "archived")
+                if (auth.AccountStatus == "ARCHIVED")
                     return ServiceResult.Fail("Account is already archived");
 
                 var branch = await dbContext.Branches
                     .FirstOrDefaultAsync(x => x.BranchId == profile.BranchId);
-                
+
+                if (branch == null)
+                    return ServiceResult.Fail("Employee branch not found.");
+
                 // congratulations, you found the egg of the easters
-                var archivedBy = profile.EmployeeDisplayId ?? "Jeffrey Epstein";
 
                 var archive = new ArchivedAccounts
                 {
@@ -57,18 +65,19 @@ namespace InventorySystemBackend.Services.ArchivingServices
                     EmployeeRole = auth.EmployeeRole ?? null,
                     BranchId = branch.BranchId,
                     BranchLocation = branch.BranchLocation ?? "Unknown",
-                    ArchivedBy = archivedBy ?? "System",
+                    ArchivedBy = $"{archiver.FirstName} {archiver.LastName}" ?? "Jeffrey Epstein",
                     DateArchived = DateTime.UtcNow
                 };
                 dbContext.ArchivedAccounts.Add(archive);
 
-                auth.AccountStatus = "archived";
+                auth.AccountStatus = "ARCHIVED";
 
                 var audit = new AuditLogs
                 {
-                    EmployeeDisplayId = profile.EmployeeDisplayId,
-                    BranchLocation = profile.Branch.BranchLocation,
-                    LogAction = $"Archived account ({auth.Employee.EmployeeDisplayId})",
+                    EmployeeDisplayId = archiver.EmployeeDisplayId,
+                    EmployeeName = claims.EmployeeName,
+                    BranchLocation = branch.BranchLocation,
+                    LogAction = $"Archived account ({profile.EmployeeDisplayId})",
                     LogModule = "Employee Management",
                     LogTimestamp = DateTime.UtcNow
                 };
@@ -100,38 +109,49 @@ namespace InventorySystemBackend.Services.ArchivingServices
             {
                 var employeeId = Convert.ToInt32(claims.EmployeeId);
 
-                var profile = await dbContext.EmployeeProfiles
+                var archiver = await dbContext.EmployeeProfiles
                     .Include(x => x.Branch)
                     .FirstOrDefaultAsync(x => x.EmployeeId == employeeId);
+
+                if (archiver == null)
+                    return ServiceResult.Fail("Restoring employee profile not found.");
+
+                if (archiver.Branch == null)
+                    return ServiceResult.Fail("Restoring employee branch not found.");
+
+                var archivedAccount = await dbContext.ArchivedAccounts
+                    .FirstOrDefaultAsync(x => x.AccountArchiveId == id);
+
+                if (archivedAccount == null)
+                    return ServiceResult.Fail("Archived account record not found");
+
+                var profile = await dbContext.EmployeeProfiles
+                    .Include(x => x.Branch)
+                    .FirstOrDefaultAsync(x => x.EmployeeId == archivedAccount.EmployeeId);
 
                 if (profile == null)
                     return ServiceResult.Fail("Profile not found");
 
                 var auth = await dbContext.EmployeeAuths
                     .Include(x => x.Employee)
-                    .FirstOrDefaultAsync(x => x.EmployeeId == id);
+                    .FirstOrDefaultAsync(x => x.EmployeeId == archivedAccount.EmployeeId);
 
                 if (auth == null)
                     return ServiceResult.Fail("Auth record not found");
 
-                if (auth.AccountStatus == "active")
+                if (auth.AccountStatus == "ACTIVE")
                     return ServiceResult.Fail("Account is already active");
 
-                auth.AccountStatus = "active";
+                auth.AccountStatus = "ACTIVE";
 
-                var archivedAccount = await dbContext.ArchivedAccounts
-                    .FirstOrDefaultAsync(x => x.EmployeeId == id);
-
-                if (archivedAccount != null)
-                {
-                    dbContext.ArchivedAccounts.Remove(archivedAccount);
-                }
+                dbContext.ArchivedAccounts.Remove(archivedAccount);
 
                 var audit = new AuditLogs
                 {
-                    EmployeeDisplayId = profile.EmployeeDisplayId,
-                    BranchLocation = profile.Branch.BranchLocation,
-                    LogAction = $"Restored account ({auth.Employee.EmployeeDisplayId})",
+                    EmployeeDisplayId = archiver.EmployeeDisplayId,
+                    EmployeeName = claims.EmployeeName,
+                    BranchLocation = archiver.Branch.BranchLocation,
+                    LogAction = $"Restored account ({profile.EmployeeDisplayId})",
                     LogModule = "Employee Management",
                     LogTimestamp = DateTime.UtcNow
                 };

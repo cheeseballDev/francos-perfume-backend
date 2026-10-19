@@ -31,10 +31,10 @@ namespace InventorySystemBackend.Controllers
         }
 
         [HttpGet("")]
-        public async Task<IActionResult> GetAllInventory([FromQuery] ProductFilterDTO filter)
+        public async Task<IActionResult> GetAllInventory([FromQuery] ProductFilterDTO filter, CancellationToken cancellationToken)
         {
             var claims = new ClaimsGetter(User);
-            var result = await inventoryListDisplayService.DisplayAllInventory(filter, claims);
+            var result = await inventoryListDisplayService.DisplayAllInventory(filter, claims, cancellationToken);
 
             if (!result.Success)
                 return Ok(new { TotalInventories = 0, TotalInventoriesPages = 0, filter.PageCount, filter.PageSize, data = new List<object>() });

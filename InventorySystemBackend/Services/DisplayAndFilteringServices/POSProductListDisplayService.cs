@@ -55,7 +55,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
                 query = query.Where(x =>
-                    EF.Functions.Like(x.ProductName, $"%{filter.Search}%"));
+                    EF.Functions.ILike(x.ProductName, $"%{filter.Search}%"));
             }
 
             if (!string.IsNullOrWhiteSpace(filter.ProductType))
@@ -104,8 +104,8 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .ToListAsync();
             return ServiceResult.Ok(new
             {
-                ProductTypes = productTypes,
-                ProductGenders = productGenders
+                ProductType = productTypes,
+                ProductGender = productGenders
             });
         }
     }

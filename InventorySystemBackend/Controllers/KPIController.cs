@@ -9,15 +9,15 @@ namespace InventorySystemBackend.Controllers
     public class KPIController : ControllerBase
     {
         private readonly DatabaseContext dbContext;
-        private readonly KPISerivces kpiServices;
+        private readonly KPIServices kpiServices;
 
-        public KPIController(DatabaseContext dbContext, KPISerivces kpiServices)
+        public KPIController(DatabaseContext dbContext, KPIServices kpiServices)
         {
             this.dbContext = dbContext;
             this.kpiServices = kpiServices;
         }
 
-        [HttpGet("inventory")]
+        [HttpGet("inventory/low-stock")]
         public async Task<IActionResult> GetLowStockKPI()
         {
             var claims = new ClaimsGetter(User);
@@ -28,7 +28,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpGet("pendingRequests")]
+        [HttpGet("request/pending")]
         public async Task<IActionResult> GetRequestsInUserStageKPI()
         {
             var claims = new ClaimsGetter(User);
@@ -39,12 +39,55 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpGet("upcomingDeliveries")]
+        [HttpGet("delivery/upcoming")]
         public async Task<IActionResult> GetUpcomingDeliveriesKPI()
         {
             var claims = new ClaimsGetter(User);
             var result = await kpiServices.GetUpcomingDeliveriesKPI(claims);
 
+            if (!result.Success)
+                return NotFound(new { message = result.Message });
+            return Ok(result.Data);
+        }
+
+        [HttpGet("request/pending/approval")]
+        public async Task<IActionResult> GetPendingApprovalsKPI()
+        {
+            var claims = new ClaimsGetter(User);
+            var result = await kpiServices.GetPendingApprovalsKPI(claims);
+
+            if (!result.Success)
+                return NotFound(new { message = result.Message });
+            return Ok(result.Data);
+        }
+
+        [HttpGet("revenue/total")]
+        public async Task<IActionResult> GetTotalRevenueKPI()
+        {
+            var claims = new ClaimsGetter(User);
+            var result = await kpiServices.GetTotalRevenueKPI(claims);
+
+            if (!result.Success)
+                return NotFound(new { message = result.Message });
+            return Ok(result.Data);
+        }
+
+        [HttpGet("transaction/total")]
+        public async Task<IActionResult> GetTotalTransactionsKPI()
+        {
+            var claims = new ClaimsGetter(User);
+            var result = await kpiServices.GetTotalTransactionsKPI(claims);
+
+            if (!result.Success)
+                return NotFound(new { message = result.Message });
+            return Ok(result.Data);
+        }
+
+        [HttpGet("inventory/stock-count")]
+        public async Task<IActionResult> GetInventoryStockCountKPI()
+        {
+            var claims = new ClaimsGetter(User);
+            var result = await kpiServices.GetInventoryStockCountKPI(claims);
             if (!result.Success)
                 return NotFound(new { message = result.Message });
             return Ok(result.Data);

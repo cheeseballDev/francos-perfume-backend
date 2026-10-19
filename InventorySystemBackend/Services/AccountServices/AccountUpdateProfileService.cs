@@ -62,6 +62,7 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 var audit = new AuditLogs
                 {
                     EmployeeDisplayId = user,
+                    EmployeeName = claims.EmployeeName,
                     BranchLocation = userBranch,
                     LogAction = $"Updated account ({employee.EmployeeDisplayId})",
                     LogModule = "Employee Management",

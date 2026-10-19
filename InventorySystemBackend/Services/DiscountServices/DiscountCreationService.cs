@@ -27,6 +27,14 @@ namespace InventorySystemBackend.Services.DiscountServices
                 if (existingDiscount != null)
                     return ServiceResult.Fail("A discount with the same name already exists.");
 
+                var existingDiscountName = await dbContext.Discounts.FirstOrDefaultAsync(d => d.DiscountName == dto.DiscountName);
+                if (existingDiscountName != null)
+                    return ServiceResult.Fail("A discount with this name already exists.");
+
+                var existingDiscountPrefix = await dbContext.Discounts.FirstOrDefaultAsync(d => d.DiscountPrefix == dto.DiscountPrefix);
+                if(existingDiscountPrefix != null)
+                    return ServiceResult.Fail("A discount with this prefix already exists.");
+
                 if (dto.DiscountAmount < 0 || dto.DiscountPercent < 0)
                     return ServiceResult.Fail("Discount cannot be set to negative.");
 
@@ -40,8 +48,6 @@ namespace InventorySystemBackend.Services.DiscountServices
 
                 decimal percentageValue = discountType == "PERCENTAGE" ? Math.Abs(dto.DiscountPercent) : 0;
                 decimal fixedValue = discountType == "FIXED" ? Math.Abs(dto.DiscountAmount) : 0;
-
-                decimal finalPercent = percentageValue > 1 ? percentageValue / 100m : percentageValue;
 
                 var discount = new Discounts
                 {
@@ -60,6 +66,7 @@ namespace InventorySystemBackend.Services.DiscountServices
                 var audit = new AuditLogs
                 {
                     EmployeeDisplayId = user,
+                    EmployeeName = claims.EmployeeName,
                     BranchLocation = userBranch,
                     LogAction = $"Added a new discount ({dto.DiscountName})",
                     LogModule = "Discount Management",

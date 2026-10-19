@@ -36,24 +36,24 @@ namespace InventorySystemBackend.Controllers
         }
 
         [HttpGet("")]
-        public async Task<IActionResult> DisplayRequests([FromQuery] RequestFilterDTO filter)
+        public async Task<IActionResult> DisplayRequests([FromQuery] RequestFilterDTO filter, CancellationToken cancellationToken)
         {
             var claims = new ClaimsGetter(User);
-            var result = await requestListDisplayService.DisplayRequests(filter, claims);
+            var result = await requestListDisplayService.DisplayRequests(filter, claims, cancellationToken);
             return Ok(result.Data);
         }
-        
 
         [Authorize]
         [HttpGet("{id:int}")]
         public async Task<IActionResult> RequestDetails(int id)
         {
-            var result = await requestListDisplayService.RequestDetails(id);
+            var claims = new ClaimsGetter(User);
+            var result = await requestListDisplayService.RequestDetails(id, claims);
 
             if (!result.Success)
                 return NotFound(new { message = result.Message });
 
-            return Ok(result.Data);
+            return Ok(result);
         }
 
         [Authorize]
@@ -108,10 +108,10 @@ namespace InventorySystemBackend.Controllers
 
         [AllowAnonymous]
         [HttpGet("filters")]
-        public async Task<IActionResult> RequestFilters()
+        public async Task<IActionResult> RequestFilters([FromQuery] int? branchId = null)
         {
             ClaimsGetter claims = new ClaimsGetter(User);
-            var result = await requestListDisplayService.RequestFilters(claims);
+            var result = await requestListDisplayService.RequestFilters(claims, branchId);
             if (!result.Success)
                 return BadRequest(result.Message);
             return Ok(result.Data);
@@ -128,8 +128,8 @@ namespace InventorySystemBackend.Controllers
         }
 
         [HttpPatch("{requestId}/cancel")]
-        public async Task<IActionResult> CancelRequest(int requestId) 
-        { 
+        public async Task<IActionResult> CancelRequest(int requestId)
+        {
             var claims = new ClaimsGetter(User);
             var result = await cancelRequestService.CancelRequestAsync(requestId, claims);
             if (!result.Success)

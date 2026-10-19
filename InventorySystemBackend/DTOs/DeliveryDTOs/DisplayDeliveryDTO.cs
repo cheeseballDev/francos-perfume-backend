@@ -5,7 +5,6 @@ namespace InventorySystemBackend.DTOs.DeliveryDTOs
     public class DisplayDeliveryDTO
     {
         public int DeliveryId { get; set; }
-        public int RequestId { get; set; }
         public string? DeliveryDisplayId { get; set; }
         public string? RequestDisplayId { get; set; }
         public string? Direction { get; set; }

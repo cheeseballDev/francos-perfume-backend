@@ -40,11 +40,34 @@ namespace InventorySystemBackend.Services.LoginServices
                 issuer: configuration["JwtConfig:Issuer"],
                 audience: configuration["JwtConfig:Audience"],
                 claims: claims,
-                expires: DateTime.UtcNow.AddHours(2),
+                expires: DateTime.UtcNow.AddHours(24),
                 signingCredentials: creds);
 
             return new JwtSecurityTokenHandler()
                 .WriteToken(token);
+        }
+
+        public string GeneratePasswordResetToken(EmployeeAuths account, AccountProfiles employee)
+        {
+            var claims = new List<Claim>
+            {
+                new Claim("employee_email", account.Email ?? string.Empty),
+                new Claim("employee_id", employee.EmployeeId.ToString()),
+                new Claim("purpose", "password_reset")
+            };
+
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration["JwtConfig:Key"] ?? string.Empty));
+
+            var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+
+            var token = new JwtSecurityToken(
+                issuer: configuration["JwtConfig:Issuer"],
+                audience: configuration["JwtConfig:Audience"],
+                claims: claims,
+                expires: DateTime.UtcNow.AddMinutes(15),
+                signingCredentials: creds);
+
+            return new JwtSecurityTokenHandler().WriteToken(token);
         }
     }
 }

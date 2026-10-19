@@ -21,19 +21,23 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             if (!string.IsNullOrEmpty(filter.Search))
             {
                 query = query.Where(d =>
-                    EF.Functions.Like(d.DiscountName, $"%{filter.Search}%") ||
-                    EF.Functions.Like(Convert.ToString(d.DiscountId), $"%{filter.Search}%") ||
-                    EF.Functions.Like(d.DiscountPrefix, $"%{filter.Search}%"));
+                    EF.Functions.ILike(d.DiscountName, $"%{filter.Search}%") ||
+                    EF.Functions.ILike(Convert.ToString(d.DiscountId), $"%{filter.Search}%") ||
+                    EF.Functions.ILike(d.DiscountPrefix, $"%{filter.Search}%"));
             }
 
             if (filter.FromDate.HasValue)
             {
-                query = query.Where(d => d.DiscountCreated >= filter.FromDate.Value);
+                var fromDate = DateTime.SpecifyKind(filter.FromDate.Value, DateTimeKind.Utc);
+
+                query = query.Where(d => d.DiscountCreated >= fromDate);
             }
 
             if (filter.ToDate.HasValue)
             {
-                query = query.Where(d => d.DiscountCreated <= filter.ToDate.Value);
+                var toDate = DateTime.SpecifyKind(filter.ToDate.Value, DateTimeKind.Utc);
+
+                query = query.Where(d => d.DiscountCreated <= toDate);
             }
 
             if (!string.IsNullOrEmpty(filter.DiscountStatus))

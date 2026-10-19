@@ -18,7 +18,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
         {
             this.dbContext = dbContext;
         }
-      
+
         public async Task<ServiceResult> DisplayTransactions(TransactionFilterDTO filter, ClaimsGetter claims)
         {
             var query = dbContext.SalesOrders
@@ -35,23 +35,79 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             if (!string.IsNullOrEmpty(filter.Search))
             {
                 query = query.Where(i =>
-                    EF.Functions.Like(i.SalesOrderDisplayId, $"%{filter.Search}%") ||
-                    EF.Functions.Like(String.Concat(i.Employee.LastName, ", ", i.Employee.LastName), $"%{filter.Search}%"));
+                    EF.Functions.ILike(i.SalesOrderDisplayId, $"%{filter.Search}%") ||
+                    EF.Functions.ILike(String.Concat(i.Employee.LastName, ", ", i.Employee.FirstName), $"%{filter.Search}%") ||
+                    EF.Functions.ILike(i.Items
+                        .Where(item => item.Products != null)
+                        .Select(item => item.Products.ProductName)
+                        .FirstOrDefault() ?? "", $"%{filter.Search}%") ||
+                    EF.Functions.ILike(dbContext.Payments
+                        .Where(p => p.SalesOrderId == i.SalesOrderId)
+                        .Select(p => p.PaymentMethod)
+                        .FirstOrDefault() ?? "", $"%{filter.Search}%") ||
+                    EF.Functions.ILike(dbContext.Discounts
+                        .Where(d => d.DiscountName == dbContext.Payments
+                            .Where(p => p.SalesOrderId == i.SalesOrderId)
+                            .Select(p => p.DiscountName)
+                            .FirstOrDefault())
+                        .Select(d => d.DiscountName)
+                        .FirstOrDefault() ?? "", $"%{filter.Search}%") ||
+                    EF.Functions.ILike(dbContext.Branches
+                        .Where(b => b.BranchId == i.BranchId)
+                        .Select(b => b.BranchLocation)
+                        .FirstOrDefault() ?? "", $"%{filter.Search}%"));
             }
 
             if (filter.FromDate.HasValue)
             {
-                query = query.Where(i => i.SalesTimestamp >= filter.FromDate.Value);
+                var fromDate = DateTime.SpecifyKind(filter.FromDate.Value, DateTimeKind.Utc);
+                query = query.Where(so => so.SalesTimestamp >= fromDate);
             }
 
             if (filter.ToDate.HasValue)
             {
-                query = query.Where(i => i.SalesTimestamp <= filter.ToDate.Value);
+                var toDate = DateTime.SpecifyKind(filter.ToDate.Value, DateTimeKind.Utc);
+                query = query.Where(so => so.SalesTimestamp <= toDate);
             }
 
             if (filter.ProcessedBy.HasValue)
             {
                 query = query.Where(i => i.Employee.EmployeeId == filter.ProcessedBy.Value);
+            }
+
+            if(!string.IsNullOrEmpty(filter.Branches))
+            {
+                query = query.Where(i => dbContext.Branches
+                    .Where(b => b.BranchLocation == filter.Branches)
+                    .Select(b => b.BranchId)
+                    .Contains(i.BranchId));
+            }
+
+            if(!string.IsNullOrEmpty(filter.Products))
+            {
+                query = query.Where(i => i.Items
+                    .Any(item => item.Products != null && item.Products.ProductName == filter.Products));
+            }
+
+            if(!string.IsNullOrEmpty(filter.Employees))
+            {
+                query = query.Where(i => String.Concat(i.Employee.LastName, ", ", i.Employee.FirstName) == filter.Employees);
+            }
+
+            if(!string.IsNullOrEmpty(filter.Discounts))
+            {
+                query = query.Where(i => dbContext.Payments
+                    .Where(p => p.SalesOrderId == i.SalesOrderId)
+                    .Select(p => p.DiscountName)
+                    .Contains(filter.Discounts));
+            }
+
+            if(!string.IsNullOrEmpty(filter.PaymentMethods))
+            {
+                query = query.Where(i => dbContext.Payments
+                    .Where(p => p.SalesOrderId == i.SalesOrderId)
+                    .Select(p => p.PaymentMethod)
+                    .Contains(filter.PaymentMethods));
             }
 
             var totalTransactions = await query.CountAsync();
@@ -65,7 +121,8 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             var data = transactions.Select(i => new DisplayTransactionDTO
             {
-                SalesOrderId = i.SalesOrderDisplayId ?? "Unknown",
+                SalesOrderId = i.SalesOrderId,
+                SalesOrderDisplayId = i.SalesOrderDisplayId ?? "Unknown",
                 ProcessedBy = String.Concat(i.Employee.LastName, ", ", i.Employee.LastName) ?? "Unknown",
                 TransactionDate = i.SalesTimestamp,
                 Amount = i.TotalAmount,
@@ -77,6 +134,10 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     .Where(p => p.SalesOrderId == i.SalesOrderId)
                     .Select(p => p.DiscountName)
                     .FirstOrDefault() ?? "N/A",
+                BranchLocation = dbContext.Branches
+                    .Where(b => b.BranchId == i.BranchId)
+                    .Select(b => b.BranchLocation)
+                    .FirstOrDefault() ?? "Unknown",
                 ProductList = i.Items.Select(item => new TransactionItemDTO
                 {
                     ProductName = item.Products?.ProductName ?? "Unknown",
@@ -91,6 +152,101 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 filter.PageCount,
                 filter.PageSize,
                 data
+            });
+        }
+
+        public async Task<ServiceResult> DisplayTransactionDetails(int id, ClaimsGetter claims)
+        {
+            var query = dbContext.SalesOrders
+                .Include(i => i.Employee)
+                .Include(i => i.Items)
+                    .ThenInclude(i => i.Products)
+                .AsQueryable();
+
+            if (claims.Role.ToUpper() != "ADMIN" && claims.Role.ToUpper() != "OWNER")
+            {
+                query = query.Where(i => i.BranchId == Convert.ToInt32(claims.BranchId));
+            }
+
+            query = query.Where(i => i.SalesOrderId == id);
+
+            var transaction = await query.FirstOrDefaultAsync();
+
+            if (transaction == null)
+                return ServiceResult.Fail("Transaction not found");
+
+            var data = new DisplayTransactionDTO
+            {
+                SalesOrderId = transaction.SalesOrderId,
+                SalesOrderDisplayId = transaction.SalesOrderDisplayId ?? "Unknown",
+                ProcessedBy = string.Concat(transaction.Employee.LastName, ", ", transaction.Employee.FirstName) ?? "Unknown",
+                TransactionDate = transaction.SalesTimestamp,
+                Amount = transaction.TotalAmount,
+                PaymentMethod = await dbContext.Payments
+                    .Where(p => p.SalesOrderId == transaction.SalesOrderId)
+                    .Select(p => p.PaymentMethod)
+                    .FirstOrDefaultAsync() ?? "Unknown",
+                BranchLocation = dbContext.Branches
+                    .Where(b => b.BranchId == transaction.BranchId)
+                    .Select(b => b.BranchLocation)
+                    .FirstOrDefault() ?? "Unknown",
+                DiscountName = await dbContext.Payments
+                    .Where(p => p.SalesOrderId == transaction.SalesOrderId)
+                    .Select(p => p.DiscountName)
+                    .FirstOrDefaultAsync() ?? "N/A",
+                ProductList = transaction.Items.Select(item => new TransactionItemDTO
+                {
+                    ProductName = item.Products?.ProductName ?? "Unknown",
+                    Qty = item.Quantity
+                }).ToList()
+            };
+
+            return ServiceResult.Ok(data);
+        }
+
+        public async Task<ServiceResult> TransactionFilters()
+        {
+            var products = await dbContext.Products
+                .Select(p => p.ProductName)
+                .Where(name => name != null && name != "")
+                .Distinct()
+                .OrderBy(name => name)
+                .ToListAsync();
+
+            var employees = await dbContext.EmployeeProfiles
+                .Select(e => string.Concat(e.LastName, ", ", e.FirstName))
+                .Distinct()
+                .OrderBy(name => name)
+                .ToListAsync();
+
+            var paymentMethods = await dbContext.Payments
+                .Select(p => p.PaymentMethod)
+                .Where(method => method != null && method != "")
+                .Distinct()
+                .OrderBy(method => method)
+                .ToListAsync();
+
+            var branches = await dbContext.Branches
+                .Select(b => b.BranchLocation)
+                .Where(location => location != null && location != "" && location != "WAREHOUSE")
+                .Distinct()
+                .OrderBy(location => location)
+                .ToListAsync();
+
+            var discounts = await dbContext.Payments
+                .Select(p => p.DiscountName)
+                .Where(discount => discount != null && discount != "")
+                .Distinct()
+                .OrderBy(discount => discount)
+                .ToListAsync();
+
+            return ServiceResult.Ok(new
+            {
+                Products = products,
+                Employees = employees,
+                PaymentMethods = paymentMethods,
+                Branches = branches,
+                Discounts = discounts
             });
         }
     }

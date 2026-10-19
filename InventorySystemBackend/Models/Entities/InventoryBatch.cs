@@ -3,6 +3,8 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace InventorySystemBackend.Models.Entities
 {
+    [Table("inventory_batch")]
+
     public class InventoryBatch
     {
         [Key]

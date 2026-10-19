@@ -3,6 +3,7 @@ using InventorySystemBackend.DTOs.RequestDTOs;
 using InventorySystemBackend.Models.Entities;
 using InventorySystemBackend.Services.DeliveryServices;
 using Microsoft.EntityFrameworkCore;
+using Org.BouncyCastle.Asn1.Ocsp;
 
 namespace InventorySystemBackend.Services.RequestServices
 {
@@ -10,13 +11,16 @@ namespace InventorySystemBackend.Services.RequestServices
     {
         private readonly DatabaseContext dbContext;
         private readonly CreateFromRequestService createFromRequestService;
+        private readonly NotificationService notificationService;   
 
         public RequestApprovalService(
             DatabaseContext dbContext,
-            CreateFromRequestService createFromRequestService)
+            CreateFromRequestService createFromRequestService,
+            NotificationService notificationService)
         {
             this.dbContext = dbContext;
             this.createFromRequestService = createFromRequestService;
+            this.notificationService = notificationService;
         }
 
         private void AdvanceRequestStatus(Requests request)
@@ -144,6 +148,16 @@ namespace InventorySystemBackend.Services.RequestServices
                     .Select(i => i.RequestItemId)
                     .ToList();
 
+                currentApproval.Status = "APPROVED";
+                currentApproval.ApproverId = userId;
+                currentApproval.ApprovedAt = DateTime.UtcNow;
+                currentApproval.Remarks = "Request approved";
+                currentApproval.ApproverName = claims.EmployeeName;
+
+                var requesterId = currentApproval.RequesterEmployeeId;
+                var fromBranchId = request.FromBranchId;
+                var toBranchId = request.ToBranchId;
+
                 var nextApproval = request.RequestApprovals
                     .Where(a =>
                         a.Status == "PENDING" &&
@@ -151,45 +165,81 @@ namespace InventorySystemBackend.Services.RequestServices
                     .OrderBy(a => a.ApprovalOrder)
                     .FirstOrDefault();
 
-                currentApproval.Status = "APPROVED";
-                currentApproval.ApproverId = userId;
-                currentApproval.ApprovedAt = DateTime.UtcNow;
-                currentApproval.Remarks = "Request approved";
-                var requesterId = currentApproval.RequesterEmployeeId;
-                var fromBranchId = request.FromBranchId;
-                var toBranchId = request.ToBranchId;
-
-                if (nextApproval == null)
+                if (nextApproval != null)
                 {
-                    dbContext.RequestApprovals.Add(new RequestApprovals
+                    var ownerId = await dbContext.EmployeeProfiles
+                        .Where(e => e.EmployeeAuths.EmployeeRole == "OWNER")
+                        .Select(e => e.EmployeeId)
+                        .FirstOrDefaultAsync();
+
+                    var ownerBranchId = await dbContext.EmployeeProfiles
+                        .Where(e => e.EmployeeAuths.EmployeeRole == "OWNER")
+                        .Select(e => e.BranchId)
+                        .FirstOrDefaultAsync();
+
+
+                    switch (nextApproval.Stage)
                     {
-                        RequestId = request.RequestId,
-                        ApprovalOrder = 4,
-                        Stage = "DISPATCH",
-                        Status = "PENDING",
-                        Remarks = "Pending dispatch",
-                        RequesterEmployeeId = requesterId,
-                        FromBranchId = fromBranchId,
-                        ToBranchId = toBranchId
-                    });
+                        case "SOURCE BRANCH MANAGER":
+                            await notificationService.NotifyBranch(
+                                request.FromBranchId,
+                                "Request Approval Required",
+                                $"Request {request.RequestDisplayId} needs source branch manager approval.",
+                                "REQUEST",
+                                request.RequestId.ToString()
+                            );
+                            if(request.FromBranchId == ownerBranchId)
+                            {
+                                await notificationService.NotifyEmployee(
+                                    ownerId,
+                                    ownerBranchId,
+                                    "Request Approval Required",
+                                    $"Request {request.RequestDisplayId} needs source branch manager approval.",
+                                    "REQUEST",
+                                    request.RequestId.ToString()
+                                );
+                            }
+                            break;
+
+                        case "DESTINATION BRANCH MANAGER":
+                            await notificationService.NotifyBranch(
+                                request.ToBranchId,
+                                "Request Approval Required",
+                                $"Request {request.RequestDisplayId} needs destination branch manager approval.",
+                                "REQUEST",
+                                request.RequestId.ToString()
+                            );
+                            break;
+
+                        case "OWNER":
+                            await notificationService.NotifyEmployee(
+                                ownerId,
+                                ownerBranchId,
+                                "Request Approval Required",
+                                $"Request {request.RequestDisplayId} needs owner approval.",
+                                "REQUEST",
+                                request.RequestId.ToString()
+                            );
+                            break;
+
+
+                    }
+                    AdvanceRequestStatus(request);
                 }
 
-
-                AdvanceRequestStatus(request);
-
-                dbContext.AuditLogs.Add(new AuditLogs
+                else
                 {
-                    EmployeeDisplayId = claims.EmployeeDisplayId,
-                    BranchLocation = claims.BranchLocation,
-                    LogAction = $"Approved Request {request.RequestDisplayId}",
-                    LogModule = "Request Approval",
-                    LogTimestamp = DateTime.UtcNow
-                });
+                    await notificationService.NotifyEmployee(
+                        request.RequestorEmployeeId,
+                        request.ToBranchId,
+                        "Request Approved",
+                        $"Request {request.RequestDisplayId} has been approved and is awaiting dispatch.",
+                        "REQUEST",
+                        request.RequestId.ToString()
+                    );
 
-                await dbContext.SaveChangesAsync();
+                    await dbContext.SaveChangesAsync();
 
-                if (request.RequestStatus == "APPROVED")
-                {
                     var existingDelivery = await dbContext.Deliveries
                         .AnyAsync(d => d.RequestId == request.RequestId);
 
@@ -205,8 +255,6 @@ namespace InventorySystemBackend.Services.RequestServices
                         if (!deliveryItems.Any())
                         {
                             request.RequestStatus = "REJECTED";
-
-                            await dbContext.SaveChangesAsync();
                         }
                         else
                         {
@@ -242,23 +290,55 @@ namespace InventorySystemBackend.Services.RequestServices
 
                                     if (availableQty < item.RequestedQty)
                                     {
-                                        return ServiceResult.Fail($"Insufficient quantity for Product ID " + $"{item.Product.ProductName}");
+                                        return ServiceResult.Fail($"Insufficient quantity for Product {item.Product?.ProductName}");
                                     }
                                 }
                             }
 
-                            var deliveryResult =
-                                await createFromRequestService
-                                    .CreateFromRequestAsync(
-                                        request.RequestId,
-                                        claims);
+                            var deliveryResult = await createFromRequestService.CreateFromRequestAsync(request.RequestId, claims);
 
                             if (!deliveryResult.Success)
                                 return deliveryResult;
+
+                            var deliveryData = deliveryResult.Data as CreateDeliveryResultDTO;
+
+                            if (deliveryData == null)
+                                return ServiceResult.Fail("Invalid delivery creation result");
+
+                            dbContext.RequestApprovals.Add(new RequestApprovals
+                            {
+                                RequestId = request.RequestId,
+                                ApprovalOrder = 4,
+                                Stage = "DISPATCH",
+                                Status = "PENDING",
+                                Remarks = "Pending dispatch",
+                                RequesterEmployeeId = requesterId,
+                                FromBranchId = fromBranchId,
+                                ToBranchId = toBranchId,
+                                DeliveryId = deliveryData.DeliveryId,
+                                ApproverName = null
+                            });
+
+                            request.RequestStatus = "PENDING DISPATCH";
                         }
+                    }
+                    else
+                    {
+                        request.RequestStatus = "PENDING DISPATCH";
                     }
                 }
 
+                dbContext.AuditLogs.Add(new AuditLogs
+                {
+                    EmployeeDisplayId = claims.EmployeeDisplayId,
+                    EmployeeName = claims.EmployeeName,
+                    BranchLocation = claims.BranchLocation,
+                    LogAction = $"Approved Request {request.RequestDisplayId}",
+                    LogModule = "Request Approval",
+                    LogTimestamp = DateTime.UtcNow
+                });
+
+                await dbContext.SaveChangesAsync();
                 await transaction.CommitAsync();
 
                 return ServiceResult.Ok(new
@@ -271,8 +351,7 @@ namespace InventorySystemBackend.Services.RequestServices
             {
                 await transaction.RollbackAsync();
 
-                return ServiceResult.Fail(
-                    $"EXCEPTION: {ex}\n\nINNER: {ex.InnerException?.Message}");
+                return ServiceResult.Fail($"EXCEPTION: {ex}\n\nINNER: {ex.InnerException?.Message}");
             }
         }
 
@@ -330,6 +409,7 @@ namespace InventorySystemBackend.Services.RequestServices
                 currentApproval.ApproverId = userId;
                 currentApproval.ApprovedAt = DateTime.UtcNow;
                 currentApproval.Remarks = remarks;
+                currentApproval.ApproverName = claims.EmployeeName;
                 
                 foreach (var approval in request.RequestApprovals
                     .Where(a => a.Status == "PENDING"))
@@ -343,6 +423,7 @@ namespace InventorySystemBackend.Services.RequestServices
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
                     EmployeeDisplayId = claims.EmployeeDisplayId,
+                    EmployeeName = claims.EmployeeName,
                     BranchLocation = claims.BranchLocation,
                     LogAction = $"Rejected Request {request.RequestDisplayId}",
                     LogModule = "Request Approval",

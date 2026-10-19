@@ -38,6 +38,16 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
+        [HttpGet("{id:int}")]       
+        public async Task<IActionResult> DisplayTransactionDetails(int id)
+        {
+            var claims = new ClaimsGetter(User);
+            var result = await transactionDisplayService.DisplayTransactionDetails(id, claims);
+
+            if (!result.Success)
+                return BadRequest(result.Message);
+            return Ok(result.Data);
+        }
 
         //add claims as a parameter at deployment, I dont want to login everytime I want to test this shit
 
@@ -54,10 +64,10 @@ namespace InventorySystemBackend.Controllers
         //remove AllowAnonymous at deployment
         [AllowAnonymous]
         [HttpGet("excel")]
-        public async Task<IActionResult> GenerateTransactionXlsx()
+        public async Task<IActionResult> GenerateTransactionXlsx([FromQuery] TransactionFilterDTO filter)
         {
             //var claims = new ClaimsGetter(User);
-            var excelBytes = await transactionExportService.GenerateTransactionXlsx();
+            var excelBytes = await transactionExportService.GenerateTransactionXlsx(filter);
 
             if(excelBytes == null)
                 return BadRequest("Failed to export transactions to Excel");
@@ -75,6 +85,16 @@ namespace InventorySystemBackend.Controllers
             await transactionImportService.ImportTransactions(file);
 
             return Ok("Transactions imported successfully.");
+        }
+
+        [AllowAnonymous]
+        [HttpGet("filters")]
+        public async Task<IActionResult> TransactionFilters()
+        {
+            var result = await transactionDisplayService.TransactionFilters();
+            if (!result.Success)
+                return BadRequest(result.Message);
+            return Ok(result.Data);
         }
     }
 }

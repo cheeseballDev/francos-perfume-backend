@@ -21,6 +21,7 @@ using System.Text.Json;
 using System.Text;
 using InventorySystemBackend.Services.TransactionServices;
 using QuestPDF.Infrastructure;
+using InventorySystemBackend.Services.AuthServices;
 
 QuestPDF.Settings.License = LicenseType.Community;
 
@@ -36,12 +37,13 @@ builder.Services.AddHttpClient("GeminiService", client =>
 
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowFrontend", policy =>
+    options.AddPolicy("AllowAll", policy =>
     {
-        policy.WithOrigins("http://localhost:5173")
-            .AllowAnyHeader()
-            .AllowAnyMethod()
-            .WithExposedHeaders("Content-Disposition");
+        policy.WithOrigins("http://localhost:5173", "https://francos-perfume-frontend-production.up.railway.app")
+              .AllowAnyMethod()
+              .AllowAnyHeader()
+              .AllowCredentials()
+              .WithExposedHeaders("Content-Disposition");
     });
 });
 
@@ -96,9 +98,11 @@ builder.Services.AddDbContext<DatabaseContext>(options =>
         npgsqlOptions =>
         {
             npgsqlOptions.EnableRetryOnFailure(
-                maxRetryCount: 5,
-                maxRetryDelay: TimeSpan.FromSeconds(10),
+                maxRetryCount: 10,
+                maxRetryDelay: TimeSpan.FromSeconds(30),
                 errorCodesToAdd: null);
+
+            npgsqlOptions.CommandTimeout(60);
         });
 });
     
@@ -124,17 +128,21 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
+var port = Environment.GetEnvironmentVariable("PORT") ?? "5000";
+
 builder.WebHost.ConfigureKestrel(options =>
 {
-    options.ListenAnyIP(5000);
+    options.ListenAnyIP(int.Parse(port));
 });
 
+/*
 builder.Services.AddAuthorization(options =>
 {
     options.FallbackPolicy = new AuthorizationPolicyBuilder()
         .RequireAuthenticatedUser()
         .Build();
 });
+*/
 
 builder.Services.AddScoped<AccountArchivingService>();
 builder.Services.AddScoped<ProductArchivingService>();
@@ -173,6 +181,7 @@ builder.Services.AddScoped<RequestListDisplayService>();
 builder.Services.AddScoped<TransactionListDisplayService>();
 builder.Services.AddScoped<TransactionExportService>();
 builder.Services.AddScoped<LoginService>();
+builder.Services.AddScoped<ForgotPasswordService>();
 builder.Services.AddScoped<JWTGenerationService>();
 builder.Services.AddScoped<OTPService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
@@ -183,10 +192,16 @@ builder.Services.AddScoped<AI_API_StockForecastingService>();
 builder.Services.AddScoped<RevenueForecastingService>();
 builder.Services.AddScoped<AuditLogExportService>();
 builder.Services.AddScoped<TransactionImportService>();
-builder.Services.AddScoped<KPISerivces>();
+builder.Services.AddScoped<KPIServices>();
 builder.Services.AddScoped<BarcodeLabelService>();
+builder.Services.AddScoped<BarcodeListDisplayService>();
+builder.Services.AddScoped<NotificationService>();
 builder.Services.AddAuthentication();
 builder.Services.AddAuthorization();
+
+builder.Services.AddHostedService<LowStockCheckerService>();
+builder.Services.AddHostedService<OTPCleanupService>();
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -198,12 +213,11 @@ if (app.Environment.IsDevelopment())
 
 app.UseRouting();
 
-app.UseCors("AllowFrontend");
-app.UseCors("AllowAndroid");
+app.UseCors("AllowAll");
 
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
 
-app.Run("http://*:5000");
+app.Run($"http://*:{port}");

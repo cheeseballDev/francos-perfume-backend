@@ -7,10 +7,12 @@ namespace InventorySystemBackend.Services.RequestServices
     public class CancelRequestService
     {
         private readonly DatabaseContext dbContext;
+        private readonly NotificationService notificationService;
 
-        public CancelRequestService(DatabaseContext dbContext)
+        public CancelRequestService(DatabaseContext dbContext, NotificationService notificationService)
         {
             this.dbContext = dbContext;
+            this.notificationService = notificationService;
         }
 
         public async Task<ServiceResult> CancelRequestAsync(int requestId, ClaimsGetter claims)
@@ -32,7 +34,7 @@ namespace InventorySystemBackend.Services.RequestServices
                     return ServiceResult.Fail("Cannot cancel a request that is already beyond the PENDING status.");
 
                 var employee = await dbContext.EmployeeProfiles
-                    .FirstOrDefaultAsync(e => e.EmployeeId == request.EmployeeId);
+                    .FirstOrDefaultAsync(e => e.EmployeeId == request.RequestorEmployeeId);
 
                 if (employee.BranchId != userBranchId && claims.Role.ToUpper() != "OWNER")
                     return ServiceResult.Fail("Only the branch that created the request or the owner can cancel this request.");
@@ -58,16 +60,28 @@ namespace InventorySystemBackend.Services.RequestServices
                 {
                     approval.Status = "CANCELLED";
                     approval.Remarks = $"Request cancelled by {claims.EmployeeDisplayId}";
+                    approval.ApproverId = int.Parse(claims.EmployeeId);
+                    approval.ApprovedAt = DateTime.UtcNow;
+                    approval.ApproverName = claims.EmployeeName;
                 }
 
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
                     EmployeeDisplayId = claims.EmployeeDisplayId ?? string.Empty,
+                    EmployeeName = claims.EmployeeName ?? string.Empty,
                     BranchLocation = claims.BranchLocation ?? string.Empty,
                     LogAction = $"Cancelled request ({request.RequestId})",
                     LogModule = "Request Management",
                     LogTimestamp = DateTime.UtcNow
                 });
+
+                await notificationService.NotifyBranch(
+                    request.FromBranchId,
+                    "Request Cancelled",
+                    $"Request {request.RequestDisplayId} has been cancelled.",
+                    "REQUEST",
+                    request.RequestId.ToString()
+                );
 
                 await dbContext.SaveChangesAsync();
                 await transaction.CommitAsync();

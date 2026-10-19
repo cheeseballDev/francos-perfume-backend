@@ -24,6 +24,7 @@ namespace InventorySystemBackend.Services.EmployeeServices
             {
                 var role = claims.Role;
                 var user = claims.EmployeeDisplayId;
+                var name = claims.EmployeeName;
                 var userBranch = claims.BranchLocation;
 
 
@@ -75,6 +76,7 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 var audit = new AuditLogs
                 {
                     EmployeeDisplayId = user,
+                    EmployeeName = name,
                     BranchLocation = userBranch,
                     LogAction = $"Added account ({newEmployee})",
                     LogModule = "Employee Management",

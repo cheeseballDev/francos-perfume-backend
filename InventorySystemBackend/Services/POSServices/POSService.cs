@@ -25,7 +25,7 @@ public class POSService
         if (posdto == null || posdto.Items == null || !posdto.Items.Any())
             return ServiceResult.Fail("No items provided");
 
-        if (posdto.AmountPaid <= 0)
+        if (posdto.PaymentMethod?.ToUpper() != "GCASH" && posdto.AmountPaid <= 0)
             return ServiceResult.Fail("Invalid payment amount");
 
         if (claims.Role.ToUpper() == "OWNER" || claims.Role.ToUpper() == "ADMIN")
@@ -57,12 +57,32 @@ public class POSService
                 await inventoryService.ProcessItems(posdto.Items, branchId, order.SalesOrderId);
 
             if (error != null)
+            {
+                await transaction.RollbackAsync();
                 return ServiceResult.Fail(error);
+            }
 
-            total = await discountService.ApplyDiscount(posdto.DiscountId, total);
+            var (finalTotal, discountError) = await discountService.ApplyDiscount(posdto.DiscountId, total);
 
-            if (posdto.AmountPaid < total)
+            if (discountError != null)
+            {
+                await transaction.RollbackAsync();
+                return ServiceResult.Fail(discountError);
+
+            }
+
+            total = finalTotal;
+
+            if(posdto.PaymentMethod.ToUpper() == "CASH" && posdto.AmountPaid < total)
+            {
+                await transaction.RollbackAsync();
                 return ServiceResult.Fail("Amount paid is less than total.");
+            }
+
+            if (posdto.PaymentMethod.ToUpper() == "GCASH")
+            {
+                posdto.AmountPaid = total;
+            }
 
             order.TotalAmount = total;
 

@@ -21,7 +21,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             var query = dbContext.EmployeeProfiles
                 .Include(e => e.EmployeeAuths)
                 .Include(e => e.Branch)
-                .Where(e => e.EmployeeAuths.AccountStatus.ToLower() != "ARCHIVED")
+                .Where(e => e.EmployeeAuths.AccountStatus.ToUpper() != "ARCHIVED")
                 .AsQueryable();
 
             if (claims.Role != "OWNER" && claims.Role != "ADMIN")
@@ -32,36 +32,40 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             if (!string.IsNullOrEmpty(filter.Search))
             {
                 query = query.Where(i =>
-                    EF.Functions.Like(i.FirstName, $"%{filter.Search}%") || 
-                    EF.Functions.Like(i.MiddleName, $"%{filter.Search}%") ||
-                    EF.Functions.Like(i.LastName, $"%{filter.Search}%") ||
-                    EF.Functions.Like(i.EmployeeAuths.Email, $"%{filter.Search}%") ||
-                    EF.Functions.Like(i.EmployeeDisplayId, $"%{filter.Search}%"));
+                    EF.Functions.ILike(i.FirstName, $"%{filter.Search}%") || 
+                    EF.Functions.ILike(i.MiddleName, $"%{filter.Search}%") ||
+                    EF.Functions.ILike(i.LastName, $"%{filter.Search}%") ||
+                    EF.Functions.ILike(i.EmployeeAuths.Email, $"%{filter.Search}%") ||
+                    EF.Functions.ILike(i.EmployeeDisplayId, $"%{filter.Search}%"));
             }
 
             if (filter.FromDate.HasValue)
             {
-                query = query.Where(i => i.EmployeeAuths.CreatedAt >= filter.FromDate.Value);
+                var fromDate = DateTime.SpecifyKind(filter.FromDate.Value, DateTimeKind.Utc);
+
+                query = query.Where(i => i.EmployeeAuths.CreatedAt >= fromDate);
             }
 
             if (filter.ToDate.HasValue)
             {
-                query = query.Where(i => i.EmployeeAuths.CreatedAt <= filter.ToDate.Value);
+                var toDate = DateTime.SpecifyKind(filter.ToDate.Value, DateTimeKind.Utc);
+
+                query = query.Where(i => i.EmployeeAuths.CreatedAt <= toDate);
             }
 
             if (!string.IsNullOrEmpty(filter.AccountStatus))
             {
-                query = query.Where(i => i.EmployeeAuths.AccountStatus.ToLower() == filter.AccountStatus.ToLower());
+                query = query.Where(i => i.EmployeeAuths.AccountStatus.ToUpper() == filter.AccountStatus.ToUpper());
             }
 
             if (!string.IsNullOrEmpty(filter.EmployeeRole))
             {
-                query = query.Where(i => i.EmployeeAuths.EmployeeRole.ToLower() == filter.EmployeeRole.ToLower());
+                query = query.Where(i => i.EmployeeAuths.EmployeeRole.ToUpper() == filter.EmployeeRole.ToUpper());
             }
 
             if (!string.IsNullOrEmpty(filter.BranchLocation))
             {
-                query = query.Where(i => i.Branch.BranchLocation.ToLower() == filter.BranchLocation.ToLower());
+                query = query.Where(i => i.Branch.BranchLocation.ToUpper() == filter.BranchLocation.ToUpper());
             }
 
             var totalEmployees = await query.CountAsync();

@@ -41,7 +41,7 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpGet("displayProductsPOS")]
+        [HttpGet("")]
         public async Task<IActionResult> DisplayProductsPOS([FromQuery] ProductFilterDTO filter)
         {
             var claims = new ClaimsGetter(User);
@@ -53,7 +53,7 @@ namespace InventorySystemBackend.Controllers
         }
 
         [AllowAnonymous]
-        [HttpGet("POSFilters")]
+        [HttpGet("filters")]
         public async Task<IActionResult> POSFilters()
         {
             var result = await POSProductListDisplayService.POSFilters();

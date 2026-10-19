@@ -26,6 +26,7 @@ namespace InventorySystemBackend.Services.AuditLogServices
             {
                 LogDisplayId = i.LogDisplayId ?? "N/A",
                 EmployeeDisplayId = i.EmployeeDisplayId ?? "N/A",
+                EmployeeName = i.EmployeeName ?? "N/A",
                 BranchLocation = i.BranchLocation ?? "N/A",
                 LogAction = i.LogAction ?? "N/A",
                 LogModule = i.LogModule ?? "N/A",
@@ -46,6 +47,7 @@ namespace InventorySystemBackend.Services.AuditLogServices
             {
                 LogDisplayId = i.LogDisplayId ?? "N/A",
                 EmployeeDisplayId = i.EmployeeDisplayId ?? "N/A",
+                EmployeeName = i.EmployeeName ?? "N/A",
                 BranchLocation = i.BranchLocation ?? "N/A",
                 LogAction = i.LogAction ?? "N/A",
                 LogModule = i.LogModule ?? "N/A",
@@ -58,19 +60,21 @@ namespace InventorySystemBackend.Services.AuditLogServices
 
                 worksheet.Cells("A1").Value = "Log ID";
                 worksheet.Cells("B1").Value = "Employee ID";
-                worksheet.Cells("C1").Value = "Branch Location";
-                worksheet.Cells("D1").Value = "Action";
-                worksheet.Cells("E1").Value = "Module";
-                worksheet.Cells("F1").Value = "Timestamp";
+                worksheet.Cells("C1").Value = "Employee Name";
+                worksheet.Cells("D1").Value = "Branch Location";
+                worksheet.Cells("E1").Value = "Action";
+                worksheet.Cells("F1").Value = "Module";
+                worksheet.Cells("G1").Value = "Timestamp";
 
                 for (int i = 0; i < data.Count; i++)
                 {
                     worksheet.Cell(i + 2, 1).Value = data[i].LogDisplayId;
                     worksheet.Cell(i + 2, 2).Value = data[i].EmployeeDisplayId;
-                    worksheet.Cell(i + 2, 3).Value = data[i].BranchLocation;
-                    worksheet.Cell(i + 2, 4).Value = data[i].LogAction;
-                    worksheet.Cell(i + 2, 5).Value = data[i].LogModule;
-                    worksheet.Cell(i + 2, 6).Value = data[i].LogTimestamp.ToString("yyyy-MM-dd HH:mm:ss");
+                    worksheet.Cell(i + 2, 3).Value = data[i].EmployeeName;
+                    worksheet.Cell(i + 2, 4).Value = data[i].BranchLocation;
+                    worksheet.Cell(i + 2, 5).Value = data[i].LogAction;
+                    worksheet.Cell(i + 2, 6).Value = data[i].LogModule;
+                    worksheet.Cell(i + 2, 7).Value = data[i].LogTimestamp.ToString("yyyy-MM-dd HH:mm:ss");
                 }
 
                 using var stream = new MemoryStream();

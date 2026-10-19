@@ -9,6 +9,7 @@ namespace InventorySystemBackend.DTOs.AuditLogDTOs
         public string? LogDisplayId { get; set; }
 
         public string? EmployeeDisplayId { get; set; }
+        public string? EmployeeName { get; set; }
         public string? BranchLocation { get; set; }
 
         public string? LogAction { get; set; }

@@ -1,5 +1,5 @@
 ﻿using InventorySystemBackend.Data;
-using InventorySystemBackend.DTOs.LoginDTOs;
+using InventorySystemBackend.DTOs.AuthDTOs;
 using InventorySystemBackend.Models.Entities;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
@@ -19,7 +19,7 @@ namespace InventorySystemBackend.Services.LoginServices
         //JWTGenerationService is here temporarily
         private readonly JWTGenerationService jwtGenerationService;
 
-        
+
         public LoginService(DatabaseContext dbContext, IConfiguration configuration, IEmailService emailService, JWTGenerationService jwtGenerationService)
         {
             this.dbContext = dbContext;
@@ -49,11 +49,10 @@ namespace InventorySystemBackend.Services.LoginServices
 
             if (string.IsNullOrEmpty(account.PasswordHash))
                 return null;
-          
+
             var result = hasher.VerifyHashedPassword(phUser, account.PasswordHash, login.Password);
 
             if (result == PasswordVerificationResult.Failed)
-
                 return null;
 
             var employee = await dbContext.EmployeeProfiles
@@ -62,8 +61,6 @@ namespace InventorySystemBackend.Services.LoginServices
 
             if (employee == null)
                 return null;
-
-
 
             if (account.PasswordStatus == "TEMPORARY")
             {
@@ -75,7 +72,9 @@ namespace InventorySystemBackend.Services.LoginServices
                         Email = account.Email,
                         Role = account.EmployeeRole,
                         BranchId = employee.BranchId,
-                        RequiresPasswordChange = true
+                        RequiresPasswordChange = true,
+                        FirstName = employee.FirstName, 
+                        LastName = employee.LastName
                     };
                 }
 
@@ -83,6 +82,25 @@ namespace InventorySystemBackend.Services.LoginServices
                 account.PasswordStatus = "ACTIVE";
                 await dbContext.SaveChangesAsync();
             }
+
+            /*
+            var otpCode = new Random().Next(100000, 999999).ToString();
+
+            var otpEntity = new OTP
+            {
+                EmployeeId = employee.EmployeeId,
+                OtpCode = otpCode,
+                Expiry = DateTime.UtcNow.AddMinutes(5),
+                CreatedAt = DateTime.UtcNow,
+                IsUsed = false
+            };
+
+            dbContext.OTP.Add(otpEntity);
+            await dbContext.SaveChangesAsync();
+
+            string fullName = $"{employee.FirstName} {employee.LastName}";
+            await emailService.SendOTPAsync(account.Email, fullName, otpCode);
+            */
 
             var token = jwtGenerationService.GenerateJWT(account, employee);
             return new LoginResponseModel
@@ -92,9 +110,10 @@ namespace InventorySystemBackend.Services.LoginServices
                 Email = account.Email,
                 Role = account.EmployeeRole,
                 BranchId = employee.BranchId,
+                BranchLocation = employee.Branch.BranchLocation,
+                //RequiresOtp = true,
                 RequiresPasswordChange = false,
             };
         }
     }
 }
-

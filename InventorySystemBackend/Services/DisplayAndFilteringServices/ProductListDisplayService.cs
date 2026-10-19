@@ -22,12 +22,31 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     p.ProductStatus.ToLower() != "archived")
                 .AsQueryable();
 
+            var stockQuery = dbContext.InventoryBatchItems.AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(filter.Branch))
+            {
+                stockQuery = stockQuery.Where(b => b.InventoryBatch.Branch.BranchLocation == filter.Branch);
+            }
+
+
+            var totalStock = await stockQuery
+                .GroupBy(b => b.ProductId)
+                .Select(g => new
+                {
+                    ProductId = g.Key,
+                    Quantity = g.Sum(b => b.Quantity)
+                })
+                .ToDictionaryAsync(
+                    x => x.ProductId,
+                    x => x.Quantity);
+
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
                 query = query.Where(p =>
-                    EF.Functions.Like(p.ProductDisplayId, $"%{filter.Search}%") ||
-                    EF.Functions.Like(p.ProductName, $"%{filter.Search}%") ||
-                    EF.Functions.Like(p.ProductBarcode, $"%{filter.Search}%"));
+                    EF.Functions.ILike(p.ProductDisplayId, $"%{filter.Search}%") ||
+                    EF.Functions.ILike(p.ProductName, $"%{filter.Search}%") ||
+                    EF.Functions.ILike(p.ProductBarcode, $"%{filter.Search}%"));
             }
 
             if (!string.IsNullOrWhiteSpace(filter.ProductType))
@@ -44,14 +63,16 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             if (filter.FromDate.HasValue)
             {
-                query = query.Where(p =>
-                    p.ProductDateCreated >= filter.FromDate.Value);
+                var fromDate = DateTime.SpecifyKind(filter.FromDate.Value, DateTimeKind.Utc);
+
+                query = query.Where(p => p.ProductDateCreated >= fromDate);
             }
 
             if (filter.ToDate.HasValue)
             {
-                query = query.Where(p =>
-                    p.ProductDateCreated <= filter.ToDate.Value);
+                var toDate = DateTime.SpecifyKind(filter.ToDate.Value, DateTimeKind.Utc);
+
+                query = query.Where(p => p.ProductDateCreated <= toDate);
             }
 
             var totalProducts = await query.CountAsync();
@@ -64,17 +85,6 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .Skip((filter.PageCount - 1) * filter.PageSize)
                 .Take(filter.PageSize)
                 .ToListAsync();
-
-            var totalStock = await dbContext.InventoryBatchItems
-                .GroupBy(i => i.ProductId)
-                .Select(g => new
-                {
-                    product_id = g.Key,
-                    stock = g.Sum(x => x.Quantity)
-                })
-                .ToDictionaryAsync(
-                    x => x.product_id,
-                    x => x.stock);
 
             var data = allProducts.Select(p => new DisplayProductDTO
             {

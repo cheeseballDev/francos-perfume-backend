@@ -41,12 +41,13 @@ namespace InventorySystemBackend.Services.InventoryServices
                 }
 
 
-                batch.ExpiryDate = dto.ExpiryDate;
+                batch.ExpiryDate = dto.ExpiryDate.HasValue ? DateTime.SpecifyKind(dto.ExpiryDate.Value, DateTimeKind.Utc) : null;
                 batchItems.Quantity = dto.Quantity;
 
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
                     EmployeeDisplayId = claims.EmployeeDisplayId,
+                    EmployeeName = claims.EmployeeName,
                     BranchLocation = claims.BranchLocation,
                     LogAction = $"Updated batch ({batchId} for product ({dto.ProductId}) - Reason: {dto.Reason}",
                     LogModule = "Inventory Management",
@@ -101,6 +102,7 @@ namespace InventorySystemBackend.Services.InventoryServices
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
                     EmployeeDisplayId = user,
+                    EmployeeName = claims.EmployeeName,
                     BranchLocation = userBranch,
                     LogAction = $"Added to inventory ({product.ProductName} - {product.ProductDisplayId})",
                     LogModule = "Inventory Management",
@@ -167,6 +169,7 @@ namespace InventorySystemBackend.Services.InventoryServices
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
                     EmployeeDisplayId = user,
+                    EmployeeName = claims.EmployeeName,
                     BranchLocation = userBranch,
                     LogAction =$"Added to inventory ({product.ProductName} - {product.ProductDisplayId})",
                     LogModule = "Inventory Management",

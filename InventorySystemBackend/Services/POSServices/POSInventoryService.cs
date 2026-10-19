@@ -38,6 +38,7 @@ namespace InventorySystemBackend.Services
                     return (0, new List<SalesOrderDetail>(), "Item not in inventory");
 
                 var product = products[item.ProductId];
+                var inventory = inventories[item.ProductId];
 
                 var remainingQty = item.Quantity;
 
@@ -72,6 +73,7 @@ namespace InventorySystemBackend.Services
                     }
                 }
 
+              
                 total += (product.ProductPrice * item.Quantity);
 
                 details.Add(new SalesOrderDetail
