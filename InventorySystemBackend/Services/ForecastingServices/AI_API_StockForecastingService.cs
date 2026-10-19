@@ -42,17 +42,17 @@ namespace InventorySystemBackend.Services.ForecastingServices
             return holidays.Contains(date.Date);
         }
 
-        public async Task<StockForeacastResultDTO> ForecastStockUsingAI(StockForecastRequestDTO dto, ClaimsGetter claims)
+        public async Task<ServiceResult> ForecastStockUsingAI(StockForecastRequestDTO dto, ClaimsGetter claims)
         {
             if (dto.BranchId <= 1)
-                throw new InvalidOperationException("This branch is not eligible for stock forecasting");
+                return ServiceResult.Fail("This branch is not eligible for stock forecasting.");
 
             var targetDate = new DateTime(dto.Year, dto.Month, 1);
             var currentMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
 
             if (targetDate < currentMonth)
             {
-                throw new InvalidOperationException("Cannot generate a forecast for a date older than today.");
+                return ServiceResult.Fail("Gemini forecast could not be deserialized.");
             }
 
             var salesDetails = await dbContext.SalesOrderDetails
@@ -340,12 +340,42 @@ namespace InventorySystemBackend.Services.ForecastingServices
             var json = JsonSerializer.Serialize(requestBody);
             var content = new StringContent(json, Encoding.UTF8, "application/json");
             var httpClient = httpClientFactory.CreateClient("GeminiService");
-            var response = await httpClient.PostAsync("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent", content);
-            var responseJson = await response.Content.ReadAsStringAsync();
+
+            var candidateModels = new[] { "gemini-1.5-flash", "gemini-2.0-flash", "gemini-3.8-flash" };
+
+            HttpResponseMessage response = null;
+            string responseJson = string.Empty;
+
+            foreach (var modelName in candidateModels)
+            {
+                var url = $"https://generativelanguage.googleapis.com/v1beta/models/{modelName}:generateContent";
+
+                try
+                {
+                    response = await httpClient.PostAsync(url, content);
+                    responseJson = await response.Content.ReadAsStringAsync();
+
+                    if (response.IsSuccessStatusCode)
+                    {
+                        break;
+                    }
+                }
+                catch (Exception)
+                {
+                    continue;
+                }
+            }
+
+            if (response == null || !response.IsSuccessStatusCode)
+            {
+                return ServiceResult.Fail($"All Gemini fallback models failed. Last response: {responseJson}");
+            }
+
+            response.EnsureSuccessStatusCode();
 
             if (!response.IsSuccessStatusCode)
             {
-                throw new InvalidOperationException($"Gemini API Error ({response.StatusCode}): {responseJson}");
+                return ServiceResult.Fail($"Gemini API Error ({response.StatusCode}): {responseJson}");
             }
 
             response.EnsureSuccessStatusCode();
@@ -362,7 +392,7 @@ namespace InventorySystemBackend.Services.ForecastingServices
 
             if (string.IsNullOrWhiteSpace(forecastJson))
             {
-                throw new InvalidOperationException("Gemini returned an empty forecasting response.");
+                return ServiceResult.Fail("Gemini returned an empty forecasting response.");
             }
 
             var result = JsonSerializer.Deserialize<StockForeacastResultDTO>(forecastJson!, new JsonSerializerOptions
@@ -372,10 +402,10 @@ namespace InventorySystemBackend.Services.ForecastingServices
 
             if (result == null)
             {
-                throw new InvalidOperationException("Gemini forecast could not be deserialized.");
+                return ServiceResult.Fail("Gemini forecast could not be deserialized.");
             }
 
-            return result;
+            return ServiceResult.Ok(result);
         }
     }
 
