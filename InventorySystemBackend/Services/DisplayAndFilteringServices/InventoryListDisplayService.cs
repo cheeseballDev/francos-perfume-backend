@@ -39,7 +39,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                         .Where(b => b.ProductId == i.ProductId && b.InventoryBatch.BranchId == i.BranchId)
                         .Sum(b => (int?)b.Quantity) ?? 0,
                     ProductBatchCount = dbContext.InventoryBatchItems
-                        .Where(b => b.ProductId == i.ProductId && b.InventoryBatch.BranchId == i.BranchId)
+                        .Where(b => b.ProductId == i.ProductId && b.InventoryBatch.BranchId == i.BranchId && b.Quantity > 0)
                         .Count(),
                     ProductDisplayId = i.Products.ProductDisplayId,
                     ProductName = i.Products.ProductName,
@@ -66,7 +66,8 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .Where(i => i.Products.ProductStatus == null || i.Products.ProductStatus.ToLower() != "archived"
                             && dbContext.InventoryBatchItems.Any(b =>
                             b.ProductId == i.ProductId &&
-                            b.InventoryBatch.BranchId == i.BranchId
+                            b.InventoryBatch.BranchId == i.BranchId &&
+                            b.Quantity > 0
                         ))
                 .AsQueryable();
 
@@ -152,7 +153,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 BranchName = i.Branch.BranchLocation,
                 ProductQuantity = totalStock.GetValueOrDefault((i.ProductId, i.BranchId), 0),
                 ProductBatchCount = dbContext.InventoryBatchItems
-                    .Where(b => b.ProductId == i.ProductId && b.InventoryBatch.BranchId == i.BranchId)
+                    .Where(b => b.ProductId == i.ProductId && b.InventoryBatch.BranchId == i.BranchId && b.Quantity > 0)
                     .Count(),
                 ProductDisplayId = i.Products.ProductDisplayId,
                 ProductName = i.Products.ProductName,

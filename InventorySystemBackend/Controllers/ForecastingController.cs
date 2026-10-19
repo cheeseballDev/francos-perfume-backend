@@ -41,7 +41,10 @@ namespace InventorySystemBackend.Controllers
         {
             ClaimsGetter claims = new ClaimsGetter(User);
             var result = await AI_API_ForecastingService.ForecastStockUsingAI(dto, claims);
-            return Ok(result);
+            if (!result.Success)
+                return NotFound(new { message = result.Message });
+
+            return Ok(result.Data);
         }
     }
 }

@@ -219,13 +219,36 @@ namespace InventorySystemBackend.Services.RequestServices
                     LogTimestamp = DateTime.UtcNow
                 });
 
-                await notificationService.NotifyBranch(
-                    fromBranchId,
-                    "New Transfer Request",
-                    $"Transfer request {request.RequestDisplayId} requires source branch approval.",
-                    "REQUEST",
-                    request.RequestId.ToString()
-                );
+                if (sourceApproval.Status == "PENDING")
+                {
+                    await notificationService.NotifyBranch(
+                        fromBranchId,
+                        "New Transfer Request",
+                        $"Transfer request {request.RequestDisplayId} requires source branch approval.",
+                        "REQUEST",
+                        request.RequestId.ToString()
+                    );
+                }
+                else if (destinationApproval.Status == "PENDING")
+                {
+                    await notificationService.NotifyBranch(
+                        toBranchId,
+                        "New Transfer Request",
+                        $"Transfer request {request.RequestDisplayId} requires destination branch approval.",
+                        "REQUEST",
+                        request.RequestId.ToString()
+                    );
+                }
+                else if (ownerApproval.Status == "PENDING")
+                {
+                    await notificationService.NotifyBranch(
+                        ownerBranchId,
+                        "New Transfer Request",
+                        $"Transfer request {request.RequestDisplayId} requires owner approval.",
+                        "REQUEST",
+                        request.RequestId.ToString()
+                    );
+                }
 
 
                 await dbContext.SaveChangesAsync();
