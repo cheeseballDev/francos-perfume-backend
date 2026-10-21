@@ -15,7 +15,7 @@ namespace InventorySystemBackend.Services.TransactionServices
             this.dbContext = dbContext;
         }
 
-        public async Task ImportTransactions(IFormFile file)
+        public async Task ImportTransactions(IFormFile file, ClaimsGetter claims)
         {
             using var transaction = await dbContext.Database.BeginTransactionAsync();
 
@@ -136,6 +136,16 @@ namespace InventorySystemBackend.Services.TransactionServices
                             }
                         }
                     }
+
+                    dbContext.AuditLogs.Add(new AuditLogs
+                    {
+                        EmployeeDisplayId = claims.EmployeeDisplayId,
+                        EmployeeName = claims.EmployeeName,
+                        BranchLocation = claims.BranchLocation,
+                        LogAction = "Imported transactions",
+                        LogModule = "TRANSACTIONS",
+                        LogTimestamp = DateTime.UtcNow
+                    });
 
                     await dbContext.SaveChangesAsync();
                 }

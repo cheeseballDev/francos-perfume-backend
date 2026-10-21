@@ -2,8 +2,10 @@
 using InventorySystemBackend.Data;
 using InventorySystemBackend.DTOs.FilterDTOs;
 using InventorySystemBackend.DTOs.TransactionDTOs;
+using InventorySystemBackend.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 using QuestPDF.Fluent;
+using System.Security.Claims;
 
 namespace InventorySystemBackend.Services.TransactionServices
 {
@@ -16,8 +18,7 @@ namespace InventorySystemBackend.Services.TransactionServices
             this.dbContext = dbContext;
         }
 
-        //add claims as a parameter at deployment
-        public async Task<byte[]> GenerateTransactionPDF(TransactionFilterDTO? filter = null)
+        public async Task<byte[]> GenerateTransactionPDF(ClaimsGetter claims, TransactionFilterDTO? filter = null)
         {
             //var role = claims.Role;
             //var userBranchId = int.Parse(claims.BranchId);
@@ -68,11 +69,23 @@ namespace InventorySystemBackend.Services.TransactionServices
                 }).ToList()
             }).ToList();
 
+            dbContext.AuditLogs.Add(new AuditLogs
+            {
+                EmployeeDisplayId = claims.EmployeeDisplayId,
+                EmployeeName = claims.EmployeeName,
+                BranchLocation = claims.BranchLocation,
+                LogAction = $"Exported transaction",
+                LogModule = "TRANSACTIONS",
+                LogTimestamp = DateTime.UtcNow
+            });
+
+            await dbContext.SaveChangesAsync();
+
             var document = new TransactionsDocument(data);
             return document.GeneratePdf();
         }
 
-        public async Task<byte[]> GenerateTransactionXlsx(TransactionFilterDTO? filter = null)
+        public async Task<byte[]> GenerateTransactionXlsx(ClaimsGetter claims, TransactionFilterDTO? filter = null)
         {
             //var role = claims.Role;
             //var userBranchId = int.Parse(claims.BranchId);
@@ -127,6 +140,18 @@ namespace InventorySystemBackend.Services.TransactionServices
                     Qty = item.Quantity
                 }).ToList()
             }).ToList();
+
+            dbContext.AuditLogs.Add(new AuditLogs
+            {
+                EmployeeDisplayId = claims.EmployeeDisplayId,
+                EmployeeName = claims.EmployeeName,
+                BranchLocation = claims.BranchLocation,
+                LogAction = $"Exported transaction",
+                LogModule = "TRANSACTIONS",
+                LogTimestamp = DateTime.UtcNow
+            });
+
+            await dbContext.SaveChangesAsync();
 
             using (var package = new XLWorkbook())
             {

@@ -54,10 +54,10 @@ namespace InventorySystemBackend.Controllers
         //remove AllowAnonymous at deployment
         [AllowAnonymous]
         [HttpGet("pdf")]
-        public async Task<IActionResult> GenerateTransactionPDF()
+        public async Task<IActionResult> GenerateTransactionPDF(TransactionFilterDTO dto)
         {
-            //var claims = new ClaimsGetter(User);
-            var pdfBytes = await transactionExportService.GenerateTransactionPDF();
+            var claims = new ClaimsGetter(User);
+            var pdfBytes = await transactionExportService.GenerateTransactionPDF(claims, dto);
             return File(pdfBytes, "application/pdf", $"transaction list {DateTime.Now:dd-MM-yyyy}.pdf");
         }
 
@@ -66,8 +66,8 @@ namespace InventorySystemBackend.Controllers
         [HttpGet("excel")]
         public async Task<IActionResult> GenerateTransactionXlsx([FromQuery] TransactionFilterDTO filter)
         {
-            //var claims = new ClaimsGetter(User);
-            var excelBytes = await transactionExportService.GenerateTransactionXlsx(filter);
+            var claims = new ClaimsGetter(User);
+            var excelBytes = await transactionExportService.GenerateTransactionXlsx(claims, filter);
 
             if(excelBytes == null)
                 return BadRequest("Failed to export transactions to Excel");
@@ -79,10 +79,11 @@ namespace InventorySystemBackend.Controllers
         [HttpPost("excel")]
         public async Task<IActionResult> ImportTransactions(IFormFile file)
         {
+            var claims = new ClaimsGetter(User);
             if (file == null || file.Length == 0)
                 return BadRequest("No file uploaded.");
 
-            await transactionImportService.ImportTransactions(file);
+            await transactionImportService.ImportTransactions(file, claims);
 
             return Ok("Transactions imported successfully.");
         }

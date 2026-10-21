@@ -1,10 +1,12 @@
 ﻿using ClosedXML.Excel;
-using QuestPDF.Fluent;
 using InventorySystemBackend.Data;
 using InventorySystemBackend.DTOs.AuditLogDTOs;
 using InventorySystemBackend.DTOs.TransactionDTOs;
+using InventorySystemBackend.Models.Entities;
 using InventorySystemBackend.Services.TransactionServices;
 using Microsoft.EntityFrameworkCore;
+using QuestPDF.Fluent;
+using System.Security.Claims;
 
 namespace InventorySystemBackend.Services.AuditLogServices
 {
@@ -16,11 +18,11 @@ namespace InventorySystemBackend.Services.AuditLogServices
             this.dbContext = dbContext;
         }
 
-        public async Task<byte[]> GenerateAuditLogPDF()
+        public async Task<byte[]> GenerateAuditLogPDF(ClaimsGetter claims)
         {
-            var query = dbContext.AuditLogs.AsQueryable();
-
-            var transactions = await query.ToListAsync();
+            var transactions = await dbContext.AuditLogs
+                .AsNoTracking()
+                .ToListAsync();
 
             var data = transactions.Select(i => new AuditLogDisplayDTO
             {
@@ -33,15 +35,27 @@ namespace InventorySystemBackend.Services.AuditLogServices
                 LogTimestamp = i.LogTimestamp
             }).ToList();
 
+            dbContext.AuditLogs.Add(new AuditLogs
+            {
+                EmployeeDisplayId = claims.EmployeeDisplayId,
+                EmployeeName = claims.EmployeeName,
+                BranchLocation = claims.BranchLocation,
+                LogAction = $"Exported audit logs",
+                LogModule = "AUDIT LOGS",
+                LogTimestamp = DateTime.UtcNow
+            });
+
+            await dbContext.SaveChangesAsync();
+
             var document = new AuditLogDocument(data);
             return document.GeneratePdf();
         }
 
-        public async Task<byte[]> GenerateAuditLogXlsx()
+        public async Task<byte[]> GenerateAuditLogXlsx(ClaimsGetter claims)
         {
-            var query = dbContext.AuditLogs.AsQueryable();
-
-            var transactions = await query.ToListAsync();
+            var transactions = await dbContext.AuditLogs
+                .AsNoTracking()
+                .ToListAsync();
 
             var data = transactions.Select(i => new AuditLogDisplayDTO
             {
@@ -80,6 +94,18 @@ namespace InventorySystemBackend.Services.AuditLogServices
                 using var stream = new MemoryStream();
                 package.SaveAs(stream);
                 stream.Position = 0;
+
+                dbContext.AuditLogs.Add(new AuditLogs
+                {
+                    EmployeeDisplayId = claims.EmployeeDisplayId,
+                    EmployeeName = claims.EmployeeName,
+                    BranchLocation = claims.BranchLocation,
+                    LogAction = $"Exported audit logs",
+                    LogModule = "AUDIT LOGS",
+                    LogTimestamp = DateTime.UtcNow
+                });
+
+                await dbContext.SaveChangesAsync();
 
                 return stream.ToArray();
             }

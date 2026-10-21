@@ -60,8 +60,8 @@ namespace InventorySystemBackend.Controllers
         [HttpGet("pdf")]
         public async Task<IActionResult> GenerateAuditLogPDF()
         {
-            //var claims = new ClaimsGetter(User);
-            var pdfBytes = await auditLogExportService.GenerateAuditLogPDF();
+            var claims = new ClaimsGetter(User);
+            var pdfBytes = await auditLogExportService.GenerateAuditLogPDF(claims);
             return File(pdfBytes, "application/pdf", $"audit log list {DateTime.Now:dd-MM-yyyy}.pdf");
         }
 
@@ -70,8 +70,8 @@ namespace InventorySystemBackend.Controllers
         [HttpGet("excel")]
         public async Task<IActionResult> GenerateAuditLogXlsx()
         {
-            //var claims = new ClaimsGetter(User);
-            var excelBytes = await auditLogExportService.GenerateAuditLogXlsx();
+            var claims = new ClaimsGetter(User);
+            var excelBytes = await auditLogExportService.GenerateAuditLogXlsx(claims);
 
             if (excelBytes == null)
                 return BadRequest("Failed to export audit logs to Excel");
