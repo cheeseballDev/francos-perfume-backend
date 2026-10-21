@@ -8,7 +8,6 @@
     public string? BranchLocation { get; set; }
     public bool RequiresPasswordChange { get; set; }
     public bool RequiresOtp { get; set; }
-    public string? Message { get; set; }
     public string FirstName { get; set; }
     public string LastName { get; set; }
 }

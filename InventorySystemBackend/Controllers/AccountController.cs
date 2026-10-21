@@ -1,8 +1,7 @@
 ﻿using InventorySystemBackend.Data;
-using InventorySystemBackend.DTOs;
+using InventorySystemBackend.DTOs.AccountDTOs;
 using InventorySystemBackend.DTOs.EmployeeDTOs;
 using InventorySystemBackend.DTOs.FilterDTOs;
-using InventorySystemBackend.Models.Entities;
 using InventorySystemBackend.Services;
 using InventorySystemBackend.Services.DisplayAndFilteringServices;
 using InventorySystemBackend.Services.EmployeeServices;

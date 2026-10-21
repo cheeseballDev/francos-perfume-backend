@@ -1,4 +1,5 @@
-﻿using InventorySystemBackend.Data;
+﻿using FirebaseAdmin.Messaging;
+using InventorySystemBackend.Data;
 using InventorySystemBackend.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,15 +16,18 @@ namespace InventorySystemBackend.Services
 
         public async Task NotifyBranch(int branchId, string title, string message, string type, string? referenceId = null)
         {
-            var managers = await dbContext.EmployeeProfiles
-                .Where(e => e.BranchId == branchId &&
-                    (e.EmployeeAuths.EmployeeRole == "MANAGER" || e.EmployeeAuths.EmployeeRole == "OWNER"))
-                .Select(e => e.EmployeeId)
+            var branchPeople = await dbContext.EmployeeAuths
+                .Join(dbContext.EmployeeProfiles,
+                        auth => auth.EmployeeId,
+                        profile => profile.EmployeeId,
+                        (auth, profile) => new { auth.EmployeeId, profile.BranchId, auth.FcmToken })
+                .Where(x => x.BranchId == branchId)
+                .Select(x => new { x.EmployeeId, x.FcmToken })
                 .ToListAsync();
 
-            var notifications = managers.Select(employeeId => new Notifications
+            var notifications = branchPeople.Select(employee => new Notifications
             {
-                EmployeeId = employeeId,
+                EmployeeId = employee.EmployeeId,
                 BranchId = branchId,
                 Title = title,
                 Message = message,
@@ -35,6 +39,11 @@ namespace InventorySystemBackend.Services
 
             dbContext.Notifications.AddRange(notifications);
             await dbContext.SaveChangesAsync();
+
+            foreach (var people in branchPeople.Where(m => !string.IsNullOrEmpty(m.FcmToken)))
+            {
+                await SendFcmPushAsync(people.FcmToken!, title, message, type, referenceId);
+            }
         }
 
         public async Task NotifyEmployee(int employeeId, int branchId, string title, string message, string type, string? referenceId = null)
@@ -51,6 +60,38 @@ namespace InventorySystemBackend.Services
                 CreatedAt = DateTime.UtcNow
             });
             await dbContext.SaveChangesAsync();
+
+            var fcmToken = await dbContext.EmployeeAuths
+                .Where(e => e.EmployeeId == employeeId)
+                .Select(e => e.FcmToken)
+                .FirstOrDefaultAsync();
+
+            if (!string.IsNullOrEmpty(fcmToken))
+            {
+                await SendFcmPushAsync(fcmToken, title, message, type, referenceId);
+            }
+        }
+
+        private async Task SendFcmPushAsync(string fcmToken, string title, string body, string type, string? referenceId)
+        {
+            var fcmMessage = new Message()
+            {
+                Token = fcmToken,
+                Notification = new Notification()
+                {
+                    Title = title,
+                    Body = body
+                },
+                Data = new Dictionary<string, string>()
+                {
+                    { "type", type ?? "" },
+                    { "referenceId", referenceId ?? "" }
+                }
+            };
+
+            await FirebaseMessaging.DefaultInstance.SendAsync(fcmMessage);
         }
     }
 }
+
+

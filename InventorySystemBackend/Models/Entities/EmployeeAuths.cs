@@ -8,13 +8,12 @@ namespace InventorySystemBackend.Models.Entities
     {
         [Key]
         public int AuthId { get; set; }
-
         public int EmployeeId { get; set; }
-
         public required string Email { get; set; }
         public string? PasswordHash { get; set; }
         public string? EmployeeRole { get; set; }
         public string? ProviderId { get; set; }
+        public string? FcmToken{ get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;    
         public string? PasswordStatus { get; set; }

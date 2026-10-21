@@ -1,7 +1,10 @@
+using FirebaseAdmin;
+using Google.Apis.Auth.OAuth2;
 using InventorySystemBackend.Data;
 using InventorySystemBackend.Services;
-using InventorySystemBackend.Services.AuditLogServices;
 using InventorySystemBackend.Services.ArchivingServices;
+using InventorySystemBackend.Services.AuditLogServices;
+using InventorySystemBackend.Services.AuthServices;
 using InventorySystemBackend.Services.DatabaseServices;
 using InventorySystemBackend.Services.DeliveryServices;
 using InventorySystemBackend.Services.DiscountServices;
@@ -12,20 +15,33 @@ using InventorySystemBackend.Services.InventoryServices;
 using InventorySystemBackend.Services.LoginServices;
 using InventorySystemBackend.Services.ProductServices;
 using InventorySystemBackend.Services.RequestServices;
+using InventorySystemBackend.Services.TransactionServices;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
-using System.Text.Json;
-using System.Text;
-using InventorySystemBackend.Services.TransactionServices;
 using QuestPDF.Infrastructure;
-using InventorySystemBackend.Services.AuthServices;
+using System.Text;
+using System.Text.Json;
 
 QuestPDF.Settings.License = LicenseType.Community;
 
 var builder = WebApplication.CreateBuilder(args);
+
+string pathToFirebaseConfig = Path.Combine(builder.Environment.ContentRootPath, "onefranco-3000e-firebase-adminsdk-fbsvc-913cc9dc28.json");
+if (FirebaseApp.DefaultInstance == null)
+{
+    if (!File.Exists(pathToFirebaseConfig))
+    {
+        throw new FileNotFoundException("Firebase service account credentials were not found", pathToFirebaseConfig);
+    }
+
+    FirebaseApp.Create(new AppOptions
+    {
+        Credential = CredentialFactory.FromFile<ServiceAccountCredential>(pathToFirebaseConfig).ToGoogleCredential()
+    });
+}
 
 builder.Services.AddHttpClient("GeminiService", client =>
 {

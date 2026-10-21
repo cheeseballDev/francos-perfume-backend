@@ -1,5 +1,7 @@
 ﻿using InventorySystemBackend.Data;
+using InventorySystemBackend.DTOs.AccountDTOs;
 using InventorySystemBackend.DTOs.AuthDTOs;
+using InventorySystemBackend.Models.Entities;
 using InventorySystemBackend.Services;
 using InventorySystemBackend.Services.AuthServices;
 using InventorySystemBackend.Services.LoginServices;
@@ -17,12 +19,16 @@ namespace InventorySystemBackend.Controllers
         private readonly LoginService loginService;
         private readonly OTPService otpService;
         private readonly ForgotPasswordService forgotPasswordService;
+        private readonly DatabaseContext dbContext;
+        private readonly NotificationService notificationService;
 
-        public AuthController(LoginService loginService, OTPService otpService, ForgotPasswordService forgotPasswordService)
+        public AuthController(LoginService loginService, OTPService otpService, ForgotPasswordService forgotPasswordService, DatabaseContext dbContext, NotificationService notificationService)
         {
             this.loginService = loginService;
             this.otpService = otpService;
             this.forgotPasswordService = forgotPasswordService;
+            this.dbContext = dbContext;
+            this.notificationService = notificationService;
         }
 
         [AllowAnonymous]
@@ -85,6 +91,26 @@ namespace InventorySystemBackend.Controllers
                 return BadRequest(result);
 
             return Ok(result);
+        }
+
+        [HttpPost("register-token")]
+        public async Task<IActionResult> RegisterToken([FromBody] RegisterTokenDTO dto)
+        {
+            var claims = new ClaimsGetter(User);
+
+            if (!int.TryParse(claims.EmployeeId, out var employeeId))
+                return BadRequest("Invalid employee ID");
+
+            var employee = await dbContext.EmployeeAuths
+                .FirstOrDefaultAsync(e => e.EmployeeId == employeeId);
+
+            if (employee == null)
+                return NotFound("Employee not found");
+
+            employee.FcmToken = dto.Token;
+            await dbContext.SaveChangesAsync();
+
+            return Ok(dto.Token);
         }
     }
 }
