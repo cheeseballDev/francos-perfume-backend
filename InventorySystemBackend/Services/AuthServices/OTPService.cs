@@ -15,18 +15,18 @@ namespace InventorySystemBackend.Services.LoginServices
             this.JWTGenerationService = jwtGenerationService;
         }
 
-        public async Task<LoginResponseModel?> VerifyOTP(OTPDTO request)
+        public async Task<ServiceResult> VerifyOTP(OTPDTO request)
         {
             if (string.IsNullOrWhiteSpace(request.Email) ||
                 string.IsNullOrWhiteSpace(request.Otp))
-                return null;
+                return ServiceResult.Fail("Fill up all fields");
 
             var account = await dbContext.EmployeeAuths
                 .FirstOrDefaultAsync(x =>
                     x.Email == request.Email);
 
             if (account == null)
-                return null;
+                return ServiceResult.Fail("Invalid credentials");
 
             var employee = await dbContext.EmployeeProfiles
                 .Include(x => x.Branch)
@@ -34,7 +34,7 @@ namespace InventorySystemBackend.Services.LoginServices
                     x.EmployeeId == account.EmployeeId);
 
             if (employee == null)
-                return null;
+                return ServiceResult.Fail("Invalid credentials");
 
             var otp = await dbContext.OTP
                 .Where(x =>
@@ -44,13 +44,13 @@ namespace InventorySystemBackend.Services.LoginServices
                 .FirstOrDefaultAsync();
 
             if (otp == null)
-                return null;
+                return ServiceResult.Fail("Invalid OTP");
 
             if (otp.Expiry < DateTime.UtcNow)
-                return null;
+                return ServiceResult.Fail("OTP has expired");
 
             if (otp.OtpCode != request.Otp)
-                return null;
+                return ServiceResult.Fail("Invalid OTP");
 
             otp.IsUsed = true;
 
@@ -58,7 +58,7 @@ namespace InventorySystemBackend.Services.LoginServices
 
             var token = JWTGenerationService.GenerateJWT(account, employee);
 
-            return new LoginResponseModel
+            return ServiceResult.Ok(new LoginResponseModel
             {
                 AccessToken = token,
                 Email = account.Email,
@@ -66,26 +66,26 @@ namespace InventorySystemBackend.Services.LoginServices
                 BranchId = employee.BranchId,
                 RequiresOtp = false,
                 RequiresPasswordChange = false
-            };
+            });
         }
 
-        public async Task<string?> VerifyOtpForPasswordResetAsync(ForgotPasswordOTPDTO request)
+        public async Task<ServiceResult> VerifyOtpForPasswordResetAsync(ForgotPasswordOTPDTO request)
         {
             if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Otp))
-                return null;
+                return ServiceResult.Fail("Fill up all fields");
 
             var normalizedEmail = request.Email.Trim().ToLower();
             var account = await dbContext.EmployeeAuths
                 .FirstOrDefaultAsync(x => x.Email != null && x.Email.ToLower() == normalizedEmail);
 
             if (account == null)
-                return null;
+                return ServiceResult.Fail("Invalid credentials");
 
             var employee = await dbContext.EmployeeProfiles
                 .FirstOrDefaultAsync(x => x.EmployeeId == account.EmployeeId);
 
             if (employee == null)
-                return null;
+                return ServiceResult.Fail("Invalid credentials");
 
             var otp = await dbContext.OTP
                 .Where(x => x.EmployeeId == employee.EmployeeId && !x.IsUsed)
@@ -93,12 +93,12 @@ namespace InventorySystemBackend.Services.LoginServices
                 .FirstOrDefaultAsync();
 
             if (otp == null || otp.Expiry < DateTime.UtcNow || otp.OtpCode != request.Otp)
-                return null;
+                return ServiceResult.Fail("Invalid OTP");
 
             otp.IsUsed = true;
             await dbContext.SaveChangesAsync();
 
-            return JWTGenerationService.GeneratePasswordResetToken(account, employee);
+            return ServiceResult.Ok(JWTGenerationService.GeneratePasswordResetToken(account, employee));
         }
     }
 }

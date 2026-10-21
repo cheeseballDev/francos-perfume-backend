@@ -28,10 +28,10 @@ namespace InventorySystemBackend.Services.LoginServices
             this.jwtGenerationService = jwtGenerationService;
         }
 
-        public async Task<LoginResponseModel?> Login(LoginDTO login)
+        public async Task<ServiceResult> Login(LoginDTO login)
         {
             if (string.IsNullOrWhiteSpace(login.Email) || string.IsNullOrWhiteSpace(login.Password))
-                return null;
+                return ServiceResult.Fail("Fill up all fields");
 
             var normalizedEmail = login.Email.Trim().ToLower();
 
@@ -39,34 +39,37 @@ namespace InventorySystemBackend.Services.LoginServices
                 .FirstOrDefaultAsync(x => x.Email != null && x.Email.ToLower() == normalizedEmail);
 
             if (account == null)
-                return null;
+                return ServiceResult.Fail("Invalid credentials");
 
             if (account.AccountStatus == "ARCHIVED")
-                return null;
+                return ServiceResult.Fail("Account is archived");
+
+            if(account.AccountStatus == "DEACTIVATED")
+                return ServiceResult.Fail("Account is deactivated");
 
             var hasher = new PasswordHasher<object>();
             var phUser = new object();
 
             if (string.IsNullOrEmpty(account.PasswordHash))
-                return null;
+                return ServiceResult.Fail("Invalid credentials");
 
             var result = hasher.VerifyHashedPassword(phUser, account.PasswordHash, login.Password);
 
             if (result == PasswordVerificationResult.Failed)
-                return null;
+                return ServiceResult.Fail("Invalid credentials");
 
             var employee = await dbContext.EmployeeProfiles
                 .Include(x => x.Branch)
                 .FirstOrDefaultAsync(x => x.EmployeeId == account.EmployeeId);
 
             if (employee == null)
-                return null;
+                return ServiceResult.Fail("Invalid credentials");
 
             if (account.PasswordStatus == "TEMPORARY")
             {
                 if (string.IsNullOrWhiteSpace(login.NewPassword))
                 {
-                    return new LoginResponseModel
+                    return ServiceResult.Ok(new LoginResponseModel
                     {
                         EmployeeId = employee.EmployeeId,
                         Email = account.Email,
@@ -75,7 +78,7 @@ namespace InventorySystemBackend.Services.LoginServices
                         RequiresPasswordChange = true,
                         FirstName = employee.FirstName, 
                         LastName = employee.LastName
-                    };
+                    });
                 }
 
                 account.PasswordHash = hasher.HashPassword(phUser, login.NewPassword);
@@ -103,7 +106,7 @@ namespace InventorySystemBackend.Services.LoginServices
             */
 
             var token = jwtGenerationService.GenerateJWT(account, employee);
-            return new LoginResponseModel
+            return ServiceResult.Ok(new LoginResponseModel
             {
                 EmployeeId = employee.EmployeeId,
                 AccessToken = token,
@@ -113,7 +116,7 @@ namespace InventorySystemBackend.Services.LoginServices
                 BranchLocation = employee.Branch.BranchLocation,
                 //RequiresOtp = true,
                 RequiresPasswordChange = false,
-            };
+            });
         }
     }
 }

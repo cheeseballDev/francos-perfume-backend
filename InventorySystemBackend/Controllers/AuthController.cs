@@ -31,8 +31,8 @@ namespace InventorySystemBackend.Controllers
         {
             var result = await loginService.Login(dto);
 
-            if (result == null)
-                return Unauthorized("Invalid credentials");
+            if (!result.Success)
+                return Unauthorized(result.Message);
 
             return Ok(result);
         }
@@ -70,10 +70,10 @@ namespace InventorySystemBackend.Controllers
         {
             var resetToken = await otpService.VerifyOtpForPasswordResetAsync(dto);
 
-            if (string.IsNullOrEmpty(resetToken))
-                return Unauthorized(ServiceResult.Fail("Invalid or expired verification code."));
+            if (!resetToken.Success)
+                return Unauthorized(resetToken.Message);
 
-            return Ok(new { token = resetToken, message = "OTP verified successfully." });
+            return Ok(new { token = resetToken.Data, message = "OTP verified successfully." });
         }
 
         [AllowAnonymous]
