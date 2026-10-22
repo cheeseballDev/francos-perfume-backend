@@ -43,8 +43,6 @@ namespace InventorySystemBackend.Controllers
             return Ok(result);
         }
 
-        //Currently disabled so that we don't have to constantly login with OTP
-        /*
         [AllowAnonymous]
         [HttpPost("OTP")]
         public async Task<IActionResult> OTP(OTPDTO dto)
@@ -56,7 +54,6 @@ namespace InventorySystemBackend.Controllers
 
             return Ok(result);
         }
-        */
 
         [AllowAnonymous]
         [HttpPost("send-forgot-password-otp")]
@@ -111,6 +108,18 @@ namespace InventorySystemBackend.Controllers
             await dbContext.SaveChangesAsync();
 
             return Ok(dto.Token);
+        }
+
+        [AllowAnonymous]
+        [HttpPost("resend-otp")]
+        public async Task<IActionResult> ResendOtp([FromBody] ForgotPasswordDTO dto)
+        {
+            var result = await otpService.RegenerateOtpAsync(dto.Email);
+
+            if (!result.Success)
+                return BadRequest(result);
+
+            return Ok(result);
         }
     }
 }

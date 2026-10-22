@@ -12,6 +12,7 @@ namespace InventorySystemBackend.Models.Entities
         public required string OtpCode { get; set; }
         public DateTime Expiry { get; set; }
         public bool IsUsed { get; set; } = false;
+        public int Attempts { get; set; } = 0;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         [ForeignKey("EmployeeId")]
         public AccountProfiles? Employee { get; set; }
