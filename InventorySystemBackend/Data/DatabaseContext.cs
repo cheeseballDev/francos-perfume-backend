@@ -33,6 +33,10 @@ namespace InventorySystemBackend.Data
                 .HasOne(e => e.EmployeeAuths)
                 .WithOne(ea => ea.Employee)
                 .HasForeignKey<EmployeeAuths>(ea => ea.EmployeeId);
+
+            modelBuilder.Entity<InventoryBatchItems>()
+                .Property<uint>("xmin")
+                .IsRowVersion();
         }
 
         public DbSet<AccountProfiles> EmployeeProfiles { get; set; }

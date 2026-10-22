@@ -63,18 +63,17 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             if (filter.FromDate.HasValue)
             {
-                var fromDate = DateTime.SpecifyKind(filter.FromDate.Value, DateTimeKind.Utc);
+                var fromDate = FilipinoTime.StartOfDayUtc(filter.FromDate.Value);
 
-                query = query.Where(p => p.ProductDateCreated >= fromDate);
+                query = query.Where(i => i.ProductDateCreated >= fromDate);
             }
 
             if (filter.ToDate.HasValue)
             {
-                var toDate = DateTime.SpecifyKind(filter.ToDate.Value, DateTimeKind.Utc);
+                var toDate = FilipinoTime.EndOfDayUtc(filter.ToDate.Value);
 
-                query = query.Where(p => p.ProductDateCreated <= toDate);
+                query = query.Where(i => i.ProductDateCreated <= toDate);
             }
-
             var totalProducts = await query.CountAsync();
 
             var totalProductsPages = (int)Math.Ceiling(

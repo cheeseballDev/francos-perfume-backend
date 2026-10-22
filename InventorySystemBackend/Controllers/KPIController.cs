@@ -72,11 +72,11 @@ namespace InventorySystemBackend.Controllers
             return Ok(result.Data);
         }
 
-        [HttpGet("transaction/total")]
-        public async Task<IActionResult> GetTotalTransactionsKPI()
+        [HttpGet("transaction/recent")]
+        public async Task<IActionResult> GetRecentTransactionsKPI()
         {
             var claims = new ClaimsGetter(User);
-            var result = await kpiServices.GetTotalTransactionsKPI(claims);
+            var result = await kpiServices.GetRecentTransactionsKPI(claims);
 
             if (!result.Success)
                 return NotFound(new { message = result.Message });

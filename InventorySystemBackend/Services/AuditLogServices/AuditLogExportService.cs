@@ -1,7 +1,7 @@
 ﻿using ClosedXML.Excel;
 using InventorySystemBackend.Data;
 using InventorySystemBackend.DTOs.AuditLogDTOs;
-using InventorySystemBackend.DTOs.TransactionDTOs;
+using InventorySystemBackend.DTOs.FilterDTOs;
 using InventorySystemBackend.Models.Entities;
 using InventorySystemBackend.Services.TransactionServices;
 using Microsoft.EntityFrameworkCore;
@@ -18,13 +18,31 @@ namespace InventorySystemBackend.Services.AuditLogServices
             this.dbContext = dbContext;
         }
 
-        public async Task<byte[]> GenerateAuditLogPDF(ClaimsGetter claims)
+        public async Task<byte[]> GenerateAuditLogPDF(ClaimsGetter claims, AuditLogFilterDTO? filter = null)
         {
-            var transactions = await dbContext.AuditLogs
-                .AsNoTracking()
-                .ToListAsync();
+            var query = dbContext.AuditLogs.AsQueryable();
 
-            var data = transactions.Select(i => new AuditLogDisplayDTO
+            if (filter != null)
+            {
+                if (filter.FromDate.HasValue)
+                {
+                    var fromDate = FilipinoTime.StartOfDayUtc(filter.FromDate.Value);
+
+                    query = query.Where(i => i.LogTimestamp >= fromDate);
+                }
+
+                if (filter.ToDate.HasValue)
+                {
+                    var toDate = FilipinoTime.EndOfDayUtc(filter.ToDate.Value);
+
+                    query = query.Where(i => i.LogTimestamp <= toDate);
+                }
+            }
+
+            query = query.OrderByDescending(so => so.LogTimestamp);
+            var logs = await query.ToListAsync();
+
+            var data = logs.Select(i => new AuditLogDisplayDTO
             {
                 LogDisplayId = i.LogDisplayId ?? "N/A",
                 EmployeeDisplayId = i.EmployeeDisplayId ?? "N/A",
@@ -51,13 +69,31 @@ namespace InventorySystemBackend.Services.AuditLogServices
             return document.GeneratePdf();
         }
 
-        public async Task<byte[]> GenerateAuditLogXlsx(ClaimsGetter claims)
+        public async Task<byte[]> GenerateAuditLogXlsx(ClaimsGetter claims, AuditLogFilterDTO? filter = null)
         {
-            var transactions = await dbContext.AuditLogs
-                .AsNoTracking()
-                .ToListAsync();
+            var query = dbContext.AuditLogs.AsQueryable();
 
-            var data = transactions.Select(i => new AuditLogDisplayDTO
+            if (filter != null)
+            {
+                if (filter.FromDate.HasValue)
+                {
+                    var fromDate = FilipinoTime.StartOfDayUtc(filter.FromDate.Value);
+
+                    query = query.Where(i => i.LogTimestamp >= fromDate);
+                }
+
+                if (filter.ToDate.HasValue)
+                {
+                    var toDate = FilipinoTime.EndOfDayUtc(filter.ToDate.Value);
+
+                    query = query.Where(i => i.LogTimestamp <= toDate);
+                }
+            }
+
+            query = query.OrderByDescending(so => so.LogTimestamp);
+            var logs = await query.ToListAsync();
+
+            var data = logs.Select(i => new AuditLogDisplayDTO
             {
                 LogDisplayId = i.LogDisplayId ?? "N/A",
                 EmployeeDisplayId = i.EmployeeDisplayId ?? "N/A",

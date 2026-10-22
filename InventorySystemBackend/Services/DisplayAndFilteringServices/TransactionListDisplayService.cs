@@ -60,14 +60,16 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             if (filter.FromDate.HasValue)
             {
-                var fromDate = DateTime.SpecifyKind(filter.FromDate.Value, DateTimeKind.Utc);
-                query = query.Where(so => so.SalesTimestamp >= fromDate);
+                var fromDate = FilipinoTime.StartOfDayUtc(filter.FromDate.Value);
+
+                query = query.Where(i => i.SalesTimestamp >= fromDate);
             }
 
             if (filter.ToDate.HasValue)
             {
-                var toDate = DateTime.SpecifyKind(filter.ToDate.Value, DateTimeKind.Utc);
-                query = query.Where(so => so.SalesTimestamp <= toDate);
+                var toDate = FilipinoTime.EndOfDayUtc(filter.ToDate.Value);
+
+                query = query.Where(i => i.SalesTimestamp <= toDate);
             }
 
             if (filter.ProcessedBy.HasValue)

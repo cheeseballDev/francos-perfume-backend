@@ -133,6 +133,11 @@ public class POSService
                 receipt
             });
         }
+        catch (DbUpdateConcurrencyException)
+        {
+            await transaction.RollbackAsync();
+            return ServiceResult.Fail("Stock changed, try again");
+        }
         catch (Exception ex)
         {
             await transaction.RollbackAsync();

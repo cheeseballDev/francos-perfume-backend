@@ -25,7 +25,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     on batchItem.BatchId equals batch.BatchId
                 where inv.BranchId == Convert.ToInt32(claims.BranchId)
                       && batch.BranchId == Convert.ToInt32(claims.BranchId)
-                      && (inv.Products == null || inv.Products.ProductStatus == null || inv.Products.ProductStatus != "archived")
+                      && (inv.Products == null || inv.Products.ProductStatus == null || inv.Products.ProductStatus.ToUpper() != "ARCHIVED")
                 group batchItem by new
                 {
                     inv.ProductId,

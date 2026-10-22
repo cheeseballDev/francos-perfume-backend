@@ -14,30 +14,32 @@ namespace InventorySystemBackend.Services.ForecastingServices
     {
         private readonly DatabaseContext dbContext;
         private readonly IHttpClientFactory httpClientFactory;
+        private readonly IConfiguration configuration;
 
-        public AI_API_StockForecastingService(DatabaseContext dbContext, IHttpClientFactory httpClientFactory)
+        public AI_API_StockForecastingService(DatabaseContext dbContext, IHttpClientFactory httpClientFactory, IConfiguration configuration)
         {
             this.dbContext = dbContext;
             this.httpClientFactory = httpClientFactory;
+            this.configuration = configuration;
         }
 
         public bool IsHoliday(DateTime date)
         {
             var holidays = new List<DateTime>
-            {
-                new DateTime(date.Year, 1, 1),
-                new DateTime(date.Year, 2, 25),
-                new DateTime(date.Year, 4, 9),
-                new DateTime(date.Year, 5, 1),
-                new DateTime(date.Year, 6, 12),
-                new DateTime(date.Year, 8, 21),
-                new DateTime(date.Year, 11, 1),
-                new DateTime(date.Year, 11, 2),
-                new DateTime(date.Year, 11, 30),
-                new DateTime(date.Year, 12, 25),
-                new DateTime(date.Year, 12, 30),
-                new DateTime(date.Year, 12, 31)
-            };
+        {
+            new DateTime(date.Year, 1, 1),
+            new DateTime(date.Year, 2, 25),
+            new DateTime(date.Year, 4, 9),
+            new DateTime(date.Year, 5, 1),
+            new DateTime(date.Year, 6, 12),
+            new DateTime(date.Year, 8, 21),
+            new DateTime(date.Year, 11, 1),
+            new DateTime(date.Year, 11, 2),
+            new DateTime(date.Year, 11, 30),
+            new DateTime(date.Year, 12, 25),
+            new DateTime(date.Year, 12, 30),
+            new DateTime(date.Year, 12, 31)
+        };
 
             return holidays.Contains(date.Date);
         }
@@ -48,11 +50,12 @@ namespace InventorySystemBackend.Services.ForecastingServices
                 return ServiceResult.Fail("This branch is not eligible for stock forecasting.");
 
             var targetDate = new DateTime(dto.Year, dto.Month, 1);
-            var currentMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+            var currentPhDate = DateTime.UtcNow.AddHours(8);
+            var currentMonth = new DateTime(currentPhDate.Year, currentPhDate.Month, 1);
 
             if (targetDate < currentMonth)
             {
-                return ServiceResult.Fail("Gemini forecast could not be deserialized.");
+                return ServiceResult.Fail("Choose the current month or later.");
             }
 
             var salesDetails = await dbContext.SalesOrderDetails
@@ -79,62 +82,64 @@ namespace InventorySystemBackend.Services.ForecastingServices
                 .ProductName ?? "Unknown Product";
 
             var groupedSales = salesDetails
-                .GroupBy(x => x.Sales.SalesTimestamp.Date)
+                .GroupBy(x => x.Sales.SalesTimestamp.AddHours(8).Date)
                 .ToDictionary(g => g.Key, g => g.ToList());
 
             var dailySales = new List<StockSalesDataForAI>();
 
-            if (groupedSales.Any())
+            var maxDate = currentPhDate.Date.AddDays(-1);
+            var minDate = groupedSales.Any() ? groupedSales.Keys.Min() : maxDate;
+
+            if (minDate > maxDate)
             {
-                var minDate = groupedSales.Keys.Min();
-                var maxDate = groupedSales.Keys.Max();
+                minDate = maxDate;
+            }
 
-                for (var date = minDate; date <= maxDate; date = date.AddDays(1))
+            for (var date = minDate; date <= maxDate; date = date.AddDays(1))
+            {
+                var exists = groupedSales.TryGetValue(date, out var dayDetails);
+                var items = exists ? dayDetails! : new List<SalesOrderDetail>();
+                var payments = items.SelectMany(x => x.Sales.Payments).ToList();
+
+                float discountPercent = 0;
+                float discountAmount = 0;
+
+                if (payments.Any())
                 {
-                    var exists = groupedSales.TryGetValue(date, out var dayDetails);
-                    var items = exists ? dayDetails! : new List<SalesOrderDetail>();
-                    var payments = items.SelectMany(x => x.Sales.Payments).ToList();
-
-                    float discountPercent = 0;
-                    float discountAmount = 0;
-
-                    if (payments.Any())
+                    var maxPercentPayment = payments.FirstOrDefault(p => !string.IsNullOrEmpty(p.DiscountPercent));
+                    if (maxPercentPayment != null)
                     {
-                        var maxPercentPayment = payments.FirstOrDefault(p => !string.IsNullOrEmpty(p.DiscountPercent));
-                        if (maxPercentPayment != null)
-                        {
-                            float.TryParse(maxPercentPayment.DiscountPercent, NumberStyles.Any, CultureInfo.InvariantCulture, out discountPercent);
-                        }
-
-                        var maxAmountPayment = payments.FirstOrDefault(p => !string.IsNullOrEmpty(p.DiscountAmount));
-                        if (maxAmountPayment != null)
-                        {
-                            float.TryParse(maxAmountPayment.DiscountAmount, NumberStyles.Any, CultureInfo.InvariantCulture, out discountAmount);
-                        }
+                        float.TryParse(maxPercentPayment.DiscountPercent, NumberStyles.Any, CultureInfo.InvariantCulture, out discountPercent);
                     }
 
-                    bool isFebLastDay = date.Month == 2 && date.Day == DateTime.DaysInMonth(date.Year, 2);
-
-                    dailySales.Add(new StockSalesDataForAI
+                    var maxAmountPayment = payments.FirstOrDefault(p => !string.IsNullOrEmpty(p.DiscountAmount));
+                    if (maxAmountPayment != null)
                     {
-                        Date = date,
-                        Year = date.Year,
-                        Month = date.Month,
-                        Day = date.Day,
-                        UnitsSold = items.Sum(x => x.Quantity),
-                        Orders = items.Select(x => x.SalesOrderId).Distinct().Count(),
-                        Revenue = items.Sum(x => (float)x.Quantity * (float)x.UnitPrice),
-                        DayOfWeek = (int)date.DayOfWeek,
-                        IsWeekend = date.DayOfWeek == DayOfWeek.Saturday || date.DayOfWeek == DayOfWeek.Sunday ? 1 : 0,
-                        IsHoliday = IsHoliday(date) ? 1 : 0,
-                        IsPayday = date.Day == 15 || date.Day == 30 || isFebLastDay ? 1 : 0,
-                        HasDiscount = payments.Any(p => p.DiscountName != null) ? 1 : 0,
-                        IsPercentageDiscount = payments.Any(p => p.DiscountType == "Percentage") ? 1 : 0,
-                        DiscountPercent = discountPercent,
-                        DiscountAmount = discountAmount,
-                        CurrentStock = currentStock
-                    });
+                        float.TryParse(maxAmountPayment.DiscountAmount, NumberStyles.Any, CultureInfo.InvariantCulture, out discountAmount);
+                    }
                 }
+
+                bool isFebLastDay = date.Month == 2 && date.Day == DateTime.DaysInMonth(date.Year, 2);
+
+                dailySales.Add(new StockSalesDataForAI
+                {
+                    Date = date,
+                    Year = date.Year,
+                    Month = date.Month,
+                    Day = date.Day,
+                    UnitsSold = items.Sum(x => x.Quantity),
+                    Orders = items.Select(x => x.SalesOrderId).Distinct().Count(),
+                    Revenue = items.Sum(x => (float)x.Quantity * (float)x.UnitPrice),
+                    DayOfWeek = (int)date.DayOfWeek,
+                    IsWeekend = date.DayOfWeek == DayOfWeek.Saturday || date.DayOfWeek == DayOfWeek.Sunday ? 1 : 0,
+                    IsHoliday = IsHoliday(date) ? 1 : 0,
+                    IsPayday = date.Day == 15 || date.Day == 30 || isFebLastDay ? 1 : 0,
+                    HasDiscount = payments.Any(p => p.DiscountName != null) ? 1 : 0,
+                    IsPercentageDiscount = payments.Any(p => p.DiscountType == "Percentage") ? 1 : 0,
+                    DiscountPercent = discountPercent,
+                    DiscountAmount = discountAmount,
+                    CurrentStock = currentStock
+                });
             }
 
             for (int i = 0; i < dailySales.Count; i++)
@@ -208,8 +213,9 @@ namespace InventorySystemBackend.Services.ForecastingServices
                 .ThenBy(x => x.Month)
                 .ToList();
 
-            var last7Days = dailySales.TakeLast(7).ToList();
-            var last30Days = dailySales.TakeLast(30).ToList();
+            var recentDailySales = dailySales.TakeLast(180).ToList();
+            var last7Days = recentDailySales.TakeLast(7).ToList();
+            var last30Days = recentDailySales.TakeLast(30).ToList();
 
             var recentSummary = new
             {
@@ -235,101 +241,101 @@ namespace InventorySystemBackend.Services.ForecastingServices
                     DaysInMonth = DateTime.DaysInMonth(dto.Year, dto.Month)
                 },
                 RecentSummary = recentSummary,
-                DailySales = dailySales,
+                DailySales = recentDailySales,
                 MonthlySales = monthlySales
             };
 
             var salesJson = JsonSerializer.Serialize(forecastingData, new JsonSerializerOptions { WriteIndented = false });
 
             var prompt = $@"
-                You are an inventory forecasting system.
+            You are an inventory forecasting system.
 
-                Your task is to forecast the total number of units that will be sold
-                for the requested product during the target month.
+            Your task is to forecast the total number of units that will be sold
+            for the requested product during the target month.
 
-                Product:
-                - Product ID: {dto.ProductId}
-                - Product Name: {productName}
-                - Current Stock: {currentStock}
+            Product:
+            - Product ID: {dto.ProductId}
+            - Product Name: {productName}
+            - Current Stock: {currentStock}
 
-                Forecast Target:
-                - Year: {dto.Year}
-                - Month: {dto.Month}
-                - Days in Month: {DateTime.DaysInMonth(dto.Year, dto.Month)}
+            Forecast Target:
+            - Year: {dto.Year}
+            - Month: {dto.Month}
+            - Days in Month: {DateTime.DaysInMonth(dto.Year, dto.Month)}
 
-                The historical dataset below contains daily and monthly sales information.
+            The historical dataset below contains daily and monthly sales information.
 
-                Use the following factors when making the forecast:
+            Use the following factors when making the forecast:
 
-                1. Historical units sold
-                2. Recent 7-day sales trend
-                3. Recent 30-day sales trend
-                4. Previous-day sales
-                5. Same-day-last-week sales
-                6. Same-day-last-month sales
-                7. Weekly and monthly growth
-                8. Day-of-week behavior
-                9. Weekend behavior
-                10. Holidays
-                11. Payday behavior
-                12. Discounts
-                13. Revenue
-                14. Order volume
-                15. Current inventory level
-                16. Historical monthly patterns
+            1. Historical units sold
+            2. Recent 7-day sales trend
+            3. Recent 30-day sales trend
+            4. Previous-day sales
+            5. Same-day-last-week sales
+            6. Same-day-last-month sales
+            7. Weekly and monthly growth
+            8. Day-of-week behavior
+            9. Weekend behavior
+            10. Holidays
+            11. Payday behavior
+            12. Discounts
+            13. Revenue
+            14. Order volume
+            15. Current inventory level
+            16. Historical monthly patterns
 
-                Do not simply use the current stock as the predicted sales.
+            Do not simply use the current stock as the predicted sales.
 
-                The predictedUnitsSold should represent the expected total units sold
-                during the ENTIRE target month.
+            The predictedUnitsSold should represent the expected total units sold
+            during the ENTIRE target month.
 
-                The recommendedOrderQuantity should represent how many additional
-                units should be ordered so that the business can reasonably cover
-                the predicted demand.
+            The recommendedOrderQuantity should represent how many additional
+            units should be ordered so that the business can reasonably cover
+            the predicted demand.
 
-                Use:
+            Use:
 
-                recommendedOrderQuantity =
-                max(0, predictedUnitsSold - currentStock)
+            recommendedOrderQuantity =
+            max(0, predictedUnitsSold - currentStock)
 
-                Round predictedUnitsSold and recommendedOrderQuantity to reasonable
-                whole-number inventory quantities.
+            Round predictedUnitsSold and recommendedOrderQuantity to reasonable
+            whole-number inventory quantities.
 
-                Historical forecasting data:
+            Historical forecasting data:
 
-                {salesJson}
+            {salesJson}
 
-                Return ONLY valid JSON using exactly this structure:
+            Return ONLY valid JSON using exactly this structure:
 
-                {{
-                    ""productId"": {dto.ProductId},
-                    ""productName"": ""{productName}"",
-                    ""currentStock"": {currentStock},
-                    ""predictedUnitsSold"": 0,
-                    ""recommendedOrderQuantity"": 0
-                }}
+            {{
+                ""productId"": {dto.ProductId},
+                ""productName"": ""{productName}"",
+                ""currentStock"": {currentStock},
+                ""predictedUnitsSold"": 0,
+                ""recommendedOrderQuantity"": 0
+            }}
 
-                Do not include explanations.
-                Do not include markdown.
-                Do not include additional fields.
-                ";
+            Do not include explanations.
+            Do not include markdown.
+            Do not include additional fields.
+            ";
 
             var requestBody = new
             {
                 contents = new[]
                 {
-                    new
+                new
+                {
+                    role = "user",
+                    parts = new[]
                     {
-                        role = "user",
-                        parts = new[]
+                        new
                         {
-                            new
-                            {
-                                text = prompt
-                            }
+                            text = prompt
                         }
                     }
-                },
+                }
+            },
                 generationConfig = new
                 {
                     temperature = 0.2,
@@ -341,7 +347,8 @@ namespace InventorySystemBackend.Services.ForecastingServices
             var content = new StringContent(json, Encoding.UTF8, "application/json");
             var httpClient = httpClientFactory.CreateClient("GeminiService");
 
-            var candidateModels = new[] { "gemini-1.5-flash", "gemini-2.0-flash", "gemini-3.8-flash" };
+            var candidateModels = configuration.GetSection("GeminiSettings:Models").Get<string[]>()
+                ?? new[] { "gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.5-pro" };
 
             HttpResponseMessage response = null;
             string responseJson = string.Empty;
@@ -371,15 +378,6 @@ namespace InventorySystemBackend.Services.ForecastingServices
                 return ServiceResult.Fail($"All Gemini fallback models failed. Last response: {responseJson}");
             }
 
-            response.EnsureSuccessStatusCode();
-
-            if (!response.IsSuccessStatusCode)
-            {
-                return ServiceResult.Fail($"Gemini API Error ({response.StatusCode}): {responseJson}");
-            }
-
-            response.EnsureSuccessStatusCode();
-
             var geminiResponse = JsonSerializer.Deserialize<GeminiResponseDTO>(responseJson);
 
             var forecastJson = geminiResponse?
@@ -408,28 +406,28 @@ namespace InventorySystemBackend.Services.ForecastingServices
             return ServiceResult.Ok(result);
         }
     }
+}
 
-    public class GeminiResponseDTO
-    {
-        [JsonPropertyName("candidates")]
-        public List<GeminiCandidateDTO>? Candidates { get; set; }
-    }
+public class GeminiResponseDTO
+{
+    [JsonPropertyName("candidates")]
+    public List<GeminiCandidateDTO>? Candidates { get; set; }
+}
 
-    public class GeminiCandidateDTO
-    {
-        [JsonPropertyName("content")]
-        public GeminiContentDTO? Content { get; set; }
-    }
+public class GeminiCandidateDTO
+{
+    [JsonPropertyName("content")]
+    public GeminiContentDTO? Content { get; set; }
+}
 
-    public class GeminiContentDTO
-    {
-        [JsonPropertyName("parts")]
-        public List<GeminiPartDTO>? Parts { get; set; }
-    }
+public class GeminiContentDTO
+{
+    [JsonPropertyName("parts")]
+    public List<GeminiPartDTO>? Parts { get; set; }
+}
 
-    public class GeminiPartDTO
-    {
-        [JsonPropertyName("text")]
-        public string? Text { get; set; }
-    }
+public class GeminiPartDTO
+{
+    [JsonPropertyName("text")]
+    public string? Text { get; set; }
 }

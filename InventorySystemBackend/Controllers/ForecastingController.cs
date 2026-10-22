@@ -26,7 +26,10 @@ namespace InventorySystemBackend.Controllers
         {
             var claims = new ClaimsGetter(User);
             var result = await stockForecastingService.StockForecastAsync(dto, claims);
-            return Ok(result);
+            if (!result.Success)
+                return BadRequest(new { message = result.Message });
+
+            return Ok(result.Data);
         }
 
         [HttpPost("revenue")]
@@ -42,7 +45,7 @@ namespace InventorySystemBackend.Controllers
             ClaimsGetter claims = new ClaimsGetter(User);
             var result = await AI_API_ForecastingService.ForecastStockUsingAI(dto, claims);
             if (!result.Success)
-                return NotFound(new { message = result.Message });
+                return BadRequest(new { message = result.Message });
 
             return Ok(result.Data);
         }

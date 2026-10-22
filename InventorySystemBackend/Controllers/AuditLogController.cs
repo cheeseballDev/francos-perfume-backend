@@ -58,20 +58,20 @@ namespace InventorySystemBackend.Controllers
         //remove AllowAnonymous at deployment
         [AllowAnonymous]
         [HttpGet("pdf")]
-        public async Task<IActionResult> GenerateAuditLogPDF()
+        public async Task<IActionResult> GenerateAuditLogPDF([FromQuery] AuditLogFilterDTO filter)
         {
             var claims = new ClaimsGetter(User);
-            var pdfBytes = await auditLogExportService.GenerateAuditLogPDF(claims);
+            var pdfBytes = await auditLogExportService.GenerateAuditLogPDF(claims, filter);
             return File(pdfBytes, "application/pdf", $"audit log list {DateTime.Now:dd-MM-yyyy}.pdf");
         }
 
         //remove AllowAnonymous at deployment
         [AllowAnonymous]
         [HttpGet("excel")]
-        public async Task<IActionResult> GenerateAuditLogXlsx()
+        public async Task<IActionResult> GenerateAuditLogXlsx([FromQuery] AuditLogFilterDTO filter)
         {
             var claims = new ClaimsGetter(User);
-            var excelBytes = await auditLogExportService.GenerateAuditLogXlsx(claims);
+            var excelBytes = await auditLogExportService.GenerateAuditLogXlsx(claims, filter);
 
             if (excelBytes == null)
                 return BadRequest("Failed to export audit logs to Excel");

@@ -120,9 +120,6 @@ namespace InventorySystemBackend.Services.DeliveryServices
                         return ServiceResult.Fail($"Requested item not found in delivery {item.RequestItemId}");
                     }
 
-                    var deliveryItem = delivery.DeliveryItems
-                        .FirstOrDefault(d => d.ProductId == requestItem.ProductId);
-
                     if (deliveryItem == null)
                     {
                         await transaction.RollbackAsync();

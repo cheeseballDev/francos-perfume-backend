@@ -47,16 +47,16 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             if (filter.FromDate.HasValue)
             {
-                var fromDate = DateTime.SpecifyKind(filter.FromDate.Value, DateTimeKind.Utc);
+                var fromDate = FilipinoTime.StartOfDayUtc(filter.FromDate.Value);
 
-                query = query.Where(d => d.CreatedAt >= fromDate);
+                query = query.Where(i => i.CreatedAt >= fromDate);
             }
 
             if (filter.ToDate.HasValue)
             {
-                var toDate = DateTime.SpecifyKind(filter.ToDate.Value, DateTimeKind.Utc);
+                var toDate = FilipinoTime.EndOfDayUtc(filter.ToDate.Value);
 
-                query = query.Where(d => d.CreatedAt <= toDate);
+                query = query.Where(i => i.CreatedAt <= toDate);
             }
 
             if (!string.IsNullOrWhiteSpace(filter.FromBranch))

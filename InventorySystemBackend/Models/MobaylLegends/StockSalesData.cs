@@ -23,6 +23,10 @@ public class StockSalesData
     public float UnitsSoldGrowth7Days { get; set; }
     public float UnitsSoldGrowth30Days { get; set; }
     public float CurrentStock { get; set; }
+    public float MonthTotalUnitsSold { get; set; }
+    public float MonthAverageDailyUnits { get; set; }
+    public float MonthMaxDailyUnits { get; set; }
+    public float MonthWeekendUnitsSold { get; set; }
     [ColumnName("Label")]
     public float UnitsSold { get; set; }
 }

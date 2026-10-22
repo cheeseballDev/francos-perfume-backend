@@ -87,8 +87,11 @@ namespace InventorySystemBackend.Services
                 query = query.Where(d => d.FromBranchId == userBranchId || d.ToBranchId == userBranchId);
             }
 
-            var upcomingDeliveriesList = await query.ToListAsync();
-            var upcomingDeliveriesCount = upcomingDeliveriesList.Count;
+            var upcomingDeliveriesCount = await query.ToListAsync();
+            var upcomingDeliveriesList = await query
+               .OrderByDescending(d => d.CreatedAt)
+               .Take(5)
+               .ToListAsync();
 
             return ServiceResult.Ok(new
             {
@@ -138,7 +141,7 @@ namespace InventorySystemBackend.Services
             });
         }
 
-        public async Task<ServiceResult> GetTotalTransactionsKPI(ClaimsGetter claims)
+        public async Task<ServiceResult> GetRecentTransactionsKPI(ClaimsGetter claims)
         {
             var userRole = claims.Role.ToUpper();
             var userBranchId = int.Parse(claims.BranchId);
@@ -150,12 +153,23 @@ namespace InventorySystemBackend.Services
                 query = query.Where(s => s.BranchId == userBranchId);
             }
 
-            var totalTransactionsList = await query.ToListAsync();
-            var totalTransactionsCount = totalTransactionsList.Count;
+            var totalTransactionsCount = await query.CountAsync();
+
+            var recentTransactionsList = await query
+                .OrderByDescending(s => s.SalesTimestamp)
+                .Take(5)
+                .Select(s => new
+                {
+                    s.SalesOrderId,
+                    s.SalesTimestamp,
+                    s.TotalAmount,
+                    s.BranchId
+                })
+                .ToListAsync();
 
             return ServiceResult.Ok(new
             {
-                totalTransactionsList,
+                recentTransactionsList,
                 totalTransactionsCount
             });
         }

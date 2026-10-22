@@ -33,11 +33,16 @@ namespace InventorySystemBackend.Services.TransactionServices
             {
                 if (filter.FromDate.HasValue)
                 {
-                    query = query.Where(so => so.SalesTimestamp >= filter.FromDate.Value);
+                    var fromDate = FilipinoTime.StartOfDayUtc(filter.FromDate.Value);
+
+                    query = query.Where(i => i.SalesTimestamp >= fromDate);
                 }
+
                 if (filter.ToDate.HasValue)
                 {
-                    query = query.Where(so => so.SalesTimestamp <= filter.ToDate.Value);
+                    var toDate = FilipinoTime.EndOfDayUtc(filter.ToDate.Value);
+
+                    query = query.Where(i => i.SalesTimestamp <= toDate);
                 }
             }
 
@@ -100,16 +105,16 @@ namespace InventorySystemBackend.Services.TransactionServices
             {
                 if (filter.FromDate.HasValue)
                 {
-                    var fromDate = DateTime.SpecifyKind(filter.FromDate.Value, DateTimeKind.Utc);
+                    var fromDate = FilipinoTime.StartOfDayUtc(filter.FromDate.Value);
 
-                    query = query.Where(so => so.SalesTimestamp >= fromDate);
+                    query = query.Where(i => i.SalesTimestamp >= fromDate);
                 }
 
                 if (filter.ToDate.HasValue)
                 {
-                    var toDate = DateTime.SpecifyKind(filter.ToDate.Value, DateTimeKind.Utc);
+                    var toDate = FilipinoTime.EndOfDayUtc(filter.ToDate.Value);
 
-                    query = query.Where(so => so.SalesTimestamp <= toDate);
+                    query = query.Where(i => i.SalesTimestamp <= toDate);
                 }
             }
 

@@ -25,17 +25,25 @@ namespace InventorySystemBackend.Services
             var inventories = await dbContext.Inventories
                 .Where(i => productIds.Contains(i.ProductId) && i.BranchId == branchId)
                 .ToDictionaryAsync(i => i.ProductId);
+            
 
             decimal total = 0;
             var details = new List<SalesOrderDetail>();
 
             foreach (var item in items)
             {
+                if (item.Quantity <= 0)
+                    return (0, new List<SalesOrderDetail>(), "Item quantity must be greater than zero.");
+
                 if (!products.ContainsKey(item.ProductId))
                     return (0, new List<SalesOrderDetail>(), "Product does not exist");
 
                 if (!inventories.ContainsKey(item.ProductId))
                     return (0, new List<SalesOrderDetail>(), "Item not in inventory");
+
+                if (string.Equals(products[item.ProductId].ProductStatus, "ARCHIVED", StringComparison.OrdinalIgnoreCase))
+                    return (0, new List<SalesOrderDetail>() ,$"Product '{products[item.ProductId].ProductName}' is archived.");
+
 
                 var product = products[item.ProductId];
                 var inventory = inventories[item.ProductId];
