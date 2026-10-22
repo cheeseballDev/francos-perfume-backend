@@ -45,6 +45,11 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 if (delivery.Request == null || delivery.Request.RequestItems == null)
                     return ServiceResult.Fail("Associated request or request items not found for this delivery.");
 
+                var sentIds = dto.Items.Select(i => i.RequestItemId).ToHashSet();
+                var expected = delivery.Request.RequestItems.Where(r => delivery.DeliveryItems.Any(d => d.ProductId == r.ProductId && d.Quantity > 0));
+                if (expected.Any(r => !sentIds.Contains(r.RequestItemId)))
+                    return ServiceResult.Fail("Enter a received quantity for every item (0 if it did not arrive).");
+
                 if (!int.TryParse(claims.BranchId, out var branchId))
                 {
                     await transaction.RollbackAsync();
@@ -97,8 +102,17 @@ namespace InventorySystemBackend.Services.DeliveryServices
 
                 foreach (var item in dto.Items)
                 {
-                    var requestItem = delivery.Request.RequestItems
-                         .FirstOrDefault(r => r.RequestItemId == item.RequestItemId);
+
+                    var requestItem = delivery.Request.RequestItems.FirstOrDefault(r => r.RequestItemId == item.RequestItemId);
+                    if (requestItem == null)
+                        return ServiceResult.Fail($"Item {item.RequestItemId} is not part of this delivery.");
+
+                    var deliveryItem = delivery.DeliveryItems.FirstOrDefault(d => d.ProductId == requestItem.ProductId);
+                    if (deliveryItem == null)
+                        return ServiceResult.Fail($"Delivery item not found for product {requestItem.ProductId}.");
+
+                    if (item.ReceivedQty < 0 || item.ReceivedQty > deliveryItem.Quantity)
+                        return ServiceResult.Fail($"Received quantity must be between 0 and {deliveryItem.Quantity}.");
 
                     if (requestItem == null)
                     {

@@ -25,6 +25,9 @@ public class POSService
         if (posdto == null || posdto.Items == null || !posdto.Items.Any())
             return ServiceResult.Fail("No items provided");
 
+        if(posdto.Items.Count <= 0)
+            return ServiceResult.Fail("Items cannot be less than or equal to 0");
+
         if (posdto.PaymentMethod?.ToUpper() != "GCASH" && posdto.AmountPaid <= 0)
             return ServiceResult.Fail("Invalid payment amount");
 

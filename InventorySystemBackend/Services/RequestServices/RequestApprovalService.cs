@@ -73,6 +73,12 @@ namespace InventorySystemBackend.Services.RequestServices
                 if (currentApproval == null)
                     return ServiceResult.Fail("No pending approval");
 
+                if (currentApproval.Stage == "DISPATCH")
+                    return ServiceResult.Fail("This request is already pending for dispatch");
+
+                if (currentApproval.Stage == "TRANSIT")
+                    return ServiceResult.Fail("This request is already in transit");
+
                 if (currentApproval.Stage == "OWNER")
                 {
                     if (userRole != "OWNER")
@@ -97,6 +103,26 @@ namespace InventorySystemBackend.Services.RequestServices
 
                 if (itemApprovals == null || !itemApprovals.Any())
                     return ServiceResult.Fail("At least one request item is required");
+
+                foreach(var dto in itemApprovals)
+                {
+                    var item = request.RequestItems.FirstOrDefault(i => i.RequestItemId == dto.RequestedItemId);
+                    if (item == null)
+                        return ServiceResult.Fail($"Item {dto.RequestedItemId} does not belong to this request");
+
+                    if (dto.IsApproved && (dto.RequestedItemQty is null || dto.RequestedItemQty <= 0 || dto.RequestedItemQty > item.RequestedQty))
+                        return ServiceResult.Fail($"Approved quantity for {item.Product?.ProductName} must be between 1 and {item.RequestedQty}");
+                }
+
+                var missing = request.RequestItems.Where(i => i.ItemStatus == "PENDING" && !itemApprovals.Any(a => a.RequestedItemId == i.RequestItemId));
+                if (missing.Any()) return ServiceResult.Fail("Every pending item must be approved or rejected");
+
+                if (!request.RequestItems.Any(i => i.ItemStatus == "PENDING" && i.RequestedQty > 0))
+                {
+                    request.RequestStatus = "REJECTED";
+                    foreach (var a in request.RequestApprovals.Where(a => a.Status == "PENDING")) a.Status = "CANCELLED";
+                    currentApproval.Status = "REJECTED";
+                }
 
                 var pendingItems = request.RequestItems
                     .Where(i => i.ItemStatus == "PENDING")
@@ -380,6 +406,12 @@ namespace InventorySystemBackend.Services.RequestServices
 
                 if (currentApproval == null)
                     return ServiceResult.Fail("No pending approval");
+
+                if (currentApproval.Stage == "DISPATCH")
+                    return ServiceResult.Fail("This request is already pending for dispatch");
+
+                if (currentApproval.Stage == "TRANSIT")
+                    return ServiceResult.Fail("This request is already in transit");
 
                 if (currentApproval.Stage == "OWNER")
                 {

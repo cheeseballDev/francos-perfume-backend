@@ -26,14 +26,14 @@ namespace InventorySystemBackend.Services.AuthServices
         public async Task<ServiceResult> SendForgotPasswordOtpAsync(string email)
         {
             if (string.IsNullOrWhiteSpace(email))
-                return ServiceResult.Fail("Invalid email address.");
+                return ServiceResult.Fail("Fill up this field.");
 
             var normalizedEmail = email.Trim().ToLower();
             var account = await dbContext.EmployeeAuths
                 .FirstOrDefaultAsync(x => x.Email != null && x.Email.ToLower() == normalizedEmail);
 
             if (account == null || account.AccountStatus == "ARCHIVED" || account.PasswordStatus == "DEACTIVATED")
-                return ServiceResult.Fail("Invalid email address.");
+                return ServiceResult.Fail("If that email is registered, we sent a code");
 
             var employee = await dbContext.EmployeeProfiles
                 .FirstOrDefaultAsync(x => x.EmployeeId == account.EmployeeId);
@@ -107,6 +107,7 @@ namespace InventorySystemBackend.Services.AuthServices
 
             var hasher = new PasswordHasher<object>();
             account.PasswordHash = hasher.HashPassword(new object(), dto.NewPassword);
+            account.PasswordStatus = "ACTIVE";
 
             await dbContext.SaveChangesAsync();
             return ServiceResult.Ok("Password changed successfully.");
