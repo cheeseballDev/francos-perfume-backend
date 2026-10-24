@@ -65,7 +65,6 @@ namespace InventorySystemBackend.Controllers
                 return BadRequest(result);
 
             return Ok(result);
-
         }
 
         [AllowAnonymous]

@@ -87,7 +87,7 @@ namespace InventorySystemBackend.Services
                 query = query.Where(d => d.FromBranchId == userBranchId || d.ToBranchId == userBranchId);
             }
 
-            var upcomingDeliveriesCount = await query.ToListAsync();
+            var upcomingDeliveriesCount = await query.CountAsync();
             var upcomingDeliveriesList = await query
                .OrderByDescending(d => d.CreatedAt)
                .Take(5)
