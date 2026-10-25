@@ -99,7 +99,7 @@ namespace InventorySystemBackend.Services.ArchivingServices
                     .FirstOrDefaultAsync(x => x.ProductId == id);
                 if (product == null)
                     return ServiceResult.Fail("Product not found");
-                if (product.ProductStatus != "archived")
+                if (product.ProductStatus != "ARCHIVED")
                     return ServiceResult.Fail("Product is not archived");
                 product.ProductStatus = "ACTIVE";
 
