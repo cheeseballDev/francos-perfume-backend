@@ -19,6 +19,8 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
         public async Task<ServiceResult> DisplayRequests(RequestFilterDTO filter, ClaimsGetter claims, CancellationToken cancellationToken = default)
         {
+            var branchIdInt = 0;
+            int.TryParse(claims.BranchId, out branchIdInt);
             var query = dbContext.Requests
                 .Include(r => r.FromBranch)
                 .Include(r => r.ToBranch)
@@ -34,6 +36,14 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     r.FromBranchId == Convert.ToInt32(claims.BranchId) ||
                     r.ToBranchId == Convert.ToInt32(claims.BranchId));
             }
+
+            var pendingRequestsCount = await query.CountAsync(r => r.RequestStatus == "PENDING", cancellationToken);
+            var pendingInboundRequestsCount = await query.CountAsync(r => r.RequestStatus == "PENDING" && r.ToBranchId == branchIdInt, cancellationToken);
+            var pendingOutboundRequestsCount = await query.CountAsync(r => r.RequestStatus == "PENDING" && r.FromBranchId == branchIdInt, cancellationToken);
+            var pendingDispatchRequestsCount = await query.CountAsync(r => r.RequestStatus == "PENDING DISPATCH", cancellationToken);
+            var pendingInboundDispatchRequestsCount = await query.CountAsync(r => r.RequestStatus == "PENDING DISPATCH" && r.ToBranchId == branchIdInt, cancellationToken);
+            var pendingOutboundDispatchRequestsCount = await query.CountAsync(r => r.RequestStatus == "PENDING DISPATCH" && r.FromBranchId == branchIdInt, cancellationToken);
+            var completedRequestCount = await query.CountAsync(r => r.RequestStatus == "COMPLETED", cancellationToken);
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
@@ -146,6 +156,13 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             return ServiceResult.Ok(new
             {
+                pendingRequestsCount,
+                pendingInboundRequestsCount,
+                pendingOutboundRequestsCount,
+                pendingDispatchRequestsCount,
+                pendingInboundDispatchRequestsCount,
+                pendingOutboundDispatchRequestsCount,
+                completedRequestCount,
                 totalRequests,
                 totalRequestPages,
                 filter.PageCount,

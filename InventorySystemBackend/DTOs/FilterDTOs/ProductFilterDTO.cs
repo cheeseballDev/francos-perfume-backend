@@ -12,5 +12,6 @@
         public string? ProductGender { get; set; }
         //for inventory endpoint only
         public string? Branch { get; set; }
+        public bool LowStock { get; set; }
     }
 }
