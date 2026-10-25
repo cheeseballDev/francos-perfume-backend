@@ -26,15 +26,15 @@ namespace InventorySystemBackend.Services.AuditLogServices
             {
                 if (filter.FromDate.HasValue)
                 {
-                    var fromDate = FilipinoTime.StartOfDayUtc(filter.FromDate.Value);
-
+                    var cleanFromDate = filter.FromDate.Value.Date;
+                    var fromDate = FilipinoTime.StartOfDayUtc(cleanFromDate);
                     query = query.Where(i => i.LogTimestamp >= fromDate);
                 }
 
                 if (filter.ToDate.HasValue)
                 {
-                    var toDate = FilipinoTime.EndOfDayUtc(filter.ToDate.Value);
-
+                    var cleanToDate = filter.ToDate.Value.Date;
+                    var toDate = FilipinoTime.EndOfDayUtc(cleanToDate);
                     query = query.Where(i => i.LogTimestamp <= toDate);
                 }
             }
@@ -77,15 +77,15 @@ namespace InventorySystemBackend.Services.AuditLogServices
             {
                 if (filter.FromDate.HasValue)
                 {
-                    var fromDate = FilipinoTime.StartOfDayUtc(filter.FromDate.Value);
-
+                    var cleanFromDate = filter.FromDate.Value.Date;
+                    var fromDate = FilipinoTime.StartOfDayUtc(cleanFromDate);
                     query = query.Where(i => i.LogTimestamp >= fromDate);
                 }
 
                 if (filter.ToDate.HasValue)
                 {
-                    var toDate = FilipinoTime.EndOfDayUtc(filter.ToDate.Value);
-
+                    var cleanToDate = filter.ToDate.Value.Date;
+                    var toDate = FilipinoTime.EndOfDayUtc(cleanToDate);
                     query = query.Where(i => i.LogTimestamp <= toDate);
                 }
             }
