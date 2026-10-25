@@ -23,7 +23,9 @@ namespace InventorySystemBackend.Services.ArchivingServices
             try
             {
                 var employeeId = Convert.ToInt32(claims.EmployeeId);
-                var profile = dbContext.EmployeeProfiles.FirstOrDefault(x => x.EmployeeId == employeeId);
+                var profile = dbContext.EmployeeProfiles
+                    .Include(x => x.Branch)
+                    .FirstOrDefault(x => x.EmployeeId == employeeId);
 
                 var product = await dbContext.Products
                     .FirstOrDefaultAsync(x => x.ProductId == id);
@@ -35,7 +37,7 @@ namespace InventorySystemBackend.Services.ArchivingServices
                 if (product == null)
                     return ServiceResult.Fail("Product not found");
 
-                if (product.ProductStatus == "archived")
+                if (product.ProductStatus == "ARCHIVED")
                     return ServiceResult.Fail("Product is already archived");
 
                 if(productQty > 0)
@@ -54,7 +56,7 @@ namespace InventorySystemBackend.Services.ArchivingServices
                 };
                 dbContext.ArchivedProducts.Add(archive);
 
-                product.ProductStatus = "archived";
+                product.ProductStatus = "ARCHIVED";
 
                 var audit = new AuditLogs
                 {
@@ -89,15 +91,24 @@ namespace InventorySystemBackend.Services.ArchivingServices
             using var transaction = await dbContext.Database.BeginTransactionAsync();
             try
             {
-                var employeeId = Convert.ToInt32(claims.EmployeeDisplayId);
-                var profile = dbContext.EmployeeProfiles.FirstOrDefault(x => x.EmployeeId == employeeId);
+                var employeeId = Convert.ToInt32(claims.EmployeeId);
+                var profile = dbContext.EmployeeProfiles
+                    .Include(x => x.Branch)
+                    .FirstOrDefault(x => x.EmployeeId == employeeId);
                 var product = await dbContext.Products
                     .FirstOrDefaultAsync(x => x.ProductId == id);
                 if (product == null)
                     return ServiceResult.Fail("Product not found");
                 if (product.ProductStatus != "archived")
                     return ServiceResult.Fail("Product is not archived");
-                product.ProductStatus = "active";
+                product.ProductStatus = "ACTIVE";
+
+                var archivedProduct = await dbContext.ArchivedProducts
+                    .FirstOrDefaultAsync(x => x.ProductId == id);
+
+                if (archivedProduct == null)
+                    return ServiceResult.Fail("Archived product record not found");
+
                 var audit = new AuditLogs
                 {
                     EmployeeDisplayId = profile.EmployeeDisplayId,
@@ -107,6 +118,7 @@ namespace InventorySystemBackend.Services.ArchivingServices
                     LogModule = "Product Management",
                     LogTimestamp = DateTime.UtcNow
                 };
+                dbContext.ArchivedProducts.Remove(archivedProduct);
                 dbContext.AuditLogs.Add(audit);
                 await dbContext.SaveChangesAsync();
                 await transaction.CommitAsync();

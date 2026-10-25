@@ -25,6 +25,7 @@ namespace InventorySystemBackend.Services.ArchivingServices
                 var employeeId = Convert.ToInt32(claims.EmployeeId);
 
                 var archiver = await dbContext.EmployeeProfiles
+                    .Include(x => x.Branch)
                     .FirstOrDefaultAsync(x => x.EmployeeId == employeeId);
 
                 var profile = await dbContext.EmployeeProfiles
