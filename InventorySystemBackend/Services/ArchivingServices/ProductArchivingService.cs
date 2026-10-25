@@ -22,7 +22,7 @@ namespace InventorySystemBackend.Services.ArchivingServices
 
             try
             {
-                var employeeId = Convert.ToInt32(claims.EmployeeDisplayId);
+                var employeeId = Convert.ToInt32(claims.EmployeeId);
                 var profile = dbContext.EmployeeProfiles.FirstOrDefault(x => x.EmployeeId == employeeId);
 
                 var product = await dbContext.Products
