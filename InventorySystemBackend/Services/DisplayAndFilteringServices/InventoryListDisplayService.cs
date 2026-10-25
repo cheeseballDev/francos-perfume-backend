@@ -66,11 +66,20 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .Where(i => i.Products.ProductStatus == null || i.Products.ProductStatus.ToLower() != "archived")
                 .AsQueryable();
 
-            if (!filter.LowStock)
+            if (!string.IsNullOrWhiteSpace(filter.StockStatus))
             {
-                query = query.Where(i => dbContext.InventoryBatchItems
-                    .Where(b => b.ProductId == i.ProductId && b.InventoryBatch.BranchId == i.BranchId)
-                    .Sum(b => (int?)b.Quantity) >= 20);
+                if (filter.StockStatus.ToUpper().Equals("GOOD"))
+                {
+                    query = query.Where(i => dbContext.InventoryBatchItems
+                        .Where(b => b.ProductId == i.ProductId && b.InventoryBatch.BranchId == i.BranchId)
+                        .Sum(b => (int?)b.Quantity) >= 21);
+                }
+                else if (filter.StockStatus.ToUpper().Equals("LOW"))
+                {
+                    query = query.Where(i => dbContext.InventoryBatchItems
+                        .Where(b => b.ProductId == i.ProductId && b.InventoryBatch.BranchId == i.BranchId)
+                        .Sum(b => (int?)b.Quantity) <= 21);
+                }
             }
 
             var branchIdFilter = await dbContext.Branches

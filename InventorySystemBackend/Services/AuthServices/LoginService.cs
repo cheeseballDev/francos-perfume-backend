@@ -18,6 +18,7 @@ namespace InventorySystemBackend.Services.LoginServices
         private readonly IEmailService emailService;
         //JWTGenerationService is here temporarily
         private readonly JWTGenerationService jwtGenerationService;
+        private readonly string[] excludedOtpRoles = {"ADMIN", "OWNER", "MANAGER"};
 
 
         public LoginService(DatabaseContext dbContext, IConfiguration configuration, IEmailService emailService, JWTGenerationService jwtGenerationService)
@@ -44,7 +45,7 @@ namespace InventorySystemBackend.Services.LoginServices
             if (account.AccountStatus == "ARCHIVED")
                 return ServiceResult.Fail("Account is archived");
 
-            if(account.AccountStatus == "DEACTIVATED")
+            if (account.AccountStatus == "DEACTIVATED")
                 return ServiceResult.Fail("Account is deactivated");
 
             var hasher = new PasswordHasher<object>();
@@ -76,7 +77,7 @@ namespace InventorySystemBackend.Services.LoginServices
                         Role = account.EmployeeRole,
                         BranchId = employee.BranchId,
                         RequiresPasswordChange = true,
-                        FirstName = employee.FirstName, 
+                        FirstName = employee.FirstName,
                         LastName = employee.LastName
                     });
                 }
@@ -86,37 +87,53 @@ namespace InventorySystemBackend.Services.LoginServices
                 await dbContext.SaveChangesAsync();
             }
 
-            /*
-            var otpCode = new Random().Next(100000, 999999).ToString();
+            bool exempted = !string.IsNullOrEmpty(account.EmployeeRole) && excludedOtpRoles.Contains(account.EmployeeRole.Trim().ToUpper());
 
-            var otpEntity = new OTP
+            if (exempted)
             {
-                EmployeeId = employee.EmployeeId,
-                OtpCode = otpCode,
-                Expiry = DateTime.UtcNow.AddMinutes(5),
-                CreatedAt = DateTime.UtcNow,
-                IsUsed = false
-            };
-
-            dbContext.OTP.Add(otpEntity);
-            await dbContext.SaveChangesAsync();
-
-            string fullName = $"{employee.FirstName} {employee.LastName}";
-            await emailService.SendOTPAsync(account.Email, fullName, otpCode);
-            */
-
-            var token = jwtGenerationService.GenerateJWT(account, employee);
-            return ServiceResult.Ok(new LoginResponseModel
+                var token = jwtGenerationService.GenerateJWT(account, employee);
+                return ServiceResult.Ok(new LoginResponseModel
+                {
+                    EmployeeId = employee.EmployeeId,
+                    AccessToken = token,
+                    Email = account.Email,
+                    Role = account.EmployeeRole,
+                    BranchId = employee.BranchId,
+                    BranchLocation = employee.Branch?.BranchLocation,
+                    RequiresOtp = false,
+                    RequiresPasswordChange = false
+                });
+            }
+            else
             {
-                EmployeeId = employee.EmployeeId,
-                AccessToken = token,
-                Email = account.Email,
-                Role = account.EmployeeRole,
-                BranchId = employee.BranchId,
-                BranchLocation = employee.Branch.BranchLocation,
-                //RequiresOtp = true,
-                RequiresPasswordChange = false
-            });
+                var otpCode = new Random().Next(100000, 999999).ToString();
+
+                var otpEntity = new OTP
+                {
+                    EmployeeId = employee.EmployeeId,
+                    OtpCode = otpCode,
+                    Expiry = DateTime.UtcNow.AddMinutes(5),
+                    CreatedAt = DateTime.UtcNow,
+                    IsUsed = false
+                };
+
+                dbContext.OTP.Add(otpEntity);
+                await dbContext.SaveChangesAsync();
+
+                string fullName = $"{employee.FirstName} {employee.LastName}";
+                await emailService.SendOTPAsync(account.Email, fullName, otpCode);
+
+                return ServiceResult.Ok(new LoginResponseModel
+                {
+                    EmployeeId = employee.EmployeeId,
+                    Email = account.Email,
+                    Role = account.EmployeeRole,
+                    BranchId = employee.BranchId,
+                    BranchLocation = employee.Branch?.BranchLocation,
+                    RequiresOtp = true,
+                    RequiresPasswordChange = false
+                });
+            }
         }
     }
 }
