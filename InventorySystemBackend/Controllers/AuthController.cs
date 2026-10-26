@@ -49,8 +49,8 @@ namespace InventorySystemBackend.Controllers
         {
             var result = await otpService.VerifyOTP(dto);
 
-            if (result == null)
-                return Unauthorized("Invalid or expired OTP.");
+            if (!result.Success)
+                return Unauthorized(result.Message);
 
             return Ok(result);
         }
