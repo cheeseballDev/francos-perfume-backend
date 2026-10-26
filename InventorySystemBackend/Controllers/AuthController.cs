@@ -49,8 +49,8 @@ namespace InventorySystemBackend.Controllers
         {
             var result = await otpService.VerifyOTP(dto);
 
-            if (result == null)
-                return Unauthorized("Invalid or expired OTP.");
+            if (!result.Success)
+                return Unauthorized(result.Message);
 
             return Ok(result);
         }
@@ -71,12 +71,12 @@ namespace InventorySystemBackend.Controllers
         [HttpPost("verify-forgot-password-otp")]
         public async Task<IActionResult> VerifyOtp([FromBody] ForgotPasswordOTPDTO dto)
         {
-            var resetToken = await otpService.VerifyOtpForPasswordResetAsync(dto);
+            var data = await otpService.VerifyOtpForPasswordResetAsync(dto);
 
-            if (!resetToken.Success)
-                return Unauthorized(resetToken.Message);
+            if (!data.Success)
+                return Unauthorized(data.Message);
 
-            return Ok(new { token = resetToken.Data, message = "OTP verified successfully." });
+            return Ok(data);
         }
 
         [AllowAnonymous]

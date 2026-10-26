@@ -43,6 +43,11 @@ if (FirebaseApp.DefaultInstance == null)
     });
 }
 
+builder.Services.AddHttpClient("Brevo", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(15);
+});
+
 builder.Services.AddHttpClient("GeminiService", client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["ThirdPartyAPI:BaseUrl"]!);

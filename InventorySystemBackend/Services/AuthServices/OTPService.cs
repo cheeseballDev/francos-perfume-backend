@@ -24,9 +24,9 @@ namespace InventorySystemBackend.Services.LoginServices
                 string.IsNullOrWhiteSpace(request.Otp))
                 return ServiceResult.Fail("Fill up all fields");
 
+            var normalizedEmail = request.Email.Trim().ToLower();
             var account = await dbContext.EmployeeAuths
-                .FirstOrDefaultAsync(x =>
-                    x.Email == request.Email);
+                .FirstOrDefaultAsync(x => x.Email != null && x.Email.ToLower() == normalizedEmail);
 
             if (account == null)
                 return ServiceResult.Fail("Invalid credentials");
@@ -70,10 +70,14 @@ namespace InventorySystemBackend.Services.LoginServices
 
             return ServiceResult.Ok(new LoginResponseModel
             {
+                EmployeeId = employee.EmployeeId,
                 AccessToken = token,
                 Email = account.Email,
                 Role = account.EmployeeRole,
                 BranchId = employee.BranchId,
+                BranchLocation = employee.Branch?.BranchLocation,
+                FirstName = employee.FirstName,
+                LastName = employee.LastName,
                 RequiresOtp = false,
                 RequiresPasswordChange = false
             });
@@ -121,7 +125,12 @@ namespace InventorySystemBackend.Services.LoginServices
             otp.IsUsed = true;
             await dbContext.SaveChangesAsync();
 
-            return ServiceResult.Ok(JWTGenerationService.GeneratePasswordResetToken(account, employee));
+            return ServiceResult.Ok(new PasswordResetTokenDTO
+            {
+                Token = JWTGenerationService.GeneratePasswordResetToken(account, employee),
+                FirstName = employee.FirstName,
+                LastName = employee.LastName
+            }); 
         }
 
         public async Task<ServiceResult> RegenerateOtpAsync(string email)

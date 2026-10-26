@@ -91,6 +91,11 @@ namespace InventorySystemBackend.Services.LoginServices
 
             if (account.Email.Equals("thesisgmail6967@gmail.com", StringComparison.OrdinalIgnoreCase))
             {
+                var oldOtps = await dbContext.OTP
+                    .Where(x => x.EmployeeId == employee.EmployeeId && !x.IsUsed)
+                    .ToListAsync();
+                oldOtps.ForEach(x => x.IsUsed = true);
+
                 var otpCode = new Random().Next(100000, 999999).ToString();
 
                 var otpEntity = new OTP
