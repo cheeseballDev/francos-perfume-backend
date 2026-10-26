@@ -125,7 +125,12 @@ namespace InventorySystemBackend.Services.LoginServices
             otp.IsUsed = true;
             await dbContext.SaveChangesAsync();
 
-            return ServiceResult.Ok(JWTGenerationService.GeneratePasswordResetToken(account, employee));
+            return ServiceResult.Ok(new PasswordResetTokenDTO
+            {
+                Token = JWTGenerationService.GeneratePasswordResetToken(account, employee),
+                FirstName = employee.FirstName,
+                LastName = employee.LastName
+            }); 
         }
 
         public async Task<ServiceResult> RegenerateOtpAsync(string email)
