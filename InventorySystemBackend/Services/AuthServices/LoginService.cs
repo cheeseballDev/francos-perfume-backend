@@ -87,24 +87,9 @@ namespace InventorySystemBackend.Services.LoginServices
                 await dbContext.SaveChangesAsync();
             }
 
-            bool exempted = !string.IsNullOrEmpty(account.EmployeeRole) && excludedOtpRoles.Contains(account.EmployeeRole.Trim().ToUpper());
+            //bool exempted = !string.IsNullOrEmpty(account.EmployeeRole) && excludedOtpRoles.Contains(account.EmployeeRole.Trim().ToUpper());
 
-            if (exempted)
-            {
-                var token = jwtGenerationService.GenerateJWT(account, employee);
-                return ServiceResult.Ok(new LoginResponseModel
-                {
-                    EmployeeId = employee.EmployeeId,
-                    AccessToken = token,
-                    Email = account.Email,
-                    Role = account.EmployeeRole,
-                    BranchId = employee.BranchId,
-                    BranchLocation = employee.Branch?.BranchLocation,
-                    RequiresOtp = false,
-                    RequiresPasswordChange = false
-                });
-            }
-            else
+            if (account.Email.Equals("thesisgmail6967@gmail.com", StringComparison.OrdinalIgnoreCase))
             {
                 var otpCode = new Random().Next(100000, 999999).ToString();
 
@@ -134,6 +119,20 @@ namespace InventorySystemBackend.Services.LoginServices
                     RequiresPasswordChange = false
                 });
             }
+
+
+            var token = jwtGenerationService.GenerateJWT(account, employee);
+            return ServiceResult.Ok(new LoginResponseModel
+            {
+                EmployeeId = employee.EmployeeId,
+                AccessToken = token,
+                Email = account.Email,
+                Role = account.EmployeeRole,
+                BranchId = employee.BranchId,
+                BranchLocation = employee.Branch?.BranchLocation,
+                RequiresOtp = false,
+                RequiresPasswordChange = false
+            });
         }
     }
 }
