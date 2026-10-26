@@ -19,7 +19,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             int.TryParse(claims.BranchId, out branchIdInt);
             var query = dbContext.Deliveries.AsQueryable();
 
-            if (claims.Role.ToUpper() != "OWNER");
+            if (claims.Role.ToUpper() != "OWNER")
             {
                 query = query.Where(d =>
                     d.FromBranchId == Convert.ToInt32(claims.BranchId) ||
