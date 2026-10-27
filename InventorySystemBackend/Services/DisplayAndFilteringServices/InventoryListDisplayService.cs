@@ -156,6 +156,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     x => (x.ProductId, x.BranchId),
                     x => x.qty);
 
+
             var data = PageData.Select(i => new DisplayInventoryDTO
             {
                 ProductId = i.ProductId,
@@ -175,7 +176,8 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 ProductPrice = i.Products.ProductPrice,
                 ProductImageUrl = i.Products.ProductImageUrl,
                 ProductDateCreated = i.Products.ProductDateCreated,
-                StockWarning = totalStock.GetValueOrDefault((i.ProductId, i.BranchId), 0) < 4 ? "LOW STOCK!" : null
+                StockWarning = dbContext.InventoryBatchItems.Any(b => b.ProductId == i.ProductId && b.InventoryBatch.BranchId == i.BranchId && b.InventoryBatch.ExpiryDate < DateTime.UtcNow) ? "Slow moving"
+                    : totalStock.GetValueOrDefault((i.ProductId, i.BranchId), 0) < 21 ? "Low" : totalStock.GetValueOrDefault((i.ProductId, i.BranchId), 0) < 51 ? "Medium" : "Good"
             }).ToList();
 
             if (data.Count == 0)

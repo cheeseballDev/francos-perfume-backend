@@ -43,6 +43,10 @@ namespace InventorySystemBackend.Services.RequestServices
                     .Where(b => b.BranchId == fromBranchId || b.BranchId == toBranchId)
                     .ToListAsync();
 
+                var product = await dbContext.Products
+                    .Where(p => dto.Items.Select(i => i.ProductId).Contains(p.ProductId))
+                    .ToListAsync();
+
                 Branches? fromBranch = branches.FirstOrDefault(b => b.BranchId == fromBranchId);
                 if (fromBranch == null)
                     return ServiceResult.Fail("Source branch not found");
@@ -59,6 +63,12 @@ namespace InventorySystemBackend.Services.RequestServices
 
                 if (toBranchId != userBranchId && fromBranchId != userBranchId)
                     return ServiceResult.Fail("Cannot create a request that does not involve your branch");
+
+                foreach(var prod in product)
+                {
+                    if (prod.ProductStatus == "ARCHIVED")
+                        return ServiceResult.Fail($"Product {prod.ProductDisplayId} is archived and cannot be requested");
+                }
 
                 var productIds = dto.Items.Select(i => i.ProductId).ToList();
 

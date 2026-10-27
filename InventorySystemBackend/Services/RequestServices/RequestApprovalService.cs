@@ -114,6 +114,44 @@ namespace InventorySystemBackend.Services.RequestServices
                         return ServiceResult.Fail($"Approved quantity for {item.Product?.ProductName} must be between 1 and {item.RequestedQty}");
                 }
 
+                if (request.FromBranchId != 1)
+                {
+                    var approvedDtos = itemApprovals.Where(a => a.IsApproved && a.RequestedItemQty.HasValue && a.RequestedItemQty.Value > 0).ToList();
+                    if (approvedDtos.Any())
+                    {
+                        var productIds = approvedDtos.Select(a =>
+                        {
+                            var item = request.RequestItems.FirstOrDefault(i => i.RequestItemId == a.RequestedItemId);
+                            return item?.ProductId ?? 0;
+                        }).Distinct().ToList();
+
+                        var inventoryTotals = await dbContext.InventoryBatchItems
+                            .Where(b =>
+                                productIds.Contains(b.ProductId) &&
+                                b.InventoryBatch.BranchId == request.FromBranchId)
+                            .GroupBy(b => b.ProductId)
+                            .Select(g => new
+                            {
+                                ProductId = g.Key,
+                                TotalQty = g.Sum(x => x.Quantity)
+                            })
+                            .ToDictionaryAsync(x => x.ProductId, x => x.TotalQty);
+
+                        foreach (var dto in approvedDtos)
+                        {
+                            var item = request.RequestItems.FirstOrDefault(i => i.RequestItemId == dto.RequestedItemId);
+                            if (item != null)
+                            {
+                                inventoryTotals.TryGetValue(item.ProductId, out var availableQty);
+                                if (availableQty < dto.RequestedItemQty.Value)
+                                {
+                                    return ServiceResult.Fail($"Insufficient inventory for Product {item.Product?.ProductName}. Available: {availableQty}, Requested: {dto.RequestedItemQty.Value}");
+                                }
+                            }
+                        }
+                    }
+                }
+
                 var missing = request.RequestItems.Where(i => i.ItemStatus == "PENDING" && !itemApprovals.Any(a => a.RequestedItemId == i.RequestItemId));
                 if (missing.Any()) return ServiceResult.Fail("Every pending item must be approved or rejected");
 
@@ -284,43 +322,6 @@ namespace InventorySystemBackend.Services.RequestServices
                         }
                         else
                         {
-                            var ownerBranchId = 1;
-
-                            if (request.FromBranchId != ownerBranchId)
-                            {
-                                var productIds = deliveryItems
-                                    .Select(i => i.ProductId)
-                                    .Distinct()
-                                    .ToList();
-
-                                var inventoryCheck =
-                                    await dbContext.InventoryBatchItems
-                                        .Where(b =>
-                                            productIds.Contains(b.ProductId) &&
-                                            b.InventoryBatch.BranchId == request.FromBranchId)
-                                        .GroupBy(b => b.ProductId)
-                                        .Select(g => new
-                                        {
-                                            ProductId = g.Key,
-                                            TotalQty = g.Sum(x => x.Quantity)
-                                        })
-                                        .ToDictionaryAsync(
-                                            x => x.ProductId,
-                                            x => x.TotalQty);
-
-                                foreach (var item in deliveryItems)
-                                {
-                                    inventoryCheck.TryGetValue(
-                                        item.ProductId,
-                                        out var availableQty);
-
-                                    if (availableQty < item.RequestedQty)
-                                    {
-                                        return ServiceResult.Fail($"Insufficient quantity for Product {item.Product?.ProductName}");
-                                    }
-                                }
-                            }
-
                             var deliveryResult = await createFromRequestService.CreateFromRequestAsync(request.RequestId, claims);
 
                             if (!deliveryResult.Success)

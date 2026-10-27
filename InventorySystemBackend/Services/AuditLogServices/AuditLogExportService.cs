@@ -20,6 +20,18 @@ namespace InventorySystemBackend.Services.AuditLogServices
 
         public async Task<byte[]> GenerateAuditLogPDF(ClaimsGetter claims, AuditLogFilterDTO? filter = null)
         {
+            dbContext.AuditLogs.Add(new AuditLogs
+            {
+                EmployeeDisplayId = claims.EmployeeDisplayId,
+                EmployeeName = claims.EmployeeName,
+                BranchLocation = claims.BranchLocation,
+                LogAction = $"Exported audit logs",
+                LogModule = "AUDIT LOGS",
+                LogTimestamp = DateTime.UtcNow
+            });
+
+            await dbContext.SaveChangesAsync();
+
             var query = dbContext.AuditLogs.AsQueryable();
 
             if (filter != null)
@@ -51,8 +63,14 @@ namespace InventorySystemBackend.Services.AuditLogServices
                 LogAction = i.LogAction ?? "N/A",
                 LogModule = i.LogModule ?? "N/A",
                 LogTimestamp = i.LogTimestamp
-            }).ToList();
+            }).ToList();       
 
+            var document = new AuditLogDocument(data);
+            return document.GeneratePdf();
+        }
+
+        public async Task<byte[]> GenerateAuditLogXlsx(ClaimsGetter claims, AuditLogFilterDTO? filter = null)
+        {
             dbContext.AuditLogs.Add(new AuditLogs
             {
                 EmployeeDisplayId = claims.EmployeeDisplayId,
@@ -65,12 +83,6 @@ namespace InventorySystemBackend.Services.AuditLogServices
 
             await dbContext.SaveChangesAsync();
 
-            var document = new AuditLogDocument(data);
-            return document.GeneratePdf();
-        }
-
-        public async Task<byte[]> GenerateAuditLogXlsx(ClaimsGetter claims, AuditLogFilterDTO? filter = null)
-        {
             var query = dbContext.AuditLogs.AsQueryable();
 
             if (filter != null)
@@ -129,19 +141,7 @@ namespace InventorySystemBackend.Services.AuditLogServices
 
                 using var stream = new MemoryStream();
                 package.SaveAs(stream);
-                stream.Position = 0;
-
-                dbContext.AuditLogs.Add(new AuditLogs
-                {
-                    EmployeeDisplayId = claims.EmployeeDisplayId,
-                    EmployeeName = claims.EmployeeName,
-                    BranchLocation = claims.BranchLocation,
-                    LogAction = $"Exported audit logs",
-                    LogModule = "AUDIT LOGS",
-                    LogTimestamp = DateTime.UtcNow
-                });
-
-                await dbContext.SaveChangesAsync();
+                stream.Position = 0;           
 
                 return stream.ToArray();
             }
