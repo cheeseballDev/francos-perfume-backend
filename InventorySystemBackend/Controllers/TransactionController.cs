@@ -1,5 +1,6 @@
 ﻿using InventorySystemBackend.Data;
 using InventorySystemBackend.DTOs.FilterDTOs;
+using InventorySystemBackend.DTOs.TransactionDTOs;
 using InventorySystemBackend.Services;
 using InventorySystemBackend.Services.DisplayAndFilteringServices;
 using InventorySystemBackend.Services.TransactionServices;
@@ -18,13 +19,19 @@ namespace InventorySystemBackend.Controllers
         private readonly TransactionListDisplayService transactionDisplayService;
         private readonly TransactionExportService transactionExportService;
         private readonly TransactionImportService transactionImportService;
+        private readonly TransactionAnalyzationService branchComparisonService;
 
-        public TransactionController(DatabaseContext dbContext, TransactionListDisplayService transactionDisplayService, TransactionExportService transactionExportService, TransactionImportService transactionImportService)
+        public TransactionController(DatabaseContext dbContext, 
+            TransactionListDisplayService transactionDisplayService, 
+            TransactionExportService transactionExportService, 
+            TransactionImportService transactionImportService,
+            TransactionAnalyzationService branchComparisonService)
         {
             this.dbContext = dbContext;
             this.transactionDisplayService = transactionDisplayService;
             this.transactionExportService = transactionExportService;
             this.transactionImportService = transactionImportService;
+            this.branchComparisonService = branchComparisonService;
         }
 
         [HttpGet("")]
@@ -96,6 +103,37 @@ namespace InventorySystemBackend.Controllers
             if (!result.Success)
                 return BadRequest(result.Message);
             return Ok(result.Data);
+        }
+
+        [HttpGet("compare-branches")]
+        public async Task<IActionResult> CompareBranches([FromQuery] BranchTransactionQuery dto)
+        {
+            var claims = new ClaimsGetter(User);
+            var result = await branchComparisonService.CompareBranchesAsync(dto, claims);
+
+            if (!result.Success)
+                return BadRequest(result.Message);
+            return Ok(result.Data);
+        }
+
+        [HttpGet("sales-report")]
+        public async Task<IActionResult> GetSalesReport([FromQuery] BranchTransactionQuery dto)
+        {
+            var claims = new ClaimsGetter(User);
+            var result = await branchComparisonService.GetSalesReportAsync(dto, claims);
+            if (!result.Success)
+                return BadRequest(result.Message);
+            return Ok(result.Data);
+        }
+
+        [HttpGet("sales-report-export-xslx")]
+        public async Task<IActionResult> GetSalesReportXlsx([FromQuery] BranchTransactionQuery dto)
+        {
+            var claims = new ClaimsGetter(User);
+            var excelBytes = await transactionExportService.GenerateTop10TransactionXlsx(claims, dto);
+            if (excelBytes == null)
+                return BadRequest("Failed to export top 10 sales list to Excel");
+            return File(excelBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"top 10 sales list {DateTime.Now:dd-MM-yyyy}.xlsx");
         }
     }
 }

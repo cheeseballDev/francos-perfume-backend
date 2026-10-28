@@ -217,6 +217,7 @@ builder.Services.AddScoped<KPIServices>();
 builder.Services.AddScoped<BarcodeLabelService>();
 builder.Services.AddScoped<BarcodeListDisplayService>();
 builder.Services.AddScoped<NotificationService>();
+builder.Services.AddScoped<TransactionAnalyzationService>();
 builder.Services.AddAuthentication();
 builder.Services.AddAuthorization();
 

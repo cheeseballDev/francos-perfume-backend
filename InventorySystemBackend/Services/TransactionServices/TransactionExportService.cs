@@ -188,5 +188,121 @@ namespace InventorySystemBackend.Services.TransactionServices
                 return stream.ToArray();
             }
         }
+
+        public async Task<byte[]> GenerateTop10TransactionXlsx(ClaimsGetter claims, BranchTransactionQuery dto)
+        {
+            var salesQuery = dbContext.SalesOrderDetails
+                .Include(item => item.Sales)
+                .Include(item => item.Products)
+                .AsQueryable();
+
+            if (claims.Role.ToUpper() != "OWNER")
+            {
+                salesQuery = salesQuery.Where(item => item.Sales.BranchId == Convert.ToInt32(claims.BranchId));
+            }
+            else if (dto.BranchIds != null && dto.BranchIds.Any())
+            {
+                salesQuery = salesQuery.Where(item => dto.BranchIds.Contains(item.Sales.BranchId));
+            }
+
+            if (dto.FromDate.HasValue)
+            {
+                var fromDate = FilipinoTime.StartOfDayUtc(dto.FromDate.Value);
+                salesQuery = salesQuery.Where(item => item.Sales.SalesTimestamp >= fromDate);
+            }
+            if (dto.ToDate.HasValue)
+            {
+                var toDate = FilipinoTime.EndOfDayUtc(dto.ToDate.Value);
+                salesQuery = salesQuery.Where(item => item.Sales.SalesTimestamp <= toDate);
+            }
+
+            var productStats = await salesQuery
+                .Where(item => item.Products != null)
+                .GroupBy(item => new { item.ProductId, item.Products.ProductName })
+                .Select(g => new ProductPerformanceDTO
+                {
+                    ProductId = g.Key.ProductId,
+                    ProductName = g.Key.ProductName ?? "Unknown",
+                    TotalUnitsSold = g.Sum(item => item.Quantity),
+                    TotalRevenue = g.Sum(item => item.Quantity * item.UnitPrice)
+                })
+                .ToListAsync();
+
+            var report = new SalesReportDTO
+            {
+                FromDate = dto.FromDate ?? DateTime.MinValue,
+                ToDate = dto.ToDate ?? DateTime.MaxValue,
+                TotalRevenue = productStats.Sum(x => x.TotalRevenue),
+                Top10ByUnits = productStats.OrderByDescending(x => x.TotalUnitsSold).Take(10).ToList(),
+                Bottom10ByUnits = productStats.OrderBy(x => x.TotalUnitsSold).Take(10).ToList(),
+                Top10ByRevenue = productStats.OrderByDescending(x => x.TotalRevenue).Take(10).ToList(),
+                Bottom10ByRevenue = productStats.OrderBy(x => x.TotalRevenue).Take(10).ToList()
+            };
+
+            using (var package = new XLWorkbook())
+            {
+                var summarySheet = package.Worksheets.Add("Summary");
+                summarySheet.Cell("A1").Value = "From Date";
+                summarySheet.Cell("B1").Value = report.FromDate;
+                summarySheet.Cell("A2").Value = "To Date";
+                summarySheet.Cell("B2").Value = report.ToDate;
+                summarySheet.Cell("A3").Value = "Total Revenue";
+                summarySheet.Cell("B3").Value = report.TotalRevenue;
+                summarySheet.Cell("B1").Style.DateFormat.Format = "yyyy-MM-dd";
+                summarySheet.Cell("B2").Style.DateFormat.Format = "yyyy-MM-dd";
+                summarySheet.Cell("B3").Style.NumberFormat.Format = "#,##0.00";
+                summarySheet.Range("A1:A3").Style.Font.Bold = true;
+
+                void PopulateRankingSheet(string sheetName, List<ProductPerformanceDTO> items)
+                {
+                    var sheet = package.Worksheets.Add(sheetName);
+                    sheet.Cell("A1").Value = "Product ID";
+                    sheet.Cell("B1").Value = "Product Name";
+                    sheet.Cell("C1").Value = "Total Units Sold";
+                    sheet.Cell("D1").Value = "Total Revenue";
+
+                    if (items != null)
+                    {
+                        for (int i = 0; i < items.Count; i++)
+                        {
+                            var item = items[i];
+                            int row = i + 2;
+
+                            sheet.Cell(row, 1).Value = item.ProductId;
+                            sheet.Cell(row, 2).Value = item.ProductName;
+                            sheet.Cell(row, 3).Value = item.TotalUnitsSold;
+                            sheet.Cell(row, 4).Value = item.TotalRevenue;
+                        }
+                    }
+                }
+
+                PopulateRankingSheet("Top 10 Units", report.Top10ByUnits);
+                PopulateRankingSheet("Bottom 10 Units", report.Bottom10ByUnits);
+                PopulateRankingSheet("Top 10 Revenue", report.Top10ByRevenue);
+                PopulateRankingSheet("Bottom 10 Revenue", report.Bottom10ByRevenue);
+
+                foreach (var sheet in package.Worksheets)
+                {
+                    var header = sheet.Row(1);
+                    header.Style.Font.Bold = true;
+                    header.Style.Fill.BackgroundColor = XLColor.LightBlue;
+
+                    sheet.Columns().AdjustToContents();
+                    sheet.SheetView.FreezeRows(1);
+                    sheet.RangeUsed()?.SetAutoFilter();
+                }
+
+                foreach (var sheetName in new[] { "Top 10 Units", "Bottom 10 Units", "Top 10 Revenue", "Bottom 10 Revenue" })
+                {
+                    package.Worksheet(sheetName).Column(4).Style.NumberFormat.Format = "#,##0.00";
+                }
+
+                using var stream = new MemoryStream();
+                package.SaveAs(stream);
+                stream.Position = 0;
+
+                return stream.ToArray();
+            }
+        }
     }
 }
