@@ -345,52 +345,52 @@ namespace InventorySystemBackend.Services.ForecastingServices
 
             var json = JsonSerializer.Serialize(requestBody);
             var content = new StringContent(json, Encoding.UTF8, "application/json");
-            var httpClient = httpClientFactory.CreateClient("GeminiService");
+            var httpClient = httpClientFactory.CreateClient("ClaudeService");
+            var candidateModels = configuration.GetSection("ClaudeSettings:Models").Get<string[]>()
+                ?? new[] { "claude-haiku-5-5", "claude-sonnet-5-5" };
 
-            var candidateModels = configuration.GetSection("GeminiSettings:Models").Get<string[]>()
-                ?? new[] { "gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.5-pro" };
-
-            HttpResponseMessage response = null;
+            HttpResponseMessage? response = null;
             string responseJson = string.Empty;
 
             foreach (var modelName in candidateModels)
             {
-                var url = $"https://generativelanguage.googleapis.com/v1beta/models/{modelName}:generateContent";
+                var body = new
+                {
+                    model = modelName,
+                    max_tokens = 2000,
+                    messages = new[] { new { role = "user", content = prompt } }
+                };
+
+                var jsonContent = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
 
                 try
                 {
-                    response = await httpClient.PostAsync(url, content);
+                    response = await httpClient.PostAsync("v1/messages", jsonContent);
                     responseJson = await response.Content.ReadAsStringAsync();
-
-                    if (response.IsSuccessStatusCode)
-                    {
-                        break;
-                    }
+                    if (response.IsSuccessStatusCode) break;
                 }
-                catch (Exception)
-                {
-                    continue;
-                }
+                catch (Exception) { continue; }
             }
 
             if (response == null || !response.IsSuccessStatusCode)
-            {
-                return ServiceResult.Fail($"All Gemini fallback models failed. Last response: {responseJson}");
-            }
+                return ServiceResult.Fail($"Claude request failed. Last response: {responseJson}");
 
-            var geminiResponse = JsonSerializer.Deserialize<GeminiResponseDTO>(responseJson);
+            var claudeResponse = JsonSerializer.Deserialize<ClaudeResponseDTO>(responseJson);
+            var text = claudeResponse?.Content?.FirstOrDefault(c => c.Type == "text")?.Text;
 
-            var forecastJson = geminiResponse?
-                .Candidates?
-                .FirstOrDefault()?
-                .Content?
-                .Parts?
-                .FirstOrDefault()?
-                .Text;
+            if (string.IsNullOrWhiteSpace(text))
+                return ServiceResult.Fail($"Claude returned an empty response. Raw: {responseJson}");
+
+            var start = text.IndexOf('{');
+            var end = text.LastIndexOf('}');
+            if (start < 0 || end <= start)
+                return ServiceResult.Fail($"Claude response contained no JSON. Text: {text}");
+
+            var forecastJson = text.Substring(start, end - start + 1);
 
             if (string.IsNullOrWhiteSpace(forecastJson))
             {
-                return ServiceResult.Fail("Gemini returned an empty forecasting response.");
+                return ServiceResult.Fail("Claude returned an empty forecasting response.");
             }
 
             var result = JsonSerializer.Deserialize<StockForeacastResultDTO>(forecastJson!, new JsonSerializerOptions
@@ -400,7 +400,7 @@ namespace InventorySystemBackend.Services.ForecastingServices
 
             if (result == null)
             {
-                return ServiceResult.Fail("Gemini forecast could not be deserialized.");
+                return ServiceResult.Fail("Claude forecast could not be deserialized.");
             }
 
             return ServiceResult.Ok(result);
@@ -408,26 +408,12 @@ namespace InventorySystemBackend.Services.ForecastingServices
     }
 }
 
-public class GeminiResponseDTO
+public class ClaudeResponseDTO
 {
-    [JsonPropertyName("candidates")]
-    public List<GeminiCandidateDTO>? Candidates { get; set; }
+    [JsonPropertyName("content")] public List<ClaudeContentBlockDTO>? Content { get; set; }
 }
-
-public class GeminiCandidateDTO
+public class ClaudeContentBlockDTO
 {
-    [JsonPropertyName("content")]
-    public GeminiContentDTO? Content { get; set; }
-}
-
-public class GeminiContentDTO
-{
-    [JsonPropertyName("parts")]
-    public List<GeminiPartDTO>? Parts { get; set; }
-}
-
-public class GeminiPartDTO
-{
-    [JsonPropertyName("text")]
-    public string? Text { get; set; }
+    [JsonPropertyName("type")] public string? Type { get; set; }
+    [JsonPropertyName("text")] public string? Text { get; set; }
 }
