@@ -1,4 +1,5 @@
-﻿using InventorySystemBackend.Data;
+﻿using DocumentFormat.OpenXml.Spreadsheet;
+using InventorySystemBackend.Data;
 using InventorySystemBackend.DTOs.FilterDTOs;
 using InventorySystemBackend.DTOs.InventoryDTOs;
 using Microsoft.EntityFrameworkCore;
@@ -68,13 +69,20 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             if (!string.IsNullOrWhiteSpace(filter.StockStatus))
             {
+                if(filter.StockStatus.ToUpper().Equals("SLOW MOVING"))
+                {
+                    query = query.Where(i => dbContext.InventoryBatchItems
+                        .Any(b => b.ProductId == i.ProductId && b.InventoryBatch.BranchId == i.BranchId && b.InventoryBatch.ExpiryDate < DateTime.UtcNow));
+                }
+
                 if (filter.StockStatus.ToUpper().Equals("GOOD"))
                 {
                     query = query.Where(i => dbContext.InventoryBatchItems
                         .Where(b => b.ProductId == i.ProductId && b.InventoryBatch.BranchId == i.BranchId)
                         .Sum(b => (int?)b.Quantity) >= 21);
                 }
-                else if (filter.StockStatus.ToUpper().Equals("LOW"))
+
+                if (filter.StockStatus.ToUpper().Equals("LOW"))
                 {
                     query = query.Where(i => dbContext.InventoryBatchItems
                         .Where(b => b.ProductId == i.ProductId && b.InventoryBatch.BranchId == i.BranchId)
