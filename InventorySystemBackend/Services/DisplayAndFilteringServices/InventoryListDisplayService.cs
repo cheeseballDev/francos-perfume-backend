@@ -192,6 +192,40 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 Data = data
             });
         }
+
+        public async Task<ServiceResult> SlowMovingInventoryList(int id)
+        {
+            var slowMovingInventory = await dbContext.InventoryBatchItems
+                .Where(b => b.Quantity > 0 && b.InventoryBatch.ExpiryDate < DateTime.UtcNow && b.InventoryBatch.BranchId == id)
+                .Include(b => b.InventoryBatch)
+                .Include(b => b.Product)
+                .Select(b => new DisplayInventoryDTO
+                {
+                    ProductId = b.ProductId,
+                    BranchId = b.InventoryBatch.BranchId,
+                    BranchDisplayId = b.InventoryBatch.Branch.BranchDisplayId,
+                    BranchName = b.InventoryBatch.Branch.BranchLocation,
+                    ProductQuantity = b.Quantity,
+                    ProductBatchCount = dbContext.InventoryBatchItems
+                        .Where(batchItem => batchItem.ProductId == b.ProductId && batchItem.InventoryBatch.BranchId == b.InventoryBatch.BranchId && batchItem.Quantity > 0)
+                        .Count(),
+                    ProductDisplayId = b.Product.ProductDisplayId,
+                    ProductName = b.Product.ProductName,
+                    ProductType = b.Product.ProductType,
+                    ProductGender = b.Product.ProductGender,
+                    ProductBarcode = b.Product.ProductBarcode,
+                    ProductStatus = b.Product.ProductStatus,
+                    ProductPrice = b.Product.ProductPrice,
+                    ProductImageUrl = b.Product.ProductImageUrl,
+                    ProductDateCreated = b.Product.ProductDateCreated,
+                    StockWarning = "Slow moving"
+                })
+                .ToListAsync();
+            if (slowMovingInventory.Count == 0)
+                return ServiceResult.Fail("No slow moving inventory found.");
+            return ServiceResult.Ok(slowMovingInventory);
+        }
+
         public async Task<ServiceResult> InventoryFilters()
         {
             var productType = await dbContext.Products

@@ -107,5 +107,14 @@ namespace InventorySystemBackend.Controllers
                 return BadRequest(result.Message);
             return Ok(result.Data);
         }
+
+        [HttpGet("{branchId:int}/slow-moving")]
+        public async Task<IActionResult> GetSlowMovingProducts(int branchId, CancellationToken cancellationToken)
+        {
+            var result = await inventoryListDisplayService.SlowMovingInventoryList(branchId);
+            if (!result.Success)
+                return BadRequest(result.Message);
+            return Ok(result.Data);
+        }
     }
 }
