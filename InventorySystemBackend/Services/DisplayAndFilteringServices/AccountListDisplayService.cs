@@ -68,6 +68,11 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 query = query.Where(i => i.Branch.BranchLocation.ToUpper() == filter.BranchLocation.ToUpper());
             }
 
+            if(!string.IsNullOrEmpty(filter.EmployeeShift))
+            {
+                query = query.Where(i => i.EmployeeShift.ToUpper() == filter.EmployeeShift.ToUpper());
+            }
+
             var totalEmployees = await query.CountAsync();
 
             var totalEmployeesPages = (int)Math.Ceiling(

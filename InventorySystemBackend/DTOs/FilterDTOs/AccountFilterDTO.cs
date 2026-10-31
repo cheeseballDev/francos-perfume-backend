@@ -10,5 +10,6 @@
         public string? AccountStatus { get; set; }
         public string? EmployeeRole { get; set; }
         public string? BranchLocation { get; set; }
+        public string? EmployeeShift { get; set; }
     }
 }

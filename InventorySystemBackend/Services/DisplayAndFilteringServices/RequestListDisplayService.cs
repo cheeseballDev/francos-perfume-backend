@@ -320,6 +320,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             {
                 products = await dbContext.Products
                     .AsNoTracking()
+                    .Where(p => p.ProductStatus != "ARCHIVED")
                     .Select(p => new RequestProductFilterDTO
                     {
                         ProductId = p.ProductId,
@@ -332,7 +333,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             {
                 products = await dbContext.Inventories
                     .AsNoTracking()
-                    .Where(i => i.BranchId == targetInventoryBranchId)
+                    .Where(i => i.BranchId == targetInventoryBranchId && i.Products.ProductStatus != "ARCHIVED")
                     .GroupJoin(
                         dbContext.InventoryBatchItems,
                         i => new { i.Products.ProductId, i.BranchId },
