@@ -42,7 +42,12 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             if (!string.IsNullOrEmpty(filter.DiscountStatus))
             {
-                query = query.Where(d => d.DiscountStatus == filter.DiscountStatus);
+                query = query.Where(d => d.DiscountStatus.ToUpper() == filter.DiscountStatus.ToUpper());
+            }
+            
+            if(!string.IsNullOrEmpty(filter.DiscountType))
+            {
+                query = query.Where(d => d.DiscountType.ToUpper() == filter.DiscountType.ToUpper());
             }
 
             var totalDiscounts = await query.CountAsync();

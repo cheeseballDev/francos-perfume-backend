@@ -8,5 +8,6 @@
         public DateTime? FromDate { get; set; }
         public DateTime? ToDate { get; set; }
         public string? DiscountStatus { get; set; }
+        public string? DiscountType { get; set; }
     }
 }
