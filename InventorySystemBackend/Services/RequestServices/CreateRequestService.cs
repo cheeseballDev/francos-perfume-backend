@@ -224,7 +224,7 @@ namespace InventorySystemBackend.Services.RequestServices
                     EmployeeDisplayId = claims.EmployeeDisplayId ?? string.Empty,
                     EmployeeName = claims.EmployeeName ?? string.Empty,
                     BranchLocation = claims.BranchLocation ?? string.Empty,
-                    LogAction = $"Created request ({request.RequestId})",
+                    LogAction = $"Created request ({request.RequestDisplayId})",
                     LogModule = "Request Management",
                     LogTimestamp = DateTime.UtcNow
                 });
