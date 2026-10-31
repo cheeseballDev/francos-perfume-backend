@@ -1,5 +1,7 @@
 ﻿
 using InventorySystemBackend.Data;
+using InventorySystemBackend.DTOs.InventoryDTOs;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace InventorySystemBackend.Services
@@ -14,7 +16,7 @@ namespace InventorySystemBackend.Services
         }
 
         public async Task<ServiceResult> GetLowStockKPI(ClaimsGetter claims)
-        {
+        { 
             var query = dbContext.Inventories
                 .AsQueryable();
 
@@ -24,17 +26,48 @@ namespace InventorySystemBackend.Services
                 query = query.Where(i => i.BranchId == branchId);
             }
 
-            var lowStockProductsList = await query
-                .Where(i =>
-                    (dbContext.InventoryBatchItems
-                        .Where(b =>
-                            b.ProductId == i.ProductId &&
-                            b.InventoryBatch.BranchId == i.BranchId)
-                        .Sum(b => (int?)b.Quantity) ?? 0) < 4
-                )
-                .ToListAsync();
+            var lowStockQuery = query
+               .Select(i => new
+               {
+                   i.ProductId,
+                   i.Products!.ProductDisplayId,
+                   i.Products.ProductName,
+                   i.Products.ProductType,
+                   i.Products.ProductGender,
+                   i.Products.ProductImageUrl,
+                   i.Products.ProductPrice,
+                   i.BranchId,
+                   BranchDisplayId = i.Branch != null ? i.Branch.BranchDisplayId : null,
+                   BranchName = i.Branch != null ? i.Branch.BranchLocation : null,
+                   Quantity = dbContext.InventoryBatchItems
+                       .Where(b => b.ProductId == i.ProductId && b.InventoryBatch.BranchId == i.BranchId)
+                       .Sum(b => (int?)b.Quantity) ?? 0
+               })
+               .Where(x => x.Quantity <= 20);
 
-            var lowStockProductCount = lowStockProductsList.Count;
+            var lowStockProductCount = await lowStockQuery.CountAsync();
+
+            var lowStockProductsList = (await lowStockQuery
+                    .OrderBy(x => x.Quantity)
+                    .ThenBy(x => x.ProductName)
+                    .Take(20)
+                    .ToListAsync())
+                .Select(x => new DisplayInventoryDTO
+                {
+                    ProductId = x.ProductId,
+                    ProductDisplayId = x.ProductDisplayId,
+                    ProductName = x.ProductName,
+                    ProductType = x.ProductType,
+                    ProductGender = x.ProductGender,
+                    ProductImageUrl = x.ProductImageUrl,
+                    ProductPrice = x.ProductPrice,
+                    BranchId = x.BranchId,
+                    BranchDisplayId = x.BranchDisplayId,
+                    BranchName = x.BranchName,
+                    ProductQuantity = x.Quantity,
+                    StockWarning = x.Quantity == 0 ? "Out of stock" : "Low stock"
+                })
+                .ToList();
 
             return ServiceResult.Ok(new
             {
@@ -121,7 +154,7 @@ namespace InventorySystemBackend.Services
             });
         }
 
-        public async Task<ServiceResult> GetTotalRevenueKPI(ClaimsGetter claims)
+        public async Task<ServiceResult> GetTotalRevenueKPI(ClaimsGetter claims, [FromQuery] DateTime? fromDate, [FromQuery] DateTime? toDate)
         {
             var userRole = claims.Role.ToUpper();
             var userBranchId = int.Parse(claims.BranchId);
@@ -133,6 +166,16 @@ namespace InventorySystemBackend.Services
                 query = query.Where(s => s.BranchId == userBranchId);
             }
 
+            if (fromDate.HasValue)
+            {
+                query = query.Where(s => s.SalesTimestamp >= FilipinoTime.StartOfDayUtc(fromDate.Value));
+            }
+
+            if (toDate.HasValue)
+            {
+                query = query.Where(s => s.SalesTimestamp <= FilipinoTime.EndOfDayUtc(toDate.Value));
+            }
+
             var totalRevenue = await query.SumAsync(s => (decimal?)s.TotalAmount) ?? 0;
 
             return ServiceResult.Ok(new
@@ -141,7 +184,7 @@ namespace InventorySystemBackend.Services
             });
         }
 
-        public async Task<ServiceResult> GetRecentTransactionsKPI(ClaimsGetter claims)
+        public async Task<ServiceResult> GetRecentTransactionsKPI(ClaimsGetter claims, [FromQuery] DateTime? fromDate, [FromQuery] DateTime? toDate)
         {
             var userRole = claims.Role.ToUpper();
             var userBranchId = int.Parse(claims.BranchId);
@@ -151,6 +194,16 @@ namespace InventorySystemBackend.Services
             if (userRole != "OWNER")
             {
                 query = query.Where(s => s.BranchId == userBranchId);
+            }
+
+            if (fromDate.HasValue)
+            {
+                query = query.Where(s => s.SalesTimestamp >= FilipinoTime.StartOfDayUtc(fromDate.Value));
+            }
+
+            if (toDate.HasValue)
+            {
+                query = query.Where(s => s.SalesTimestamp <= FilipinoTime.EndOfDayUtc(toDate.Value));
             }
 
             var totalTransactionsCount = await query.CountAsync();

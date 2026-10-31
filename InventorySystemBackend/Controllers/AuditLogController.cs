@@ -62,7 +62,7 @@ namespace InventorySystemBackend.Controllers
         {
             var claims = new ClaimsGetter(User);
             var pdfBytes = await auditLogExportService.GenerateAuditLogPDF(claims, filter);
-            return File(pdfBytes, "application/pdf", $"audit log list {DateTime.Now:dd-MM-yyyy}.pdf");
+            return File(pdfBytes, "application/pdf", $"audit log list {FilipinoTime.NowPh:dd-MM-yyyy}.pdf");
         }
 
         //remove AllowAnonymous at deployment
@@ -76,7 +76,7 @@ namespace InventorySystemBackend.Controllers
             if (excelBytes == null)
                 return BadRequest("Failed to export audit logs to Excel");
 
-            return File(excelBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"Audit Log List {DateTime.Now:dd-MM-yyyy}.xlsx");
+            return File(excelBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"Audit Log List {FilipinoTime.NowPh:dd-MM-yyyy}.xlsx");
         }
     }
 }

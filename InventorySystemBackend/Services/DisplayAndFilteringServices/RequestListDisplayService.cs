@@ -27,7 +27,6 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .Include(r => r.Employee)
                 .Include(r => r.RequestItems)
                 .Include(r => r.RequestApprovals)
-                .Where(r => r.RequestStatus != "CANCELLED")
                 .AsQueryable();
 
             if (claims.Role != "OWNER")

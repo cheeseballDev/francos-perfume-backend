@@ -61,7 +61,7 @@ namespace InventorySystemBackend.Services.AuditLogServices
                         table.Cell().Text(t.BranchLocation).FontSize(8);
                         table.Cell().Text(t.LogAction).FontSize(8);
                         table.Cell().Text(t.LogModule).FontSize(8);
-                        table.Cell().Text(t.LogTimestamp.ToString("yyyy-MM-dd HH:mm")).FontSize(8);
+                        table.Cell().Text(FilipinoTime.ToPh(t.LogTimestamp).ToString("yyyy-MM-dd HH:mm")).FontSize(8);
                     }
                 });
 

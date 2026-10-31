@@ -58,9 +58,9 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 query = query.Where(i => i.EmployeeAuths.AccountStatus.ToUpper() == filter.AccountStatus.ToUpper());
             }
 
-            if (!string.IsNullOrEmpty(filter.EmployeeRole))
+            if (filter.EmployeeRole?.Any() == true)
             {
-                query = query.Where(i => i.EmployeeAuths.EmployeeRole.ToUpper() == filter.EmployeeRole.ToUpper());
+                query = query.Where(i => filter.EmployeeRole.Contains(i.EmployeeAuths.EmployeeRole));
             }
 
             if (!string.IsNullOrEmpty(filter.BranchLocation))

@@ -57,14 +57,14 @@ namespace InventorySystemBackend.Services.TransactionServices
                     {
                         if (dateCell.TryGetValue<DateTime>(out var parsedDate))
                         {
-                            transactionDate = DateTime.SpecifyKind(parsedDate, DateTimeKind.Utc);
+                            transactionDate = FilipinoTime.PhLocalToUtc(parsedDate);
                         }
                         else
                         {
                             string dateStr = dateCell.GetString();
                             if (DateTime.TryParse(dateStr, out var parsedStrDate))
                             {
-                                transactionDate = DateTime.SpecifyKind(parsedStrDate, DateTimeKind.Utc);
+                                transactionDate = FilipinoTime.PhLocalToUtc(parsedStrDate);
                             }
                         }
                     }

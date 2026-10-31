@@ -58,7 +58,7 @@ namespace InventorySystemBackend.Services.TransactionServices
                             t.ProductList.Select(i => $"{i.ProductName} (x{i.Qty})"));
 
                         table.Cell().Text(itemsText);
-                        table.Cell().Text(t.TransactionDate.ToString("yyyy-MM-dd"));
+                        table.Cell().Text(FilipinoTime.ToPh(t.TransactionDate).ToString("yyyy-MM-dd"));
                     }
                 });
 

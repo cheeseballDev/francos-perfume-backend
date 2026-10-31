@@ -72,7 +72,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 if(filter.StockStatus.ToUpper().Equals("SLOW MOVING"))
                 {
                     query = query.Where(i => dbContext.InventoryBatchItems
-                        .Any(b => b.ProductId == i.ProductId && b.InventoryBatch.BranchId == i.BranchId && b.InventoryBatch.ExpiryDate < DateTime.UtcNow));
+                        .Any(b => b.ProductId == i.ProductId && b.InventoryBatch.BranchId == i.BranchId && b.InventoryBatch.ExpiryDate < FilipinoTime.TodayStartUtc));
                 }
 
                 if (filter.StockStatus.ToUpper().Equals("GOOD"))
@@ -86,7 +86,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 {
                     query = query.Where(i => dbContext.InventoryBatchItems
                         .Where(b => b.ProductId == i.ProductId && b.InventoryBatch.BranchId == i.BranchId)
-                        .Sum(b => (int?)b.Quantity) <= 21);
+                        .Sum(b => (int?)b.Quantity) <= 20);
                 }
             }
 
@@ -125,14 +125,14 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             if (filter.FromDate.HasValue)
             {
-                var fromDate = DateTime.SpecifyKind(filter.FromDate.Value, DateTimeKind.Utc);
+                var fromDate = FilipinoTime.StartOfDayUtc(filter.FromDate.Value);
 
                 query = query.Where(i => i.Products.ProductDateCreated >= fromDate);
             }
 
             if (filter.ToDate.HasValue)
             {
-                var toDate = DateTime.SpecifyKind(filter.ToDate.Value, DateTimeKind.Utc);
+                var toDate = FilipinoTime.EndOfDayUtc(filter.ToDate.Value);
 
                 query = query.Where(i => i.Products.ProductDateCreated <= toDate);
             }
@@ -184,7 +184,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 ProductPrice = i.Products.ProductPrice,
                 ProductImageUrl = i.Products.ProductImageUrl,
                 ProductDateCreated = i.Products.ProductDateCreated,
-                StockWarning = dbContext.InventoryBatchItems.Any(b => b.ProductId == i.ProductId && b.InventoryBatch.BranchId == i.BranchId && b.InventoryBatch.ExpiryDate < DateTime.UtcNow) ? "Slow moving"
+                StockWarning = dbContext.InventoryBatchItems.Any(b => b.ProductId == i.ProductId && b.InventoryBatch.BranchId == i.BranchId && b.InventoryBatch.ExpiryDate < FilipinoTime.TodayStartUtc) ? "Slow moving"
                     : totalStock.GetValueOrDefault((i.ProductId, i.BranchId), 0) < 21 ? "Low" : totalStock.GetValueOrDefault((i.ProductId, i.BranchId), 0) < 51 ? "Medium" : "Good"
             }).ToList();
 
@@ -204,7 +204,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
         public async Task<ServiceResult> SlowMovingInventoryList(int id)
         {
             var slowMovingInventory = await dbContext.InventoryBatchItems
-                .Where(b => b.Quantity > 0 && b.InventoryBatch.ExpiryDate < DateTime.UtcNow && b.InventoryBatch.BranchId == id)
+                .Where(b => b.Quantity > 0 && b.InventoryBatch.ExpiryDate < FilipinoTime.TodayStartUtc && b.InventoryBatch.BranchId == id)
                 .Include(b => b.InventoryBatch)
                 .Include(b => b.Product)
                 .Select(b => new DisplayInventoryDTO

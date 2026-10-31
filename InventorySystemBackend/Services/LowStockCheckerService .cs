@@ -6,7 +6,7 @@ namespace InventorySystemBackend.Services
     public class LowStockCheckerService : BackgroundService
     {
         private readonly IServiceProvider serviceProvider;
-        private const int LOW_STOCK_THRESHOLD = 3;
+        private const int LOW_STOCK_THRESHOLD = 20;
 
         public LowStockCheckerService(IServiceProvider serviceProvider)
         {
