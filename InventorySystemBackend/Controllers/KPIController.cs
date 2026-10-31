@@ -65,7 +65,7 @@ namespace InventorySystemBackend.Controllers
         public async Task<IActionResult> GetTotalRevenueKPI([FromQuery] DateTime? fromDate, [FromQuery] DateTime? toDate)
         {
             var claims = new ClaimsGetter(User);
-            var result = await kpiServices.GetTotalRevenueKPI(claims);
+            var result = await kpiServices.GetTotalRevenueKPI(claims, fromDate, toDate);
 
             if (!result.Success)
                 return NotFound(new { message = result.Message });
@@ -76,7 +76,7 @@ namespace InventorySystemBackend.Controllers
         public async Task<IActionResult> GetRecentTransactionsKPI([FromQuery] DateTime? fromDate, [FromQuery] DateTime? toDate)
         {
             var claims = new ClaimsGetter(User);
-            var result = await kpiServices.GetRecentTransactionsKPI(claims);
+            var result = await kpiServices.GetRecentTransactionsKPI(claims, fromDate, toDate);
 
             if (!result.Success)
                 return NotFound(new { message = result.Message });
