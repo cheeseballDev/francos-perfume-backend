@@ -95,16 +95,15 @@ namespace InventorySystemBackend.Services.ArchivingServices
                 var profile = dbContext.EmployeeProfiles
                     .Include(x => x.Branch)
                     .FirstOrDefault(x => x.EmployeeId == employeeId);
+                var archivedProduct = await dbContext.ArchivedProducts
+                    .FirstOrDefaultAsync(x => x.ProductArchiveId == id);
                 var product = await dbContext.Products
-                    .FirstOrDefaultAsync(x => x.ProductId == id);
+                    .FirstOrDefaultAsync(x => x.ProductId == archivedProduct.ProductId);
                 if (product == null)
                     return ServiceResult.Fail("Product not found");
                 if (product.ProductStatus != "ARCHIVED")
                     return ServiceResult.Fail("Product is not archived");
                 product.ProductStatus = "ACTIVE";
-
-                var archivedProduct = await dbContext.ArchivedProducts
-                    .FirstOrDefaultAsync(x => x.ProductId == id);
 
                 if (archivedProduct == null)
                     return ServiceResult.Fail("Archived product record not found");
