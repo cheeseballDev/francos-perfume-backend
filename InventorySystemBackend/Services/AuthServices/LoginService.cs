@@ -121,7 +121,9 @@ namespace InventorySystemBackend.Services.LoginServices
                     BranchId = employee.BranchId,
                     BranchLocation = employee.Branch?.BranchLocation,
                     RequiresOtp = true,
-                    RequiresPasswordChange = false
+                    RequiresPasswordChange = false,
+                    FirstName = employee.FirstName,
+                    LastName = employee.LastName
                 });
             }
 
@@ -136,7 +138,9 @@ namespace InventorySystemBackend.Services.LoginServices
                 BranchId = employee.BranchId,
                 BranchLocation = employee.Branch?.BranchLocation,
                 RequiresOtp = false,
-                RequiresPasswordChange = false
+                RequiresPasswordChange = false,
+                FirstName = employee.FirstName,
+                LastName = employee.LastName
             });
         }
     }
