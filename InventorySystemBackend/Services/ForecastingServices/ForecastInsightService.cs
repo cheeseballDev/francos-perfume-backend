@@ -79,10 +79,7 @@ namespace InventorySystemBackend.Services.ForecastingServices
             }
 
             var factsResult = await BuildFactsAsync(dto.ProductId, dto.BranchId, dto.Year, dto.Month, claims);
-
-            if (!factsResult.Success) 
-                return factsResult;
-            
+            if (!factsResult.Success) return factsResult;
             var facts = (ForecastInsightFactsDTO)factsResult.Data!;
 
             var response = new ForecastInsightResponseDTO
@@ -94,7 +91,7 @@ namespace InventorySystemBackend.Services.ForecastingServices
             };
 
             var factsJson = JsonSerializer.Serialize(facts, JsonOptions);
-            var (text, error) = await CallClaudeAsync(InsightSystemPrompt, factsJson, 700);
+            var (text, error) = await CallClaudeAsync(InsightSystemPrompt, factsJson, 2000);
 
             var output = text != null ? ParseInsightOutput(text) : null;
 
@@ -113,15 +110,8 @@ namespace InventorySystemBackend.Services.ForecastingServices
 
         private ServiceResult? CheckBranchAccess(int branchId, ClaimsGetter claims)
         {
-            if (string.Equals(claims.Role, "OWNER", StringComparison.OrdinalIgnoreCase))
-            {
-                return null;
-            }
-            if (int.TryParse(claims.BranchId, out var ownBranch) && ownBranch == branchId)
-            {
-                return null;
-            }
-
+            if (string.Equals(claims.Role, "OWNER", StringComparison.OrdinalIgnoreCase)) return null;
+            if (int.TryParse(claims.BranchId, out var ownBranch) && ownBranch == branchId) return null;
             return ServiceResult.Fail("You can only view insights for your own branch.");
         }
 
@@ -135,8 +125,7 @@ namespace InventorySystemBackend.Services.ForecastingServices
                 .OrderByDescending(x => x.CreatedAt)
                 .FirstOrDefaultAsync();
 
-            if (row == null) 
-                return null;
+            if (row == null) return null;
 
             try
             {
@@ -184,14 +173,9 @@ namespace InventorySystemBackend.Services.ForecastingServices
                 BranchId = branchId
             }, claims);
 
-            if (!forecastResult.Success)
-            {
-                return forecastResult;
-            }
+            if (!forecastResult.Success) return forecastResult;
             if (forecastResult.Data is not StockForeacastResultDTO forecast)
-            {
                 return ServiceResult.Fail("The forecast returned no data.");
-            }
 
             var product = await dbContext.Products.AsNoTracking().FirstOrDefaultAsync(p => p.ProductId == productId);
             var branches = await dbContext.Branches.AsNoTracking().ToListAsync();
@@ -526,7 +510,7 @@ namespace InventorySystemBackend.Services.ForecastingServices
             {
                 model = InsightModel,
                 max_tokens = maxTokens,
-                temperature = 0.2,
+                output_config = new { effort = "low" },
                 system,
                 messages = new[] { new { role = "user", content = userContent } }
             };
@@ -539,10 +523,13 @@ namespace InventorySystemBackend.Services.ForecastingServices
                 var raw = await response.Content.ReadAsStringAsync();
 
                 if (!response.IsSuccessStatusCode)
-                    return (null, $"The AI service returned an error ({(int)response.StatusCode}).");
+                    return (null, $"The AI service returned an error ({(int)response.StatusCode}): {ReadApiError(raw)}");
 
                 using var doc = JsonDocument.Parse(raw);
                 if (!doc.RootElement.TryGetProperty("content", out var blocks)) return (null, "The AI returned an empty answer.");
+
+                if (doc.RootElement.TryGetProperty("stop_reason", out var stopReason) && stopReason.GetString() == "max_tokens")
+                    return (null, "The AI answer was cut off. Try again.");
 
                 var text = new StringBuilder();
                 foreach (var block in blocks.EnumerateArray())
@@ -566,7 +553,25 @@ namespace InventorySystemBackend.Services.ForecastingServices
             }
         }
 
-        private class ClaudeInsightOutput
+        private static string ReadApiError(string raw)
+        {
+            try
+            {
+                using var doc = JsonDocument.Parse(raw);
+                if (doc.RootElement.TryGetProperty("error", out var error) &&
+                    error.TryGetProperty("message", out var message))
+                {
+                    return message.GetString() ?? "Unknown error.";
+                }
+            }
+            catch (JsonException)
+            {
+            }
+
+            return raw.Length > 200 ? raw[..200] : raw;
+        }
+
+                private class ClaudeInsightOutput
         {
             public string? Summary { get; set; }
             public string? StockoutMessage { get; set; }
