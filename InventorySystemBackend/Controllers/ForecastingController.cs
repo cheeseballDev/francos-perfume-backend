@@ -13,12 +13,14 @@ namespace InventorySystemBackend.Controllers
         private readonly StockForecastingService stockForecastingService;
         private readonly RevenueForecastingService revenueForecastingService;
         private readonly AI_API_StockForecastingService AI_API_ForecastingService;
+        private readonly ForecastInsightService forecastInsightService;
 
-        public ForecastingController(StockForecastingService stockForecastingService, RevenueForecastingService revenueForecastingService, AI_API_StockForecastingService AI_API_ForecastingService)
+        public ForecastingController(StockForecastingService stockForecastingService, RevenueForecastingService revenueForecastingService, AI_API_StockForecastingService AI_API_ForecastingService, ForecastInsightService forecastInsightService)
         {
             this.stockForecastingService = stockForecastingService;
             this.revenueForecastingService = revenueForecastingService;
             this.AI_API_ForecastingService = AI_API_ForecastingService;
+            this.forecastInsightService = forecastInsightService;
         }
 
         [HttpPost("stocks")]
@@ -44,6 +46,17 @@ namespace InventorySystemBackend.Controllers
         {
             ClaimsGetter claims = new ClaimsGetter(User);
             var result = await AI_API_ForecastingService.ForecastStockUsingAI(dto, claims);
+            if (!result.Success)
+                return BadRequest(new { message = result.Message });
+
+            return Ok(result.Data);
+        }
+
+        [HttpPost("insights")]
+        public async Task<IActionResult> ForecastInsights([FromBody] ForecastInsightRequestDTO dto)
+        {
+            var claims = new ClaimsGetter(User);
+            var result = await forecastInsightService.GetInsightsAsync(dto, claims);
             if (!result.Success)
                 return BadRequest(new { message = result.Message });
 
