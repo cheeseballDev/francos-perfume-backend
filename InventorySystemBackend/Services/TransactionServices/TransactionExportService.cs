@@ -178,7 +178,7 @@ namespace InventorySystemBackend.Services.TransactionServices
                     worksheet.Cell(i + 2, 4).Value = data[i].PaymentMethod;
                     worksheet.Cell(i + 2, 5).Value = data[i].DiscountName;
                     worksheet.Cell(i + 2, 6).Value = string.Join(", ", data[i].ProductList.Select(p => $"{p.ProductName} (Qty: {p.Qty})"));
-                    worksheet.Cell(i + 2, 7).Value = data[i].TransactionDate.ToString("yyyy-MM-dd HH:mm:ss");
+                    worksheet.Cell(i + 2, 7).Value = FilipinoTime.ToPh(data[i].TransactionDate).ToString("yyyy-MM-dd HH:mm:ss");
                 }
 
                 using var stream = new MemoryStream();
@@ -242,16 +242,19 @@ namespace InventorySystemBackend.Services.TransactionServices
             using (var package = new XLWorkbook())
             {
                 var summarySheet = package.Worksheets.Add("Summary");
-                summarySheet.Cell("A1").Value = "From Date";
-                summarySheet.Cell("B1").Value = report.FromDate;
-                summarySheet.Cell("A2").Value = "To Date";
-                summarySheet.Cell("B2").Value = report.ToDate;
-                summarySheet.Cell("A3").Value = "Total Revenue";
-                summarySheet.Cell("B3").Value = report.TotalRevenue;
-                summarySheet.Cell("B1").Style.DateFormat.Format = "yyyy-MM-dd";
-                summarySheet.Cell("B2").Style.DateFormat.Format = "yyyy-MM-dd";
-                summarySheet.Cell("B3").Style.NumberFormat.Format = "#,##0.00";
-                summarySheet.Range("A1:A3").Style.Font.Bold = true;
+                summarySheet.Cell("A1").Value = "Period";
+                summarySheet.Cell("B1").Value = (dto.FromDate, dto.ToDate) switch
+                {
+                    (null, null) => "All time",
+                    (DateTime from, null) => $"From {from:yyyy-MM-dd}",
+                    (null, DateTime to) => $"Up to {to:yyyy-MM-dd}",
+                    (DateTime from, DateTime to) => $"{from:yyyy-MM-dd} to {to:yyyy-MM-dd}",
+                };
+                summarySheet.Cell("A2").Value = "Total Revenue";
+                summarySheet.Cell("B2").Value = report.TotalRevenue;
+
+                summarySheet.Cell("B2").Style.NumberFormat.Format = "#,##0.00";
+                summarySheet.Range("A1:A2").Style.Font.Bold = true;
 
                 void PopulateRankingSheet(string sheetName, List<ProductPerformanceDTO> items)
                 {

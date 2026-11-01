@@ -41,11 +41,11 @@ namespace InventorySystemBackend.Services.ForecastingServices
         {
             var sales = await dbContext.SalesOrders
                 .Include(x => x.Payments)
-                .Where(x => x.SalesTimestamp < new DateTime(dto.Year, dto.Month, 1, 0, 0, 0, DateTimeKind.Utc))
+                .Where(x => x.SalesTimestamp < FilipinoTime.StartOfDayUtc(new DateTime(dto.Year, dto.Month, 1)))
                 .ToListAsync();
 
             var dailyRevenue = sales
-                .GroupBy(x => x.SalesTimestamp.Date)
+                .GroupBy(x => FilipinoTime.ToPh(x.SalesTimestamp).Date)
                 .Select(g =>
                 {
                     var payments = g

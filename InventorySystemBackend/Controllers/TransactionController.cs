@@ -65,7 +65,7 @@ namespace InventorySystemBackend.Controllers
         {
             var claims = new ClaimsGetter(User);
             var pdfBytes = await transactionExportService.GenerateTransactionPDF(claims, dto);
-            return File(pdfBytes, "application/pdf", $"transaction list {DateTime.Now:dd-MM-yyyy}.pdf");
+            return File(pdfBytes, "application/pdf", $"transaction list {FilipinoTime.NowPh:dd-MM-yyyy}.pdf");
         }
 
         //remove AllowAnonymous at deployment
@@ -79,8 +79,8 @@ namespace InventorySystemBackend.Controllers
             if(excelBytes == null)
                 return BadRequest("Failed to export transactions to Excel");
 
-            return File(excelBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"Transaction List {DateTime.Now:dd-MM-yyyy}.xlsx");
-        }
+            return File(excelBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"Transaction List {FilipinoTime.NowPh:dd-MM-yyyy}.xlsx");
+        }   
 
         [AllowAnonymous]
         [HttpPost("excel")]
@@ -133,7 +133,7 @@ namespace InventorySystemBackend.Controllers
             var excelBytes = await transactionExportService.GenerateTop10TransactionXlsx(claims, dto);
             if (excelBytes == null)
                 return BadRequest("Failed to export top 10 sales list to Excel");
-            return File(excelBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"top 10 sales list {DateTime.Now:dd-MM-yyyy}.xlsx");
+            return File(excelBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"top 10 sales list {FilipinoTime.NowPh:dd-MM-yyyy}.xlsx");
         }
     }
 }

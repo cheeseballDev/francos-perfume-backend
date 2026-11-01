@@ -47,12 +47,18 @@ namespace InventorySystemBackend.Services
             foreach (var product in products)
             {
                 if (string.IsNullOrWhiteSpace(product.ProductBarcode))
+                {
                     continue;
+                }
 
-                labels.Add(
-                    CreateBarcodeLabel(
-                        product.ProductBarcode,
-                        product.ProductName));
+                try
+                {
+                    labels.Add(CreateBarcodeLabel(product.ProductBarcode, product.ProductName));
+                }
+                catch (Exception)
+                {
+                    continue;
+                }
             }
 
             if (labels.Count == 0)
@@ -64,80 +70,39 @@ namespace InventorySystemBackend.Services
             return document.GeneratePdf();
         }
 
-        private static BarcodeLabel CreateBarcodeLabel(
-            string barcode,
-            string? productName = null)
+        private static BarcodeLabel CreateBarcodeLabel(string barcode, string? productName = null)
         {
-            var writer = new BarcodeWriterPixelData
-            {
-                Format = BarcodeFormat.CODE_128,
-
-                Options = new EncodingOptions
-                {
-                    Width = 600,
-                    Height = 200,
-                    Margin = 10,
-                    PureBarcode = true
-                }
-            };
-
-            var pixelData = writer.Write(barcode);
-
-            var svg = GenerateSvg(
-                pixelData.Pixels,
-                pixelData.Width,
-                pixelData.Height);
+            var matrix = new ZXing.OneD.Code128Writer().encode(barcode, BarcodeFormat.CODE_128, 0, 0);
 
             return new BarcodeLabel
             {
                 Barcode = barcode,
                 ProductName = productName,
-                Svg = svg
+                Svg = GenerateSvg(matrix)
             };
         }
 
-        private static string GenerateSvg(
-            byte[] pixels,
-            int width,
-            int height)
+
+        private static string GenerateSvg(BitMatrix matrix, int barHeight = 100, int quietZone = 10)
         {
+            var width = matrix.Width + quietZone * 2;
             var svg = new StringBuilder();
 
-            svg.Append($"""
-                <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="{width}"
-                    height="{height}"
-                    viewBox="0 0 {width} {height}">
+            svg.Append($"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{width}\" height=\"{barHeight}\" viewBox=\"0 0 {width} {barHeight}\" shape-rendering=\"crispEdges\">");
+            svg.Append("<rect width=\"100%\" height=\"100%\" fill=\"white\"/>");
 
-                    <rect
-                        width="100%"
-                        height="100%"
-                        fill="white"/>
-                """);
-
-            for (int y = 0; y < height; y++)
+            var x = 0;
+            while (x < matrix.Width)
             {
-                for (int x = 0; x < width; x++)
-                {
-                    int index = (y * width + x) * 4;
+                if (!matrix[x, 0]) { x++; continue; }
 
-                    byte red = pixels[index];
-                    byte green = pixels[index + 1];
-                    byte blue = pixels[index + 2];
+                var start = x;
+                while (x < matrix.Width && matrix[x, 0]) x++;
 
-                    if (red < 128 &&
-                        green < 128 &&
-                        blue < 128)
-                    {
-                        svg.Append(
-                            $"""<rect x="{x}" y="{y}" width="1" height="1" fill="black"/>""");
-                    }
-                }
+                svg.Append($"<rect x=\"{start + quietZone}\" y=\"0\" width=\"{x - start}\" height=\"{barHeight}\" fill=\"black\"/>");
             }
 
             svg.Append("</svg>");
-
             return svg.ToString();
         }
 

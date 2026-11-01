@@ -136,7 +136,7 @@ namespace InventorySystemBackend.Services.AuditLogServices
                     worksheet.Cell(i + 2, 4).Value = data[i].BranchLocation;
                     worksheet.Cell(i + 2, 5).Value = data[i].LogAction;
                     worksheet.Cell(i + 2, 6).Value = data[i].LogModule;
-                    worksheet.Cell(i + 2, 7).Value = data[i].LogTimestamp.ToString("yyyy-MM-dd HH:mm:ss");
+                    worksheet.Cell(i + 2, 7).Value = FilipinoTime.ToPh(data[i].LogTimestamp).ToString("yyyy-MM-dd HH:mm:ss");
                 }
 
                 using var stream = new MemoryStream();
