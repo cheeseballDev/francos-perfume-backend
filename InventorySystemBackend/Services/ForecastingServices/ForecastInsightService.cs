@@ -33,13 +33,16 @@ namespace InventorySystemBackend.Services.ForecastingServices
             - Do not recommend quantities other than those in suggestedActions.
             - Plain English, no markdown, each message under 30 words.
             - If there is nothing worth saying for a section, use an empty string, empty object or empty list.
+            - expiryRisks are units that may not sell before their sell-by date deadline. The perfume is still in good condition; the date is a target for selling it, not a sign that it went bad.
+            - For every expiryRisks item, suggest selling those units at a discount or in a promo or bundle so they move before the date. If alreadyExpired is true, suggest a clearance discount.
+            - Never suggest disposing of, throwing away, discarding or destroying any units, and never say the perfume is spoiled or bad.
 
             Reply with JSON only, in exactly this shape:
             {
               "summary": "one or two sentences on expected demand and the stock situation",
               "stockoutMessage": "when stock is expected to run out and why it matters, or empty",
               "actionMessages": { "<key from suggestedActions>": "why this action makes sense" },
-              "expiryMessages": { "<key from expiryRisks>": "what to do about these units" },
+              "expiryMessages": { "<key from expiryRisks>": "a discount or promo suggestion to sell these units before their sell-by date" },
               "outsideFactors": ["holidays, paydays or gift seasons in calendarEvents that may affect demand"]
             }
             """;
