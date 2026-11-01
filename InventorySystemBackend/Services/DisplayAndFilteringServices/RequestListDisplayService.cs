@@ -252,6 +252,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     ToBranchId = request.ToBranchId,
                     RequestedFrom = request.FromBranch?.BranchLocation ?? "Unknown",
                     DeliveredTo = request.ToBranch?.BranchLocation ?? "Unknown",
+                    RequestorEmployeeId = request.RequestorEmployeeId,
                     EmployeeDisplayId = request.Employee?.EmployeeDisplayId ?? "Unknown",
                     EmployeeName = request.Employee != null ? (request.Employee.FirstName + " " + request.Employee.LastName ?? "Unknown") : "Unknown",
                     RequestStatus = request.RequestStatus ?? string.Empty,

@@ -148,10 +148,10 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
         public async Task<ServiceResult> AccountFilters()
         {
             var accountStatus = await dbContext.EmployeeAuths
-               .Where(p => p.AccountStatus != null)
-               .Select(p => p.AccountStatus)
-               .Distinct()
-               .ToListAsync();
+                .Where(p => p.AccountStatus != null && p.AccountStatus != "ARCHIVED")
+                .Select(p => p.AccountStatus)
+                .Distinct()
+                .ToListAsync();
             var employeeRole = await dbContext.EmployeeAuths
                 .Where(p => p.EmployeeRole!= null)
                 .Select(p => p.EmployeeRole)

@@ -89,7 +89,7 @@ namespace InventorySystemBackend.Services.LoginServices
 
             //bool exempted = !string.IsNullOrEmpty(account.EmployeeRole) && excludedOtpRoles.Contains(account.EmployeeRole.Trim().ToUpper());
 
-            if (account.Email.Equals("thesisgmail6967@gmail.com", StringComparison.OrdinalIgnoreCase))
+            if (account.Email.EndsWith("@francosperfume.shop", StringComparison.OrdinalIgnoreCase))
             {
                 var oldOtps = await dbContext.OTP
                     .Where(x => x.EmployeeId == employee.EmployeeId && !x.IsUsed)
