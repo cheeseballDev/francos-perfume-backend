@@ -9,7 +9,7 @@
         public DateTime? ToDate { get; set; }
         public string? FromBranch { get; set; }
         public string? ToBranch { get; set; }
-        public string? Status { get; set; }
+        public List<string>? Status { get; set; }
         public string? Direction { get; set; }
     }
 }

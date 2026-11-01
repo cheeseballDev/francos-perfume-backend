@@ -7,6 +7,6 @@
         public string? Search { get; set; }
         public DateTime? FromDate { get; set; }
         public DateTime? ToDate { get; set; }
-        public string? Module { get; set; }
+        public List<string>? Module { get; set; }
     }
 }

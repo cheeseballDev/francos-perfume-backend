@@ -28,9 +28,9 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     EF.Functions.ILike(a.LogAction, $"%{filter.Search}%"));
             }
 
-            if (!string.IsNullOrWhiteSpace(filter.Module))
+            if (filter.Module?.Any() == true)
             {
-                query = query.Where(a => a.LogModule == filter.Module);
+                query = query.Where(a => filter.Module.Contains(a.LogModule));
             }
 
             if (filter.FromDate.HasValue)

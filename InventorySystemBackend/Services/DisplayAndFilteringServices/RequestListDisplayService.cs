@@ -67,10 +67,9 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 query = query.Where(i => i.RequestDateSubmitted <= toDate);
             }
 
-            if (!string.IsNullOrWhiteSpace(filter.RequestStatus))
+            if (filter.RequestStatus?.Any() == true)
             {
-                query = query.Where(r =>
-                    r.RequestStatus == filter.RequestStatus);
+                query = query.Where(r => filter.RequestStatus.Contains(r.RequestStatus));
             }
 
             if (!string.IsNullOrWhiteSpace(filter.Direction))
@@ -85,25 +84,25 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 }
             }
 
-            if (!string.IsNullOrWhiteSpace(filter.Status))
+            if (filter.Status?.Any() == true)
             {
-                if (filter.Status.ToUpper() == "SOURCE BRANCH MANAGER")
+                if (filter.Status.Contains("SOURCE BRANCH MANAGER"))
                 {
                     query = query.Where(r => r.RequestApprovals.Any(a => a.Status == "SOURCE BRANCH MANAGER"));
                 }
-                else if (filter.Status.ToUpper() == "DESTINATION BRANCH MANAGER")
+                else if (filter.Status.Contains("DESTINATION BRANCH MANAGER"))
                 {
                     query = query.Where(r => r.RequestApprovals.Any(a => a.Status == "DESTINATION BRANCH MANAGER"));
                 }
-                else if (filter.Status.ToUpper() == "OWNER")
+                else if (filter.Status.Contains("OWNER"))
                 {
                     query = query.Where(r => r.RequestApprovals.Any(a => a.Status == "OWNER"));
                 }
-                else if (filter.Status.ToUpper() == "DISPATCH")
+                else if (filter.Status.Contains("DISPATCH"))
                 {
                     query = query.Where(r => r.RequestApprovals.Any(a => a.Status == "DISPATCH"));
                 }
-                else if (filter.Status.ToUpper() == "TRANSIT")
+                else if (filter.Status.Contains("TRANSIT"))
                 {
                     query = query.Where(r => r.RequestApprovals.Any(a => a.Status == "TRANSIT"));
                 }

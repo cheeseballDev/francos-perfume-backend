@@ -53,9 +53,9 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 query = query.Where(i => i.EmployeeAuths.CreatedAt <= toDate);
             }
 
-            if (!string.IsNullOrEmpty(filter.AccountStatus))
+            if (filter.AccountStatus?.Any() == true)
             {
-                query = query.Where(i => i.EmployeeAuths.AccountStatus.ToUpper() == filter.AccountStatus.ToUpper());
+                query = query.Where(i => filter.AccountStatus.Contains(i.EmployeeAuths.AccountStatus));
             }
 
             if (filter.EmployeeRole?.Any() == true)
@@ -63,12 +63,12 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 query = query.Where(i => filter.EmployeeRole.Contains(i.EmployeeAuths.EmployeeRole));
             }
 
-            if (!string.IsNullOrEmpty(filter.BranchLocation))
+            if (filter.BranchLocation?.Any() == true)
             {
-                query = query.Where(i => i.Branch.BranchLocation.ToUpper() == filter.BranchLocation.ToUpper());
+                query = query.Where(i => filter.BranchLocation.Contains(i.Branch.BranchLocation));
             }
 
-            if(!string.IsNullOrEmpty(filter.EmployeeShift))
+            if (!string.IsNullOrEmpty(filter.EmployeeShift))
             {
                 query = query.Where(i => i.EmployeeShift.ToUpper() == filter.EmployeeShift.ToUpper());
             }

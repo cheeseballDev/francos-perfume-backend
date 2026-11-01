@@ -91,12 +91,12 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     .Any(item => item.Products != null && item.Products.ProductName == filter.Products));
             }
 
-            if(!string.IsNullOrEmpty(filter.Employees))
+            if (filter.Employees?.Any() == true)
             {
-                query = query.Where(i => String.Concat(i.Employee.LastName, ", ", i.Employee.FirstName) == filter.Employees);
+                query = query.Where(i => filter.Employees.Contains(String.Concat(i.Employee.LastName, ", ", i.Employee.FirstName)));
             }
 
-            if(!string.IsNullOrEmpty(filter.Discounts))
+            if (!string.IsNullOrEmpty(filter.Discounts))
             {
                 query = query.Where(i => dbContext.Payments
                     .Where(p => p.SalesOrderId == i.SalesOrderId)

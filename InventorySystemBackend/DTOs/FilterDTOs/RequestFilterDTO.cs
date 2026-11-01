@@ -9,7 +9,7 @@
         public DateTime? ToDate { get; set; }
         public string? RequestStatus { get; set; }
         public string? Direction { get; set; }
-        public string? Status { get; set; }
+        public List<string>? Status { get; set; }
         public string? Stage { get; set; }
     }
 }

@@ -69,9 +69,9 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 query = query.Where(d => d.ToBranch == filter.ToBranch);
             }
 
-            if (!string.IsNullOrWhiteSpace(filter.Status))
+            if (filter.Status?.Any() == true)
             {
-                query = query.Where(d => d.DeliveryStatus == filter.Status);
+                query = query.Where(d => filter.Status.Contains(d.DeliveryStatus));
             }
 
             if (!string.IsNullOrWhiteSpace(filter.Direction))

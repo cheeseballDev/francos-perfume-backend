@@ -7,9 +7,9 @@
         public string? Search { get; set; }
         public DateTime? FromDate { get; set; }
         public DateTime? ToDate { get; set; }
-        public string? AccountStatus { get; set; }
-        public string? EmployeeRole { get; set; }
-        public string? BranchLocation { get; set; }
+        public List<string>? AccountStatus { get; set; }
+        public List<string>? EmployeeRole { get; set; }
+        public List<string>? BranchLocation { get; set; }
         public string? EmployeeShift { get; set; }
     }
 }

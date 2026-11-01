@@ -10,7 +10,7 @@
         public int? ProcessedBy { get; set; }
         public string? Branches { get; set; }
         public string? Products { get; set; }
-        public string? Employees { get; set; }
+        public List<string>? Employees { get; set; }
         public string? Discounts { get; set; }
         public string? PaymentMethods { get; set; }
     }
