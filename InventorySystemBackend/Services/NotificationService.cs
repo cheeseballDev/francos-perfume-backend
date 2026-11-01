@@ -74,22 +74,43 @@ namespace InventorySystemBackend.Services
 
         private async Task SendFcmPushAsync(string fcmToken, string title, string body, string type, string? referenceId)
         {
-            var fcmMessage = new Message()
+            try
             {
-                Token = fcmToken,
-                Notification = new Notification()
+                var fcmMessage = new Message()
                 {
-                    Title = title,
-                    Body = body
-                },
-                Data = new Dictionary<string, string>()
-                {
-                    { "type", type ?? "" },
-                    { "referenceId", referenceId ?? "" }
-                }
-            };
+                    Token = fcmToken,
+                    Notification = new Notification()
+                    {
+                        Title = title,
+                        Body = body
+                    },
+                    Data = new Dictionary<string, string>()
+                    {
+                        { "type", type ?? "" },
+                        { "referenceId", referenceId ?? "" }
+                    }
+                };
 
-            await FirebaseMessaging.DefaultInstance.SendAsync(fcmMessage);
+                await FirebaseMessaging.DefaultInstance.SendAsync(fcmMessage);
+            }
+            catch (FirebaseMessagingException ex) when (ex.MessagingErrorCode == MessagingErrorCode.Unregistered)
+            {
+
+                var employeeAuth = await dbContext.EmployeeAuths
+                    .FirstOrDefaultAsync(e => e.FcmToken == fcmToken);
+
+                if (employeeAuth != null)
+                {
+                    employeeAuth.FcmToken = null;
+                    await dbContext.SaveChangesAsync();
+                }
+
+                Console.WriteLine($"Removed unregistered FCM token: {fcmToken}");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Failed to send FCM push notification: {ex.Message}");
+            }
         }
     }
 }

@@ -128,6 +128,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 {
                     RequestId = r.RequestId,
                     RequestDisplayId = r.RequestDisplayId,
+                    
                     DeliveryDisplayId = dbContext.Deliveries
                         .Where(d => d.RequestId == r.RequestId)
                         .Select(d => d.DeliveryDisplayId)
@@ -137,6 +138,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     RequestedFrom = r.FromBranch != null ? (r.FromBranch.BranchLocation ?? "Unknown") : "Unknown",
                     DeliveredTo = r.ToBranch != null ? (r.ToBranch.BranchLocation ?? "Unknown") : "Unknown",
                     EmployeeDisplayId = r.Employee != null ? (r.Employee.EmployeeDisplayId ?? "Unknown") : "Unknown",
+                    RequestorEmployeeId = r.RequestorEmployeeId,
                     EmployeeName = r.Employee != null ? (r.Employee.FirstName + " " + r.Employee.LastName ?? "Unknown") : "Unknown",
                     RequestStatus = r.RequestStatus ?? string.Empty,
                     RequestStage = (r.RequestApprovals != null && r.RequestApprovals.Any(a => a.Status == "PENDING"))

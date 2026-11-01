@@ -34,9 +34,20 @@ namespace InventorySystemBackend.Services.RequestServices
                     return ServiceResult.Fail("Cannot cancel a request that is already beyond the PENDING status.");
 
                 var employee = await dbContext.EmployeeProfiles
-                    .FirstOrDefaultAsync(e => e.EmployeeId == request.RequestorEmployeeId);
+                    .FirstOrDefaultAsync(e => e.EmployeeId == userId);
 
-                if (employee.BranchId != userBranchId && claims.Role.ToUpper() != "OWNER")
+                var requestorId = await dbContext.Requests
+                    .Where(r => r.RequestId == requestId)
+                    .Select(r => r.RequestorEmployeeId)
+                    .FirstOrDefaultAsync();
+
+                var requestor = await dbContext.EmployeeProfiles
+                    .FirstOrDefaultAsync(e => e.EmployeeId == requestorId);
+
+                if (requestor == null || employee == null)
+                    return ServiceResult.Fail("Employee profile not found.");
+
+                if (requestor.BranchId != employee.BranchId && claims.Role.ToUpper() != "OWNER")
                     return ServiceResult.Fail("Only the branch that created the request or the owner can cancel this request.");
 
                 request.RequestStatus = "CANCELLED";
@@ -96,8 +107,7 @@ namespace InventorySystemBackend.Services.RequestServices
             catch (Exception ex)
             {
                 await transaction.RollbackAsync();
-                var innerError = ex.InnerException?.Message ?? ex.Message;
-                return ServiceResult.Fail($"Database Error: {innerError}");
+                return ServiceResult.Fail(ex.ToString());
             }
         }
     }

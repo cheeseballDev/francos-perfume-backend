@@ -10,6 +10,7 @@
         public string RequestedFrom { get; set; } = string.Empty;
         public string DeliveredTo { get; set; } = string.Empty;
         public string EmployeeDisplayId { get; set; } = string.Empty;
+        public int RequestorEmployeeId { get; set; }
         public string EmployeeName { get; set; } = string.Empty;
         public string RequestStatus { get; set; } = string.Empty;
         public string RequestStage { get; set; } = string.Empty;

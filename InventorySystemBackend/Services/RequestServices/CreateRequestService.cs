@@ -268,7 +268,8 @@ namespace InventorySystemBackend.Services.RequestServices
                 {
                     request.RequestId,
                     request.RequestDisplayId,
-                    request.RequestStatus
+                    request.RequestStatus,
+                    request.RequestorEmployeeId
                 });
             }
             catch (Exception ex)
