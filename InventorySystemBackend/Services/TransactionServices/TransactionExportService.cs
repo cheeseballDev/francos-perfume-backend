@@ -48,6 +48,11 @@ namespace InventorySystemBackend.Services.TransactionServices
                 if (!string.IsNullOrEmpty(filter.PaymentMethods)){
                     query = query.Where(i => i.Payments.Any(p => p.PaymentMethod == filter.PaymentMethods));
                 }
+
+                if (filter.Employees?.Any() == true)
+                {
+                    query = query.Where(i => filter.Employees.Contains(String.Concat(i.Employee.LastName, ", ", i.Employee.FirstName)));
+                }
             }
 
             query = query.OrderByDescending(so => so.SalesTimestamp);

@@ -95,7 +95,8 @@ namespace InventorySystemBackend.Controllers
         [HttpGet("filters")]
         public async Task<IActionResult> TransactionFilters()
         {
-            var result = await transactionDisplayService.TransactionFilters();
+            var claims = new ClaimsGetter(User);
+            var result = await transactionDisplayService.TransactionFilters(claims);
             if (!result.Success)
                 return BadRequest(result.Message);
             return Ok(result.Data);
