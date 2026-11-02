@@ -74,7 +74,7 @@ builder.Services.AddCors(options =>
               .AllowAnyMethod()
               .AllowAnyHeader()
               .AllowCredentials()
-              .WithExposedHeaders("Content-Disposition");
+              .WithExposedHeaders("Content-Disposition", "X-Session-Revoked");
     });
 });
 
@@ -174,6 +174,7 @@ builder.Services.AddAuthentication(options =>
 
                 if (currentVersion != tokenVersion)
                 {
+                    context.HttpContext.Items["SessionRevoked"] = true;
                     context.Fail("Token revoked due to account modification");
                 }
             }
@@ -181,6 +182,14 @@ builder.Services.AddAuthentication(options =>
             {
                 context.Fail("Invalid token claims");
             }
+        },
+        OnChallenge = context =>
+        {
+            if (context.HttpContext.Items.ContainsKey("SessionRevoked"))
+            {
+                context.Response.Headers["X-Session-Revoked"] = "true";
+            }
+            return Task.CompletedTask;
         }
     };
 });
