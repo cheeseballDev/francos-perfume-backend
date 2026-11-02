@@ -61,15 +61,13 @@ namespace InventorySystemBackend.Controllers
         //remove AllowAnonymous at deployment
         [AllowAnonymous]
         [HttpGet("pdf")]
-        public async Task<IActionResult> GenerateTransactionPDF(TransactionFilterDTO dto)
+        public async Task<IActionResult> GenerateTransactionPDF([FromQuery]TransactionFilterDTO dto)
         {
             var claims = new ClaimsGetter(User);
             var pdfBytes = await transactionExportService.GenerateTransactionPDF(claims, dto);
             return File(pdfBytes, "application/pdf", $"transaction list {FilipinoTime.NowPh:dd-MM-yyyy}.pdf");
         }
 
-        //remove AllowAnonymous at deployment
-        [AllowAnonymous]
         [HttpGet("excel")]
         public async Task<IActionResult> GenerateTransactionXlsx([FromQuery] TransactionFilterDTO filter)
         {
@@ -82,7 +80,6 @@ namespace InventorySystemBackend.Controllers
             return File(excelBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"Transaction List {FilipinoTime.NowPh:dd-MM-yyyy}.xlsx");
         }   
 
-        [AllowAnonymous]
         [HttpPost("excel")]
         public async Task<IActionResult> ImportTransactions(IFormFile file)
         {
@@ -95,7 +92,6 @@ namespace InventorySystemBackend.Controllers
             return Ok("Transactions imported successfully.");
         }
 
-        [AllowAnonymous]
         [HttpGet("filters")]
         public async Task<IActionResult> TransactionFilters()
         {
