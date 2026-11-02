@@ -102,7 +102,6 @@ namespace InventorySystemBackend.Services.DeliveryServices
 
                 foreach (var item in dto.Items)
                 {
-
                     var requestItem = delivery.Request.RequestItems.FirstOrDefault(r => r.RequestItemId == item.RequestItemId);
                     if (requestItem == null)
                         return ServiceResult.Fail($"Item {item.RequestItemId} is not part of this delivery.");
@@ -114,26 +113,14 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     if (item.ReceivedQty < 0 || item.ReceivedQty > deliveryItem.Quantity)
                         return ServiceResult.Fail($"Received quantity must be between 0 and {deliveryItem.Quantity}.");
 
-                    if (requestItem == null)
-                    {
-                        await transaction.RollbackAsync();
-                        return ServiceResult.Fail($"Requested item not found in delivery {item.RequestItemId}");
-                    }
-
-                    if (deliveryItem == null)
-                    {
-                        await transaction.RollbackAsync();
-                        return ServiceResult.Fail($"Delivery item not found {requestItem.ProductId}");
-                    }
-
                     requestItem.ReceivedQty = item.ReceivedQty;
                     requestItem.ItemStatus =
-                        item.ReceivedQty >= requestItem.RequestedQty
-                            ? "COMPLETE"
-                            : "PARTIAL";
+                        item.ReceivedQty == 0
+                            ? "NOT RECEIVED"
+                            : (item.ReceivedQty >= requestItem.RequestedQty ? "COMPLETE" : "PARTIAL");
                     requestItem.Remarks = item.Remarks;
 
-                    deliveryItem.Status = "RECEIVED";
+                    deliveryItem.Status = item.ReceivedQty == 0 ? "NOT RECEIVED" : "RECEIVED";
 
                     var inventory = await dbContext.Inventories
                         .FirstOrDefaultAsync(i =>
@@ -160,48 +147,18 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     });
                 }
 
-                var requestItems = delivery.Request?.RequestItems ?? new List<RequestItems>();
+                var totalReceived = dto.Items.Sum(i => i.ReceivedQty);
+                var totalExpected = delivery.DeliveryItems.Sum(d => d.Quantity);
 
-                var allCompleteRequest = requestItems
-                    .All(r => r.ReceivedQty >= r.RequestedQty);
-
-                var anyPartialRequest = requestItems
-                    .Any(r => r.ReceivedQty > 0 && r.ReceivedQty < r.RequestedQty);
-
-                var deliveryItems = delivery.DeliveryItems ?? new List<DeliveryItems>();
-
-                var allCompleteDeliveries = deliveryItems
-                    .All(d => (d.Status ?? string.Empty).ToLower() == "received");
-
-                var anyReceivedDeliveries = deliveryItems
-                    .Any(d => (d.Status ?? string.Empty).ToLower() == "received");
-
-
-                if (allCompleteRequest)
-                {
-                    delivery.Request.RequestStatus = "COMPLETED";
-                }
-                else if (anyPartialRequest)
+                if (totalReceived < totalExpected)
                 {
                     delivery.Request.RequestStatus = "PARTIAL";
-                }
-                else
-                {
-                    delivery.Request.RequestStatus = "PENDING";
-                }
-
-
-                if (allCompleteDeliveries)
-                {
-                    delivery.DeliveryStatus = "COMPLETED";
-                }
-                else if (anyReceivedDeliveries)
-                {
                     delivery.DeliveryStatus = "PARTIAL";
                 }
                 else
                 {
-                    delivery.DeliveryStatus = "IN TRANSIT";
+                    delivery.Request.RequestStatus = "COMPLETED";
+                    delivery.DeliveryStatus = "COMPLETED";
                 }
 
                 currentStage.Status = "RECEIVED";

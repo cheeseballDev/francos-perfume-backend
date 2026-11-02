@@ -10,6 +10,7 @@
         public DateTime TransactionDate { get; set; }
         public string? DiscountName { get; set; }
         public string? PaymentMethod { get; set; }
+        public string? ReferenceNumber { get; set; }
         public string BranchLocation { get; set; } = string.Empty;
     }
 }

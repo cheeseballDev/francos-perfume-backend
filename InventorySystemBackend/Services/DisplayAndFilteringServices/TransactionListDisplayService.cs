@@ -188,6 +188,10 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     .Where(p => p.SalesOrderId == transaction.SalesOrderId)
                     .Select(p => p.PaymentMethod)
                     .FirstOrDefaultAsync() ?? "Unknown",
+                ReferenceNumber = await dbContext.Payments
+                    .Where(p => p.SalesOrderId == transaction.SalesOrderId)
+                    .Select(p => p.ReferenceNumber)
+                    .FirstOrDefaultAsync() ?? "N/A",
                 BranchLocation = dbContext.Branches
                     .Where(b => b.BranchId == transaction.BranchId)
                     .Select(b => b.BranchLocation)

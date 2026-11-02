@@ -20,8 +20,8 @@ namespace InventorySystemBackend.Services.TransactionServices
 
         public async Task<byte[]> GenerateTransactionPDF(ClaimsGetter claims, TransactionFilterDTO? filter = null)
         {
-            //var role = claims.Role;
-            //var userBranchId = int.Parse(claims.BranchId);
+            var role = claims.Role;
+            var userBranchId = int.Parse(claims.BranchId);
             var query = dbContext.SalesOrders
                 .Include(i => i.Employee)
                 .Include(i => i.Payments)
@@ -44,17 +44,18 @@ namespace InventorySystemBackend.Services.TransactionServices
                     var toDate = FilipinoTime.EndOfDayUtc(cleanToDate);
                     query = query.Where(i => i.SalesTimestamp <= toDate);
                 }
+
+                if (!string.IsNullOrEmpty(filter.PaymentMethods)){
+                    query = query.Where(i => i.Payments.Any(p => p.PaymentMethod == filter.PaymentMethods));
+                }
             }
 
             query = query.OrderByDescending(so => so.SalesTimestamp);
 
-            //uncomment when deployed
-            /*
             if (!role.Equals("admin", StringComparison.OrdinalIgnoreCase) && !role.Equals("owner", StringComparison.OrdinalIgnoreCase))
             {
                 query = query.Where(so => so.BranchId == userBranchId);
             }
-            */
 
             var transactions = await query.ToListAsync();
 
@@ -92,8 +93,8 @@ namespace InventorySystemBackend.Services.TransactionServices
 
         public async Task<byte[]> GenerateTransactionXlsx(ClaimsGetter claims, TransactionFilterDTO? filter = null)
         {
-            //var role = claims.Role;
-            //var userBranchId = int.Parse(claims.BranchId);
+            var role = claims.Role;
+            var userBranchId = int.Parse(claims.BranchId);
             var query = dbContext.SalesOrders
                 .Include(i => i.Employee)
                 .Include(i => i.Payments)
@@ -116,17 +117,19 @@ namespace InventorySystemBackend.Services.TransactionServices
                     var toDate = FilipinoTime.EndOfDayUtc(cleanToDate);
                     query = query.Where(i => i.SalesTimestamp <= toDate);
                 }
+
+                if (!string.IsNullOrEmpty(filter.PaymentMethods))
+                {
+                    query = query.Where(i => i.Payments.Any(p => p.PaymentMethod == filter.PaymentMethods));
+                }
             }
 
             query = query.OrderByDescending(so => so.SalesTimestamp);
 
-            //uncomment when deployed
-            /*
             if (!role.Equals("admin", StringComparison.OrdinalIgnoreCase) && !role.Equals("owner", StringComparison.OrdinalIgnoreCase))
             {
                 query = query.Where(so => so.BranchId == userBranchId);
             }
-            */
 
             var transactions = await query.ToListAsync();
 
