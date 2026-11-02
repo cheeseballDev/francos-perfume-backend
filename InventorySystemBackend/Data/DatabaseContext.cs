@@ -37,6 +37,10 @@ namespace InventorySystemBackend.Data
             modelBuilder.Entity<InventoryBatchItems>()
                 .Property<uint>("xmin")
                 .IsRowVersion();
+
+            modelBuilder.Entity<EmployeeAuths>()
+                .Property(e => e.TokenVersion)
+                .HasDefaultValue(1);
         }
 
         public DbSet<AccountProfiles> EmployeeProfiles { get; set; }

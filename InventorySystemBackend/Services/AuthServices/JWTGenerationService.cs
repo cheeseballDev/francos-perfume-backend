@@ -25,7 +25,8 @@ namespace InventorySystemBackend.Services.LoginServices
                 new Claim("branch_location", employee.Branch?.BranchLocation ?? string.Empty),
                 new Claim("employee_id", employee.EmployeeId.ToString()),
                 new Claim("employee_display_id", employee.EmployeeDisplayId ?? string.Empty),
-                new Claim("employee_name", String.Concat(employee.LastName, ", ", employee.FirstName) ?? string.Empty)
+                new Claim("employee_name", String.Concat(employee.LastName, ", ", employee.FirstName) ?? string.Empty),
+                new Claim("token_version", account.TokenVersion.ToString())
             };
 
             var key = new SymmetricSecurityKey(

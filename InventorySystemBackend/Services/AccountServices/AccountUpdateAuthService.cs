@@ -36,7 +36,9 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 if (verificationResult == PasswordVerificationResult.Failed)
                     return ServiceResult.Fail("Old password is incorrect");
                 auth.PasswordHash = hasher.HashPassword(phUser, dto.NewPassword);
-                auth.PasswordStatus = "active";
+                auth.PasswordStatus = "ACTIVE";
+
+                auth.TokenVersion++;
 
                 var audit = new AuditLogs
                 {
@@ -142,6 +144,8 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 {
                     return ServiceResult.Fail($"Cannot toggle status for account in state '{auth.AccountStatus}'.");
                 }
+
+                auth.TokenVersion++;
 
                 await dbContext.SaveChangesAsync();
                 await transaction.CommitAsync();
