@@ -89,14 +89,18 @@ namespace InventorySystemBackend.Services.LoginServices
 
             //bool exempted = !string.IsNullOrEmpty(account.EmployeeRole) && excludedOtpRoles.Contains(account.EmployeeRole.Trim().ToUpper());
 
-            if (account.Email.EndsWith("@francosperfume.shop", StringComparison.OrdinalIgnoreCase))
+            var otpDomains = configuration.GetSection("OtpSettings:Domains").Get<string[]>() ?? Array.Empty<string>();
+            var requiresOtp = otpDomains.Length == 0
+                || otpDomains.Any(domain => account.Email.EndsWith("@" + domain, StringComparison.OrdinalIgnoreCase));
+
+            if (requiresOtp)
             {
                 var oldOtps = await dbContext.OTP
                     .Where(x => x.EmployeeId == employee.EmployeeId && !x.IsUsed)
                     .ToListAsync();
                 oldOtps.ForEach(x => x.IsUsed = true);
 
-                var otpCode = new Random().Next(100000, 999999).ToString();
+                var otpCode = System.Security.Cryptography.RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
 
                 var otpEntity = new OTP
                 {

@@ -61,7 +61,15 @@ namespace InventorySystemBackend.Services.AuthServices
             await dbContext.SaveChangesAsync();
 
             string fullName = $"{employee.FirstName} {employee.LastName}";
-            await emailService.SendOTPAsync(account.Email, fullName, otpCode);
+
+            try
+            {
+                await emailService.SendOTPAsync(account.Email, fullName, otpCode);
+            }
+            catch
+            {
+                return ServiceResult.Fail("Failed to send the verification email. Please try again later");
+            }
 
             return ServiceResult.Ok("OTP sent");
         }

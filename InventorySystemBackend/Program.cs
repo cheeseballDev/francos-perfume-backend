@@ -228,6 +228,7 @@ builder.Services.AddScoped<BarcodeLabelService>();
 builder.Services.AddScoped<BarcodeListDisplayService>();
 builder.Services.AddScoped<NotificationService>();
 builder.Services.AddScoped<TransactionAnalyzationService>();
+builder.Services.AddScoped<ForecastInsightService>();
 builder.Services.AddAuthentication();
 builder.Services.AddAuthorization();
 
