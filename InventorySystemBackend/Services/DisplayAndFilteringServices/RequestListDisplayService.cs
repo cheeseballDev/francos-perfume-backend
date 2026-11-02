@@ -282,6 +282,18 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 })
                 .ToListAsync();
 
+            var fromBranches = await dbContext.Requests
+                .Where(d => d.FromBranchName != null)
+                .Select(d => d.FromBranchName)
+                .Distinct()
+                .ToListAsync();
+
+            var toBranches = await dbContext.Requests
+                .Where(d => d.ToBranchName != null)
+                .Select(d => d.ToBranchName)
+                .Distinct()
+                .ToListAsync();
+
             var branchId = Convert.ToInt32(claims.BranchId);
 
             var stages = await dbContext.RequestApprovals
