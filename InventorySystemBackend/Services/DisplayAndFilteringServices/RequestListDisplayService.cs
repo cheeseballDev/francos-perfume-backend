@@ -271,7 +271,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .Where(r => r.RequestStatus != null)
                 .Select(r => r.RequestStatus)
                 .Distinct()
-                .ToListAsync();
+                .ToListAsync(); 
 
             var branches = await dbContext.Branches
                 .AsNoTracking()

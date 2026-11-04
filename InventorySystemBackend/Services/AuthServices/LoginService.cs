@@ -42,22 +42,23 @@ namespace InventorySystemBackend.Services.LoginServices
             if (account == null)
                 return ServiceResult.Fail("Invalid credentials");
 
+            if (string.IsNullOrEmpty(account.PasswordHash))
+                return ServiceResult.Fail("Invalid credentials");
+
+            var hasher = new PasswordHasher<object>();
+            var phUser = new object();
+
+            var result = hasher.VerifyHashedPassword(phUser, account.PasswordHash, login.Password);
+
+            if (result == PasswordVerificationResult.Failed)
+                return ServiceResult.Fail("Invalid credentials");
+
             if (account.AccountStatus == "ARCHIVED")
                 return ServiceResult.Fail("Account is archived");
 
             if (account.AccountStatus == "DEACTIVATED")
                 return ServiceResult.Fail("Account is deactivated");
 
-            var hasher = new PasswordHasher<object>();
-            var phUser = new object();
-
-            if (string.IsNullOrEmpty(account.PasswordHash))
-                return ServiceResult.Fail("Invalid credentials");
-
-            var result = hasher.VerifyHashedPassword(phUser, account.PasswordHash, login.Password);
-
-            if (result == PasswordVerificationResult.Failed)
-                return ServiceResult.Fail("Invalid credentials");
 
             var employee = await dbContext.EmployeeProfiles
                 .Include(x => x.Branch)
