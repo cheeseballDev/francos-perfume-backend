@@ -186,18 +186,22 @@ namespace InventorySystemBackend.Services.RequestServices
 
                     if (!dto.IsApproved)
                     {
+                        dto.RequestedItemQty = 0;
+                    }
+                    else
+                    {
+                        if (dto.RequestedItemQty is null || dto.RequestedItemQty <= 0 || dto.RequestedItemQty > item.RequestedQty)
+                            return ServiceResult.Fail($"Approved quantity for {item.Product?.ProductName} must be between 1 and {item.RequestedQty}");
+                    }
+
+                    if (!dto.IsApproved || dto.RequestedItemQty == 0)
+                    {
                         item.RequestedQty = 0;
                         item.ItemStatus = "REJECTED";
                         item.Remarks = dto.Remarks;
                     }
                     else
                     {
-                        if (!dto.RequestedItemQty.HasValue ||
-                            dto.RequestedItemQty.Value <= 0)
-                        {
-                            return ServiceResult.Fail($"Quantity must be greater than zero for {item.Product?.ProductName}");
-                        }
-
                         item.RequestedQty = dto.RequestedItemQty.Value;
                         item.ItemStatus = "APPROVED";
                         item.Remarks = dto.Remarks;
