@@ -96,7 +96,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             if (filter.Status?.Any() == true)
             {
-                query = query.Where(r => filter.Status.Contains(r.RequestStatus) || r.RequestApprovals.Any(a => filter.Status.Contains(a.Status)));
+                query = query.Where(r => filter.Status.Contains(r.RequestStatus);
             }
 
             if (!string.IsNullOrEmpty(filter.Stage))
