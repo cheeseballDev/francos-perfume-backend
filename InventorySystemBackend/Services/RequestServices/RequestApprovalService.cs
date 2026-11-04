@@ -167,24 +167,34 @@ namespace InventorySystemBackend.Services.RequestServices
                     .ToList();
 
                 var submittedItemIds = itemApprovals
-                    .Select(x => x.ProductId)
+                    .Select(x => x.RequestedItemId)
                     .ToHashSet();
 
                 foreach (var dto in itemApprovals)
                 {
                     var item = request.RequestItems
-                        .FirstOrDefault(i => i.ProductId == dto.ProductId);
+                        .FirstOrDefault(i => i.RequestItemId == dto.RequestedItemId);
 
                     if (item == null)
-                        return ServiceResult.Fail($"Requested item {dto.ProductId} does not belong to this request");
+                        return ServiceResult.Fail($"Requested item {dto.RequestedItemId} does not belong to this request");
 
                     if (item.ItemStatus == "REJECTED")
                         continue;
 
                     if (item.ItemStatus != "PENDING")
-                        return ServiceResult.Fail($"Requested item {dto.ProductId} is not pending");
+                        return ServiceResult.Fail($"Requested item {dto.RequestedItemId} is not pending");
 
                     if (!dto.IsApproved)
+                    {
+                        dto.RequestedItemQty = 0;
+                    }
+                    else
+                    {
+                        if (dto.RequestedItemQty is null || dto.RequestedItemQty <= 0 || dto.RequestedItemQty > item.RequestedQty)
+                            return ServiceResult.Fail($"Approved quantity for {item.Product?.ProductName} must be between 1 and {item.RequestedQty}");
+                    }
+
+                    if (!dto.IsApproved || dto.RequestedItemQty == 0)
                     {
                         item.RequestedQty = 0;
                         item.ItemStatus = "REJECTED";
@@ -192,11 +202,8 @@ namespace InventorySystemBackend.Services.RequestServices
                     }
                     else
                     {
-                        if (!dto.RequestedItemQty.HasValue || dto.RequestedItemQty.Value <= 0)
-                        {
-                            return ServiceResult.Fail($"Quantity must be greater than zero for " + $"{item.Product?.ProductName}");
-                        }
                         item.RequestedQty = dto.RequestedItemQty.Value;
+                        item.ItemStatus = "APPROVED";
                         item.Remarks = dto.Remarks;
                     }
                 }

@@ -72,7 +72,7 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 dbContext.Deliveries.Add(delivery);
                 await dbContext.SaveChangesAsync();
 
-                foreach (var item in request.RequestItems)
+                foreach (var item in deliveryItems)
                 {
                     dbContext.DeliveryItems.Add(new DeliveryItems
                     {
