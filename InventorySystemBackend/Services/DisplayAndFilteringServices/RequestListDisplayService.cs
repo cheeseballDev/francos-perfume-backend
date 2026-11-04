@@ -70,8 +70,6 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             if (filter.RequestStatus?.Any() == true)
             {
                 query = query.Where(r => filter.RequestStatus.Contains(r.RequestStatus));
-
-
             }
 
             if (!string.IsNullOrWhiteSpace(filter.Direction))
@@ -88,12 +86,12 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             if(!string.IsNullOrWhiteSpace(filter.FromBranch))
             {
-                query = query.Where(r => r.FromBranchId == Convert.ToInt32(filter.FromBranch));
+                query = query.Where(r => r.FromBranchName == filter.FromBranch);
             }
 
             if(!string.IsNullOrWhiteSpace(filter.ToBranch))
             {
-                query = query.Where(r => r.ToBranchId == Convert.ToInt32(filter.ToBranch));
+                query = query.Where(r => r.ToBranchName == filter.ToBranch);
             }
 
             if (filter.Status?.Any() == true)
@@ -101,9 +99,9 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 query = query.Where(r => filter.Status.Contains(r.RequestStatus));
             }
 
-            if (!string.IsNullOrEmpty(filter.Stage))
+            if (filter.Stage?.Any() == true)
             {
-                query = query.Where(r => r.RequestApprovals.Any(a => a.Stage == filter.Stage));
+                query = query.Where(r => r.RequestApprovals.Any(a => filter.Stage.Contains(a.Stage)));
             }
 
             var totalRequests = await query.CountAsync();

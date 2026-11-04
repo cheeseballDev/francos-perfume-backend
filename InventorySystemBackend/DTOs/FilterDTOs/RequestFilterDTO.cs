@@ -12,6 +12,6 @@
         public List<string>? Status { get; set; }
         public string FromBranch { get; set; } = string.Empty;
         public string ToBranch { get; set; } = string.Empty;
-        public string? Stage { get; set; }
+        public List<string>? Stage { get; set; }
     }
 }
