@@ -68,7 +68,6 @@ namespace InventorySystemBackend.Controllers
             return File(pdfBytes, "application/pdf", $"transaction list {FilipinoTime.NowPh:dd-MM-yyyy}.pdf");
         }
 
-        //remove AllowAnonymous at deployment
         [AllowAnonymous]
         [HttpGet("excel")]
         public async Task<IActionResult> GenerateTransactionXlsx([FromQuery] TransactionFilterDTO filter)
@@ -80,19 +79,26 @@ namespace InventorySystemBackend.Controllers
                 return BadRequest("Failed to export transactions to Excel");
 
             return File(excelBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"Transaction List {FilipinoTime.NowPh:dd-MM-yyyy}.xlsx");
-        }   
+        }
 
-        [AllowAnonymous]
         [HttpPost("excel")]
         public async Task<IActionResult> ImportTransactions(IFormFile file)
         {
             var claims = new ClaimsGetter(User);
             if (file == null || file.Length == 0)
-                return BadRequest("No file uploaded.");
+                return BadRequest(new { message = "No file uploaded.", errors = new List<string>() });
 
-            await transactionImportService.ImportTransactions(file, claims);
+            var result = await transactionImportService.ImportTransactions(file, claims);
 
-            return Ok("Transactions imported successfully.");
+            if (result.Errors.Any())
+                return BadRequest(new { message = "Nothing was imported. Fix these rows and upload the file again.", errors = result.Errors });
+
+            return Ok(new
+            {
+                message = $"{result.Created} new sale(s) imported, {result.Skipped} already in the system and skipped.",
+                created = result.Created,
+                skipped = result.Skipped
+            });
         }
 
         [AllowAnonymous]
@@ -135,5 +141,14 @@ namespace InventorySystemBackend.Controllers
                 return BadRequest("Failed to export top 10 sales list to Excel");
             return File(excelBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"top 10 sales list {FilipinoTime.NowPh:dd-MM-yyyy}.xlsx");
         }
+
+        [HttpGet("excel/template")]
+        public async Task<IActionResult> GetImportTemplate()
+        {
+            var claims = new ClaimsGetter(User);
+            var bytes = await transactionExportService.GenerateImportTemplate(claims);
+            return File(bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"Offline Sales Template {FilipinoTime.NowPh:dd-MM-yyyy}.xlsx");
+        }
+
     }
 }
