@@ -163,13 +163,24 @@ public class POSService
         if (inventoryItem == null)
             return ServiceResult.Fail("Product not found in inventory");
 
+        if (string.Equals(product.ProductStatus, "ARCHIVED", StringComparison.OrdinalIgnoreCase))
+            return ServiceResult.Fail("Product is archived");
+
+        var productQty = await dbContext.InventoryBatchItems
+            .Where(b => b.ProductId == product.ProductId && b.InventoryBatch.BranchId == userBranchId)
+            .SumAsync(b => (int?)b.Quantity) ?? 0;
+
+        if (productQty <= 0)
+            return ServiceResult.Fail("Out of stock");
+
         return ServiceResult.Ok(new
         {
             product.ProductId,
             product.ProductName,
             product.ProductPrice,
             product.ProductDescription,
-            product.ProductImageUrl
+            product.ProductImageUrl,
+            ProductQty = productQty
         });
     }
 }

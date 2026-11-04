@@ -58,8 +58,6 @@ namespace InventorySystemBackend.Controllers
 
         //add claims as a parameter at deployment, I dont want to login everytime I want to test this shit
 
-        //remove AllowAnonymous at deployment
-        [AllowAnonymous]
         [HttpGet("pdf")]
         public async Task<IActionResult> GenerateTransactionPDF([FromQuery]TransactionFilterDTO dto)
         {
@@ -68,7 +66,6 @@ namespace InventorySystemBackend.Controllers
             return File(pdfBytes, "application/pdf", $"transaction list {FilipinoTime.NowPh:dd-MM-yyyy}.pdf");
         }
 
-        [AllowAnonymous]
         [HttpGet("excel")]
         public async Task<IActionResult> GenerateTransactionXlsx([FromQuery] TransactionFilterDTO filter)
         {
