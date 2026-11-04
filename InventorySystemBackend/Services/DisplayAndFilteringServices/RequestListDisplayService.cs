@@ -48,7 +48,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             {
                 query = query.Where(r =>
                     EF.Functions.ILike(r.RequestDisplayId, $"%{filter.Search}%") ||
-                    EF.Functions.ILike(r.RequestStatus, $"%{filter.Search}%") ||
+                    //EF.Functions.ILike(r.RequestStatus, $"%{filter.Search}%") ||
                     EF.Functions.ILike(r.RequestMessage, $"%{filter.Search}%") ||
                     r.RequestItems.Any(ri => EF.Functions.ILike(ri.Product.ProductName, $"%{filter.Search}%")));
             }
@@ -355,6 +355,8 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             return ServiceResult.Ok(new
             {
                 requestStatus,
+                fromBranches,
+                toBranches,
                 branches,
                 direction,
                 stages,
