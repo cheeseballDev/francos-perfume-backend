@@ -24,6 +24,14 @@ namespace InventorySystemBackend.Services.InventoryServices
                 var batch = await dbContext.InventoryBatch
                 .FirstOrDefaultAsync(b => b.BatchId == batchId);
 
+                var branch = await dbContext.Branches
+                    .FirstOrDefaultAsync(b => b.BranchId == batch.BranchId);
+
+                if(claims.BranchId != branch.BranchId.ToString())
+                {
+                    return ServiceResult.Fail("You cannot modify another branch's batch");
+                }
+
                 if (batch == null)
                 {
                     return ServiceResult.Fail("Batch item not found.");
