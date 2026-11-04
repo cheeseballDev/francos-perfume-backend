@@ -92,7 +92,7 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 {
                     DeliveryId = delivery.DeliveryId,
                     BranchId = branchId,
-                    ExpiryDate = FilipinoTime.PhDayToUtc(dto.ExpiryDate),
+                    ExpiryDate = FilipinoTime.StartOfDayUtc(FilipinoTime.NowPh.AddMonths(1)),
                     CreatedAt = DateTime.UtcNow
                 };
 

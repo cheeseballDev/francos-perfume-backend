@@ -191,7 +191,7 @@ namespace InventorySystemBackend.Services.RequestServices
                     currentApproval.Remarks = "All items rejected";
 
                     foreach (var a in request.RequestApprovals.Where(a => a.Status == "PENDING" && a.ApprovalId != currentApproval.ApprovalId))
-                        a.Status = "CANCELLED";
+                        a.Status = "FINISHED";
 
                     request.RequestStatus = "REJECTED";
 
@@ -218,10 +218,6 @@ namespace InventorySystemBackend.Services.RequestServices
 
                     return ServiceResult.Ok(new { request.RequestDisplayId, request.RequestStatus });
                 }
-
-                var remainingPendingItems = request.RequestItems
-                    .Where(i => i.ItemStatus == "PENDING")
-                    .ToList();
 
                 currentApproval.Status = "APPROVED";
                 currentApproval.ApproverId = userId;
