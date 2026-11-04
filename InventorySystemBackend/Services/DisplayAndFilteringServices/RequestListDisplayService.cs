@@ -296,7 +296,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             var branchId = Convert.ToInt32(claims.BranchId);
 
-            var stages = await dbContext.RequestApprovals
+            var requestStages = await dbContext.RequestApprovals
                 .AsNoTracking()
                 .Where(a => a.FromBranchId == branchId || a.ToBranchId == branchId)
                 .Select(a => a.Stage)
@@ -359,7 +359,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 toBranches,
                 branches,
                 direction,
-                stages,
+                requestStages,
                 products
             });
         }
