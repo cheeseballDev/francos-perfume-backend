@@ -167,7 +167,7 @@ namespace InventorySystemBackend.Services.RequestServices
                     .ToList();
 
                 var submittedItemIds = itemApprovals
-                    .Select(x => x.RequestedItemId)
+                    .Select(x => x.ProductId)
                     .ToHashSet();
 
                 foreach (var dto in itemApprovals)
