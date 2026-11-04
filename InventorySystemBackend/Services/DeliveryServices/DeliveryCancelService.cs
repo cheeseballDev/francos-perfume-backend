@@ -41,6 +41,9 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 if (delivery.DeliveryStatus == "COMPLETED")
                     return ServiceResult.Fail("Delivered orders cannot be cancelled");
 
+                if (delivery.DeliveryStatus != "PENDING DISPATCH")
+                    return ServiceResult.Fail("Delivery can only be cancelled when it is still pending dispatch");
+
                 if(role.ToUpper() != "OWNER")
                 {
                     foreach (var deliveryItem in delivery.DeliveryItems)
