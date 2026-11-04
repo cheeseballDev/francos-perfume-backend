@@ -268,7 +268,7 @@ builder.Services.AddAuthentication();
 builder.Services.AddAuthorization();
 
 builder.Services.AddHostedService<LowStockCheckerService>();
-builder.Services.AddHostedService<OTPCleanupService>();
+builder.Services.AddHostedService<DataRetentionBackgroundService>();
 
 var app = builder.Build();
 
