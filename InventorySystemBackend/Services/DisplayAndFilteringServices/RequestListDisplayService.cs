@@ -69,7 +69,49 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             if (filter.RequestStatus?.Any() == true)
             {
-                query = query.Where(r => filter.RequestStatus.Contains(r.RequestStatus));
+                if (filter.RequestStatus?.Any() == true)
+                {
+                    var statuses = filter.RequestStatus
+                        .Where(s => !string.IsNullOrWhiteSpace(s))
+                        .Select(s => s.Trim().ToUpper())
+                        .ToList();
+                    query = query.Where(r => statuses.Contains(r.RequestStatus));
+                }
+
+                if (!string.IsNullOrWhiteSpace(filter.Direction))
+                {
+                    if (filter.Direction == "INBOUND")
+                        query = query.Where(r => r.ToBranchId == branchIdInt);
+                    else if (filter.Direction == "OUTBOUND")
+                        query = query.Where(r => r.FromBranchId == branchIdInt);
+                }
+
+                if (!string.IsNullOrWhiteSpace(filter.FromBranches))
+                {
+                    var from = filter.FromBranches.Trim();
+                    query = query.Where(r => r.FromBranch != null && r.FromBranch.BranchLocation == from);
+                }
+
+                if (!string.IsNullOrWhiteSpace(filter.ToBranches))
+                {
+                    var to = filter.ToBranches.Trim();
+                    query = query.Where(r => r.ToBranch != null && r.ToBranch.BranchLocation == to);
+                }
+
+                if (filter.RequestStages?.Any() == true)
+                {
+                    var stages = filter.RequestStages
+                        .Where(s => !string.IsNullOrWhiteSpace(s))
+                        .Select(s => s.Trim().ToUpper())
+                        .ToList();
+
+                    query = query.Where(r => stages.Contains(
+                        r.RequestApprovals
+                            .Where(a => a.Status == "PENDING")
+                            .OrderBy(a => a.ApprovalOrder)
+                            .Select(a => a.Stage)
+                            .FirstOrDefault()));
+                }
             }
 
             if (!string.IsNullOrWhiteSpace(filter.Direction))
@@ -84,14 +126,14 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 }
             }
 
-            if(!string.IsNullOrWhiteSpace(filter.FromBranch))
+            if(!string.IsNullOrWhiteSpace(filter.FromBranches))
             {
-                query = query.Where(r => r.FromBranchName == filter.FromBranch);
+                query = query.Where(r => r.FromBranchName == filter.FromBranches);
             }
 
-            if(!string.IsNullOrWhiteSpace(filter.ToBranch))
+            if(!string.IsNullOrWhiteSpace(filter.ToBranches))
             {
-                query = query.Where(r => r.ToBranchName == filter.ToBranch);
+                query = query.Where(r => r.ToBranchName == filter.ToBranches);
             }
 
             if (filter.Status?.Any() == true)
@@ -99,9 +141,9 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 query = query.Where(r => filter.Status.Contains(r.RequestStatus));
             }
 
-            if (filter.Stage?.Any() == true)
+            if (filter.RequestStages?.Any() == true)
             {
-                query = query.Where(r => r.RequestApprovals.Any(a => filter.Stage.Contains(a.Stage)));
+                query = query.Where(r => r.RequestApprovals.Any(a => filter.RequestStages.Contains(a.Stage)));
             }
 
             var totalRequests = await query.CountAsync();
@@ -283,12 +325,14 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .ToListAsync();
 
             var fromBranches = await dbContext.Requests
+                .AsNoTracking()
                 .Where(d => d.FromBranchName != null)
                 .Select(d => d.FromBranchName)
                 .Distinct()
                 .ToListAsync();
 
             var toBranches = await dbContext.Requests
+                .AsNoTracking()
                 .Where(d => d.ToBranchName != null)
                 .Select(d => d.ToBranchName)
                 .Distinct()

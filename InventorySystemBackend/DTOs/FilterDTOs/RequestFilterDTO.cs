@@ -7,11 +7,11 @@
         public string? Search { get; set; }
         public DateTime? FromDate { get; set; }
         public DateTime? ToDate { get; set; }
-        public string? RequestStatus { get; set; }
+        public List<string>? RequestStatus { get; set; }
         public string? Direction { get; set; }
         public List<string>? Status { get; set; }
-        public string FromBranch { get; set; } = string.Empty;
-        public string ToBranch { get; set; } = string.Empty;
-        public List<string>? Stage { get; set; }
+        public string FromBranches { get; set; } = string.Empty;
+        public string ToBranches { get; set; } = string.Empty;
+        public List<string>? RequestStages { get; set; }
     }
 }
