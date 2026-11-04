@@ -74,7 +74,7 @@ builder.Services.AddCors(options =>
               .AllowAnyMethod()
               .AllowAnyHeader()
               .AllowCredentials()
-              .WithExposedHeaders("Content-Disposition");
+              .WithExposedHeaders("Content-Disposition", "X-Session-Revoked");
     });
 });
 
@@ -156,6 +156,41 @@ builder.Services.AddAuthentication(options =>
         ValidateAudience = true,
         ValidateLifetime = true,
         ValidateIssuerSigningKey = true
+    };
+    options.Events = new JwtBearerEvents
+    {
+        OnTokenValidated = async context =>
+        {
+            var dbContext = context.HttpContext.RequestServices.GetRequiredService<DatabaseContext>();
+            var employeeIdClaim = context.Principal?.FindFirst("employee_id")?.Value;
+            var tokenVersionClaim = context.Principal?.FindFirst("token_version")?.Value;
+
+            if (int.TryParse(employeeIdClaim, out int employeeId) && int.TryParse(tokenVersionClaim, out int tokenVersion))
+            {
+                var currentVersion = await dbContext.EmployeeAuths
+                    .Where(x => x.EmployeeId == employeeId)
+                    .Select(x => x.TokenVersion)
+                    .FirstOrDefaultAsync();
+
+                if (currentVersion != tokenVersion)
+                {
+                    context.HttpContext.Items["SessionRevoked"] = true;
+                    context.Fail("Token revoked due to account modification");
+                }
+            }
+            else
+            {
+                context.Fail("Invalid token claims");
+            }
+        },
+        OnChallenge = context =>
+        {
+            if (context.HttpContext.Items.ContainsKey("SessionRevoked"))
+            {
+                context.Response.Headers["X-Session-Revoked"] = "true";
+            }
+            return Task.CompletedTask;
+        }
     };
 });
 

@@ -84,28 +84,19 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 }
             }
 
+            if(!string.IsNullOrWhiteSpace(filter.FromBranch))
+            {
+                query = query.Where(r => r.FromBranchId == Convert.ToInt32(filter.FromBranch));
+            }
+
+            if(!string.IsNullOrWhiteSpace(filter.ToBranch))
+            {
+                query = query.Where(r => r.ToBranchId == Convert.ToInt32(filter.ToBranch));
+            }
+
             if (filter.Status?.Any() == true)
             {
-                if (filter.Status.Contains("SOURCE BRANCH MANAGER"))
-                {
-                    query = query.Where(r => r.RequestApprovals.Any(a => a.Status == "SOURCE BRANCH MANAGER"));
-                }
-                else if (filter.Status.Contains("DESTINATION BRANCH MANAGER"))
-                {
-                    query = query.Where(r => r.RequestApprovals.Any(a => a.Status == "DESTINATION BRANCH MANAGER"));
-                }
-                else if (filter.Status.Contains("OWNER"))
-                {
-                    query = query.Where(r => r.RequestApprovals.Any(a => a.Status == "OWNER"));
-                }
-                else if (filter.Status.Contains("DISPATCH"))
-                {
-                    query = query.Where(r => r.RequestApprovals.Any(a => a.Status == "DISPATCH"));
-                }
-                else if (filter.Status.Contains("TRANSIT"))
-                {
-                    query = query.Where(r => r.RequestApprovals.Any(a => a.Status == "TRANSIT"));
-                }
+                query = query.Where(r => filter.Status.Contains(r.RequestStatus) || r.RequestApprovals.Any(a => filter.Status.Contains(a.Status)));
             }
 
             if (!string.IsNullOrEmpty(filter.Stage))
@@ -252,6 +243,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     ToBranchId = request.ToBranchId,
                     RequestedFrom = request.FromBranch?.BranchLocation ?? "Unknown",
                     DeliveredTo = request.ToBranch?.BranchLocation ?? "Unknown",
+                    RequestorEmployeeId = request.RequestorEmployeeId,
                     EmployeeDisplayId = request.Employee?.EmployeeDisplayId ?? "Unknown",
                     EmployeeName = request.Employee != null ? (request.Employee.FirstName + " " + request.Employee.LastName ?? "Unknown") : "Unknown",
                     RequestStatus = request.RequestStatus ?? string.Empty,
@@ -288,6 +280,18 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     b.BranchId,
                     b.BranchLocation
                 })
+                .ToListAsync();
+
+            var fromBranches = await dbContext.Requests
+                .Where(d => d.FromBranchName != null)
+                .Select(d => d.FromBranchName)
+                .Distinct()
+                .ToListAsync();
+
+            var toBranches = await dbContext.Requests
+                .Where(d => d.ToBranchName != null)
+                .Select(d => d.ToBranchName)
+                .Distinct()
                 .ToListAsync();
 
             var branchId = Convert.ToInt32(claims.BranchId);

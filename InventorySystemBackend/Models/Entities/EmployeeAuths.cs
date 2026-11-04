@@ -14,7 +14,7 @@ namespace InventorySystemBackend.Models.Entities
         public string? EmployeeRole { get; set; }
         public string? ProviderId { get; set; }
         public string? FcmToken{ get; set; }
-
+        public int TokenVersion { get; set; } = 1;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;    
         public string? PasswordStatus { get; set; }
         public string? AccountStatus { get; set; }

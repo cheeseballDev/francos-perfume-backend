@@ -30,26 +30,30 @@ namespace InventorySystemBackend.Services.InventoryServices
                 }
 
                 var batchItems = await dbContext.InventoryBatchItems
-                    .FirstOrDefaultAsync(b =>
-                        b.BatchId == batchId
-                        &&
-                        b.ProductId == dto.ProductId);
+                    .FirstOrDefaultAsync(b =>  b.BatchId == batchId && b.ProductId == dto.ProductId);
 
                 if (batchItems == null)
                 {
                     return ServiceResult.Fail("Batch item not found.");
                 }
 
-
+                var oldQty = batchItems.Quantity;
                 batch.ExpiryDate = dto.ExpiryDate.HasValue ? FilipinoTime.PhDayToUtc(dto.ExpiryDate.Value) : null;
                 batchItems.Quantity = dto.Quantity;
+
+                var logMessage = $"Updated batch ({batchId}) for product ({dto.ProductId}) - Reason: {dto.Reason}";
+
+                if (oldQty != dto.Quantity)
+                {
+                    logMessage += $" - Changed: qty ({oldQty}) to qty ({dto.Quantity})";
+                }
 
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
                     EmployeeDisplayId = claims.EmployeeDisplayId,
                     EmployeeName = claims.EmployeeName,
                     BranchLocation = claims.BranchLocation,
-                    LogAction = $"Updated batch ({batchId} for product ({dto.ProductId}) - Reason: {dto.Reason}",
+                    LogAction = logMessage,
                     LogModule = "Inventory Management",
                     LogTimestamp = DateTime.UtcNow
                 });

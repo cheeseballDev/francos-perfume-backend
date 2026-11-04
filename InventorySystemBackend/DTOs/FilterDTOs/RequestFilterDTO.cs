@@ -10,6 +10,8 @@
         public string? RequestStatus { get; set; }
         public string? Direction { get; set; }
         public List<string>? Status { get; set; }
+        public string FromBranch { get; set; } = string.Empty;
+        public string ToBranch { get; set; } = string.Empty;
         public string? Stage { get; set; }
     }
 }

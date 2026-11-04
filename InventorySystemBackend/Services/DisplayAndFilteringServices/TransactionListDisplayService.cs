@@ -7,6 +7,7 @@ using InventorySystemBackend.Services.TransactionServices;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using QuestPDF.Fluent;
+using System.Security.Claims;
 
 namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 {
@@ -188,6 +189,10 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     .Where(p => p.SalesOrderId == transaction.SalesOrderId)
                     .Select(p => p.PaymentMethod)
                     .FirstOrDefaultAsync() ?? "Unknown",
+                ReferenceNumber = await dbContext.Payments
+                    .Where(p => p.SalesOrderId == transaction.SalesOrderId)
+                    .Select(p => p.ReferenceNumber)
+                    .FirstOrDefaultAsync() ?? "N/A",
                 BranchLocation = dbContext.Branches
                     .Where(b => b.BranchId == transaction.BranchId)
                     .Select(b => b.BranchLocation)
@@ -206,7 +211,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             return ServiceResult.Ok(data);
         }
 
-        public async Task<ServiceResult> TransactionFilters()
+        public async Task<ServiceResult> TransactionFilters(ClaimsGetter claims)
         {
             var products = await dbContext.Products
                 .Select(p => p.ProductName)
@@ -215,7 +220,14 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .OrderBy(name => name)
                 .ToListAsync();
 
-            var employees = await dbContext.EmployeeProfiles
+            var employeesQuery = dbContext.EmployeeProfiles.AsQueryable();
+
+            if (claims.Role.ToUpper() == "MANAGER")
+            {
+                employeesQuery = employeesQuery.Where(e => e.BranchId == Convert.ToInt32(claims.BranchId));
+            }
+
+            var employees = await employeesQuery
                 .Select(e => string.Concat(e.LastName, ", ", e.FirstName))
                 .Distinct()
                 .OrderBy(name => name)

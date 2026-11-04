@@ -61,7 +61,7 @@ namespace InventorySystemBackend.Controllers
         //remove AllowAnonymous at deployment
         [AllowAnonymous]
         [HttpGet("pdf")]
-        public async Task<IActionResult> GenerateTransactionPDF(TransactionFilterDTO dto)
+        public async Task<IActionResult> GenerateTransactionPDF([FromQuery]TransactionFilterDTO dto)
         {
             var claims = new ClaimsGetter(User);
             var pdfBytes = await transactionExportService.GenerateTransactionPDF(claims, dto);
@@ -101,11 +101,11 @@ namespace InventorySystemBackend.Controllers
             });
         }
 
-        [AllowAnonymous]
         [HttpGet("filters")]
         public async Task<IActionResult> TransactionFilters()
         {
-            var result = await transactionDisplayService.TransactionFilters();
+            var claims = new ClaimsGetter(User);
+            var result = await transactionDisplayService.TransactionFilters(claims);
             if (!result.Success)
                 return BadRequest(result.Message);
             return Ok(result.Data);

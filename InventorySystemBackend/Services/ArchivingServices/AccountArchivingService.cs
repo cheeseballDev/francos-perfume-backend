@@ -73,6 +73,8 @@ namespace InventorySystemBackend.Services.ArchivingServices
 
                 auth.AccountStatus = "ARCHIVED";
 
+                auth.TokenVersion++;
+
                 var audit = new AuditLogs
                 {
                     EmployeeDisplayId = archiver.EmployeeDisplayId,
@@ -144,6 +146,8 @@ namespace InventorySystemBackend.Services.ArchivingServices
                     return ServiceResult.Fail("Account is already active");
 
                 auth.AccountStatus = "ACTIVE";
+
+                auth.TokenVersion++;
 
                 dbContext.ArchivedAccounts.Remove(archivedAccount);
 
