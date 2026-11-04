@@ -104,117 +104,123 @@ namespace InventorySystemBackend.Services.RequestServices
                 if (itemApprovals == null || !itemApprovals.Any())
                     return ServiceResult.Fail("At least one request item is required");
 
-                foreach(var dto in itemApprovals)
+                foreach (var dto in itemApprovals)
+                {
+                    if (dto.RequestedItemQty is null || dto.RequestedItemQty <= 0)
+                    {
+                        dto.IsApproved = false;
+                        dto.RequestedItemQty = 0;
+                    }
+                }
+
+                static bool IsActive(RequestItems i) => i.ItemStatus == "PENDING" || i.ItemStatus == "APPROVED";
+
+                foreach (var dto in itemApprovals)
                 {
                     var item = request.RequestItems.FirstOrDefault(i => i.RequestItemId == dto.RequestedItemId);
                     if (item == null)
                         return ServiceResult.Fail($"Item {dto.RequestedItemId} does not belong to this request");
 
+                    if (!IsActive(item))
+                        continue;
+
                     if (dto.IsApproved && (dto.RequestedItemQty is null || dto.RequestedItemQty <= 0 || dto.RequestedItemQty > item.RequestedQty))
                         return ServiceResult.Fail($"Approved quantity for {item.Product?.ProductName} must be between 1 and {item.RequestedQty}");
                 }
 
+                var missing = request.RequestItems.Where(i => IsActive(i) && !itemApprovals.Any(a => a.RequestedItemId == i.RequestItemId));
+                if (missing.Any())
+                    return ServiceResult.Fail("Every item must be approved or rejected");
+
                 if (request.FromBranchId != 1)
                 {
-                    var approvedDtos = itemApprovals.Where(a => a.IsApproved && a.RequestedItemQty.HasValue && a.RequestedItemQty.Value > 0).ToList();
+                    var approvedDtos = itemApprovals
+                        .Where(a => a.IsApproved && a.RequestedItemQty.HasValue && a.RequestedItemQty.Value > 0)
+                        .Where(a => request.RequestItems.Any(i => i.RequestItemId == a.RequestedItemId && IsActive(i)))
+                        .ToList();
+
                     if (approvedDtos.Any())
                     {
-                        var productIds = approvedDtos.Select(a =>
-                        {
-                            var item = request.RequestItems.FirstOrDefault(i => i.RequestItemId == a.RequestedItemId);
-                            return item?.ProductId ?? 0;
-                        }).Distinct().ToList();
+                        var productIds = approvedDtos
+                            .Select(a => request.RequestItems.First(i => i.RequestItemId == a.RequestedItemId).ProductId)
+                            .Distinct()
+                            .ToList();
 
                         var inventoryTotals = await dbContext.InventoryBatchItems
-                            .Where(b =>
-                                productIds.Contains(b.ProductId) &&
-                                b.InventoryBatch.BranchId == request.FromBranchId)
+                            .Where(b => productIds.Contains(b.ProductId) && b.InventoryBatch.BranchId == request.FromBranchId)
                             .GroupBy(b => b.ProductId)
-                            .Select(g => new
-                            {
-                                ProductId = g.Key,
-                                TotalQty = g.Sum(x => x.Quantity)
-                            })
+                            .Select(g => new { ProductId = g.Key, TotalQty = g.Sum(x => x.Quantity) })
                             .ToDictionaryAsync(x => x.ProductId, x => x.TotalQty);
 
                         foreach (var dto in approvedDtos)
                         {
-                            var item = request.RequestItems.FirstOrDefault(i => i.RequestItemId == dto.RequestedItemId);
-                            if (item != null)
-                            {
-                                inventoryTotals.TryGetValue(item.ProductId, out var availableQty);
-                                if (availableQty < dto.RequestedItemQty.Value)
-                                {
-                                    return ServiceResult.Fail($"Insufficient inventory for Product {item.Product?.ProductName}. Available: {availableQty}, Requested: {dto.RequestedItemQty.Value}");
-                                }
-                            }
+                            var item = request.RequestItems.First(i => i.RequestItemId == dto.RequestedItemId);
+                            inventoryTotals.TryGetValue(item.ProductId, out var availableQty);
+                            if (availableQty < dto.RequestedItemQty!.Value)
+                                return ServiceResult.Fail($"Insufficient inventory for Product {item.Product?.ProductName}. Available: {availableQty}, Requested: {dto.RequestedItemQty.Value}");
                         }
                     }
                 }
 
-                var missing = request.RequestItems.Where(i => i.ItemStatus == "PENDING" && !itemApprovals.Any(a => a.RequestedItemId == i.RequestItemId));
-                if (missing.Any()) return ServiceResult.Fail("Every pending item must be approved or rejected");
-
-                if (!request.RequestItems.Any(i => i.ItemStatus == "PENDING" && i.RequestedQty > 0))
-                {
-                    request.RequestStatus = "REJECTED";
-                    foreach (var a in request.RequestApprovals.Where(a => a.Status == "PENDING")) a.Status = "CANCELLED";
-                    currentApproval.Status = "REJECTED";
-                }
-
-                var pendingItems = request.RequestItems
-                    .Where(i => i.ItemStatus == "PENDING")
-                    .ToList();
-
-                var submittedItemIds = itemApprovals
-                    .Select(x => x.RequestedItemId)
-                    .ToHashSet();
-
                 foreach (var dto in itemApprovals)
                 {
-                    var item = request.RequestItems
-                        .FirstOrDefault(i => i.RequestItemId == dto.RequestedItemId);
-
-                    if (item == null)
-                        return ServiceResult.Fail($"Requested item {dto.RequestedItemId} does not belong to this request");
-
-                    if (item.ItemStatus == "REJECTED")
+                    var item = request.RequestItems.First(i => i.RequestItemId == dto.RequestedItemId);
+                    if (!IsActive(item))
                         continue;
 
-                    if (item.ItemStatus != "PENDING")
-                        return ServiceResult.Fail($"Requested item {dto.RequestedItemId} is not pending");
+                    item.Remarks = dto.Remarks;
 
                     if (!dto.IsApproved)
                     {
-                        dto.RequestedItemQty = 0;
-                    }
-                    else
-                    {
-                        if (dto.RequestedItemQty is null || dto.RequestedItemQty <= 0 || dto.RequestedItemQty > item.RequestedQty)
-                            return ServiceResult.Fail($"Approved quantity for {item.Product?.ProductName} must be between 1 and {item.RequestedQty}");
-                    }
-
-                    if (!dto.IsApproved || dto.RequestedItemQty == 0)
-                    {
                         item.RequestedQty = 0;
                         item.ItemStatus = "REJECTED";
-                        item.Remarks = dto.Remarks;
                     }
                     else
                     {
-                        item.RequestedQty = dto.RequestedItemQty.Value;
+                        item.RequestedQty = dto.RequestedItemQty!.Value;
                         item.ItemStatus = "APPROVED";
-                        item.Remarks = dto.Remarks;
                     }
+                }
+
+                if (!request.RequestItems.Any(i => IsActive(i) && i.RequestedQty > 0))
+                {
+                    currentApproval.Status = "REJECTED";
+                    currentApproval.ApproverId = userId;
+                    currentApproval.ApprovedAt = DateTime.UtcNow;
+                    currentApproval.ApproverName = claims.EmployeeName;
+                    currentApproval.Remarks = "All items rejected";
+
+                    foreach (var a in request.RequestApprovals.Where(a => a.Status == "PENDING" && a.ApprovalId != currentApproval.ApprovalId))
+                        a.Status = "CANCELLED";
+
+                    request.RequestStatus = "REJECTED";
+
+                    await notificationService.NotifyEmployee(
+                        request.RequestorEmployeeId,
+                        request.ToBranchId,
+                        "Request Rejected",
+                        $"Request {request.RequestDisplayId} was rejected because no items were approved.",
+                        "REQUEST",
+                        request.RequestId.ToString());
+
+                    dbContext.AuditLogs.Add(new AuditLogs
+                    {
+                        EmployeeDisplayId = claims.EmployeeDisplayId,
+                        EmployeeName = claims.EmployeeName,
+                        BranchLocation = claims.BranchLocation,
+                        LogAction = $"Rejected Request {request.RequestDisplayId} (no items approved)",
+                        LogModule = "Request Approval",
+                        LogTimestamp = DateTime.UtcNow
+                    });
+
+                    await dbContext.SaveChangesAsync();
+                    await transaction.CommitAsync();
+
+                    return ServiceResult.Ok(new { request.RequestDisplayId, request.RequestStatus });
                 }
 
                 var remainingPendingItems = request.RequestItems
                     .Where(i => i.ItemStatus == "PENDING")
-                    .ToList();
-
-                var missingItemIds = remainingPendingItems
-                    .Where(i => !submittedItemIds.Contains(i.ProductId))
-                    .Select(i => i.RequestItemId)
                     .ToList();
 
                 currentApproval.Status = "APPROVED";
