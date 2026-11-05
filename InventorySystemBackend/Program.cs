@@ -14,6 +14,7 @@ using InventorySystemBackend.Services.ForecastingServices;
 using InventorySystemBackend.Services.InventoryServices;
 using InventorySystemBackend.Services.LoginServices;
 using InventorySystemBackend.Services.ProductServices;
+using InventorySystemBackend.Services.ReplacementServices;
 using InventorySystemBackend.Services.RequestServices;
 using InventorySystemBackend.Services.TransactionServices;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -264,6 +265,7 @@ builder.Services.AddScoped<BarcodeListDisplayService>();
 builder.Services.AddScoped<NotificationService>();
 builder.Services.AddScoped<TransactionAnalyzationService>();
 builder.Services.AddScoped<ForecastInsightService>();
+builder.Services.AddScoped<ReplacementService>();
 builder.Services.AddAuthentication();
 builder.Services.AddAuthorization();
 
@@ -282,6 +284,37 @@ if (app.Environment.IsDevelopment())
 app.UseRouting();
 
 app.UseCors("AllowAll");
+
+
+app.UseRouting();
+
+app.UseCors("AllowAll");
+
+app.Use(async (context, next) =>
+{
+    try
+    {
+        await next();
+    }
+    catch (UnauthorizedAccessException ex)
+    {
+        if (context.Response.HasStarted) throw;
+        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        await context.Response.WriteAsJsonAsync(new { message = ex.Message });
+    }
+    catch (Exception ex)
+    {
+        if (context.Response.HasStarted) throw;
+        Console.WriteLine(ex);
+        context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+        await context.Response.WriteAsJsonAsync(new { message = $"Server error: {ex.Message}" });
+    }
+});
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapControllers();
 
 app.UseAuthentication();
 app.UseAuthorization();
