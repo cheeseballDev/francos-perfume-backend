@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace InventorySystemBackend.Controllers
 {
-    [Authorize]
     [ApiController]
     [Route("api/Replacement")]
     public class ReplacementController : ControllerBase

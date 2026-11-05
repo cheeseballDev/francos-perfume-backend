@@ -10,7 +10,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace InventorySystemBackend.Controllers
 {
-    [Authorize]
     [ApiController]
     [Route("api/Transaction")]
     public class TransactionController : ControllerBase
