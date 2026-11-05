@@ -66,5 +66,6 @@ namespace InventorySystemBackend.Data
         public DbSet<OTP> OTP { get; set; }
         public DbSet<Notifications> Notifications { get; set; }
         public DbSet<ForecastInsight> ForecastInsights { get; set; }
+        public DbSet<ProductReplacement> ProductReplacements { get; set; }
     }
 }
