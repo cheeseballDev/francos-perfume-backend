@@ -91,8 +91,7 @@ namespace InventorySystemBackend.Services.LoginServices
             //bool exempted = !string.IsNullOrEmpty(account.EmployeeRole) && excludedOtpRoles.Contains(account.EmployeeRole.Trim().ToUpper());
 
             var otpDomains = configuration.GetSection("OtpSettings:Domains").Get<string[]>() ?? Array.Empty<string>();
-            var requiresOtp = otpDomains.Length == 0
-                || otpDomains.Any(domain => account.Email.EndsWith("@" + domain, StringComparison.OrdinalIgnoreCase));
+            var requiresOtp = otpDomains.Length == 0 || otpDomains.Any(domain => account.Email.EndsWith("@" + domain, StringComparison.OrdinalIgnoreCase));
 
             if (requiresOtp)
             {
