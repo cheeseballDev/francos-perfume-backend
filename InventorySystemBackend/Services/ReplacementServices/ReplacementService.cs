@@ -155,13 +155,9 @@ namespace InventorySystemBackend.Services.ReplacementServices
                 return ServiceResult.Fail("Only the Owner or a Manager can process replacements.");
 
             var reason = (dto.Reason ?? string.Empty).Trim().ToUpper();
-            var action = (dto.ReturnedItemAction ?? string.Empty).Trim().ToUpper();
             if (!Reasons.Contains(reason))
                 return ServiceResult.Fail("Choose a reason: Change of mind or Hidden defect.");
-            if (!ReturnedItemActions.Contains(action))
-                return ServiceResult.Fail("Choose what happens to the returned perfume: Return to stock or Discard.");
-            if (!dto.Inspected)
-                return ServiceResult.Fail("Confirm that the returned perfume was inspected (defects, cracks, missing liquid).");
+            var action = reason == "HIDDEN DEFECT" ? "DISCARD" : "RETURN TO STOCK";
             if (dto.Quantity < 1)
                 return ServiceResult.Fail("Quantity must be at least 1.");
 

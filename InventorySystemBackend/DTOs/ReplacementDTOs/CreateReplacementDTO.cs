@@ -6,8 +6,6 @@ namespace InventorySystemBackend.DTOs.ReplacementDTOs
         public int ReplacementProductId { get; set; }
         public int Quantity { get; set; } = 1;
         public string Reason { get; set; } = string.Empty;
-        public string ReturnedItemAction { get; set; } = string.Empty;
-        public bool Inspected { get; set; }
         public string? Remarks { get; set; }
         public string? PaymentMethod { get; set; }
         public decimal AmountPaid { get; set; }
