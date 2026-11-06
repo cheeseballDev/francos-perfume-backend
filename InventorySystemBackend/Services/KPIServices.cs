@@ -166,16 +166,15 @@ namespace InventorySystemBackend.Services
             {
                 query = query.Where(s => s.BranchId == userBranchId);
             }
-
-            if (fromDate.HasValue)
+            else
             {
-                query = query.Where(s => s.SalesTimestamp >= FilipinoTime.StartOfDayUtc(fromDate.Value));
+                query = query.Where(s => dbContext.Branches.Any(b => b.BranchId == s.BranchId));
             }
 
-            if (toDate.HasValue)
-            {
-                query = query.Where(s => s.SalesTimestamp <= FilipinoTime.EndOfDayUtc(toDate.Value));
-            }
+            var effectiveFromDate = fromDate ?? new DateTime(DateTime.UtcNow.Year, 1, 1);
+            var effectiveToDate = toDate ?? DateTime.UtcNow;
+
+            query = query.Where(s => s.SalesTimestamp >= FilipinoTime.StartOfDayUtc(effectiveFromDate) && s.SalesTimestamp <= FilipinoTime.EndOfDayUtc(effectiveToDate));
 
             var totalRevenue = await query.SumAsync(s => (decimal?)s.TotalAmount) ?? 0;
 
@@ -196,16 +195,15 @@ namespace InventorySystemBackend.Services
             {
                 query = query.Where(s => s.BranchId == userBranchId);
             }
-
-            if (fromDate.HasValue)
+            else
             {
-                query = query.Where(s => s.SalesTimestamp >= FilipinoTime.StartOfDayUtc(fromDate.Value));
+                query = query.Where(s => dbContext.Branches.Any(b => b.BranchId == s.BranchId));
             }
 
-            if (toDate.HasValue)
-            {
-                query = query.Where(s => s.SalesTimestamp <= FilipinoTime.EndOfDayUtc(toDate.Value));
-            }
+            var effectiveFromDate = fromDate ?? new DateTime(DateTime.UtcNow.Year, 1, 1);
+            var effectiveToDate = toDate ?? DateTime.UtcNow;
+
+            query = query.Where(s => s.SalesTimestamp >= FilipinoTime.StartOfDayUtc(effectiveFromDate) && s.SalesTimestamp <= FilipinoTime.EndOfDayUtc(effectiveToDate));
 
             var totalTransactionsCount = await query.CountAsync();
 
