@@ -32,9 +32,10 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 if (delivery == null)
                     return ServiceResult.Fail("Delivery not found.");
 
-                if (((delivery.DeliveryStatus ?? string.Empty).ToLower() == "completed") ||
-                    ((delivery.DeliveryStatus ?? string.Empty).ToLower() == "partial"))
-                    return ServiceResult.Fail("Delivery already completed.");
+                var currentStatus = (delivery.DeliveryStatus ?? string.Empty).ToUpper();
+
+                if (currentStatus == "COMPLETED" || currentStatus == "PARTIAL" || currentStatus == "NOT RECEIVED")
+                    return ServiceResult.Fail("This delivery has already been received.");
 
                 if (!((delivery.DeliveryStatus ?? string.Empty).ToLower() == "in transit"))
                     return ServiceResult.Fail("Delivery is not yet in transit.");
@@ -44,6 +45,12 @@ namespace InventorySystemBackend.Services.DeliveryServices
 
                 if (delivery.Request == null || delivery.Request.RequestItems == null)
                     return ServiceResult.Fail("Associated request or request items not found for this delivery.");
+
+                if (dto?.Items == null)
+                {
+                    await transaction.RollbackAsync();
+                    return ServiceResult.Fail("No items provided to receive.");
+                }
 
                 var sentIds = dto.Items.Select(i => i.RequestItemId).ToHashSet();
                 var expected = delivery.Request.RequestItems.Where(r => delivery.DeliveryItems.Any(d => d.ProductId == r.ProductId && d.Quantity > 0));
@@ -82,23 +89,23 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     return ServiceResult.Fail("No pending transit stage found for this delivery.");
                 }
 
-                if (dto?.Items == null)
+                var anyReceived = dto.Items.Any(i => i.ReceivedQty > 0);
+                InventoryBatch? batch = null;
+
+                if (anyReceived)
                 {
-                    await transaction.RollbackAsync();
-                    return ServiceResult.Fail("No items provided to receive.");
+                    batch = new InventoryBatch
+                    {
+                        DeliveryId = delivery.DeliveryId,
+                        BranchId = branchId,
+                        ExpiryDate = FilipinoTime.StartOfDayUtc(FilipinoTime.NowPh.AddMonths(1)),
+                        CreatedAt = DateTime.UtcNow
+                    };
+                    dbContext.InventoryBatch.Add(batch);
+                    await dbContext.SaveChangesAsync();
                 }
 
-                var batch = new InventoryBatch
-                {
-                    DeliveryId = delivery.DeliveryId,
-                    BranchId = branchId,
-                    ExpiryDate = FilipinoTime.StartOfDayUtc(FilipinoTime.NowPh.AddMonths(1)),
-                    CreatedAt = DateTime.UtcNow
-                };
-
-                dbContext.InventoryBatch.Add(batch);
-
-                await dbContext.SaveChangesAsync();
+                var allReceivedInFull = true;
 
                 foreach (var item in dto.Items)
                 {
@@ -113,63 +120,65 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     if (item.ReceivedQty < 0 || item.ReceivedQty > deliveryItem.Quantity)
                         return ServiceResult.Fail($"Received quantity must be between 0 and {deliveryItem.Quantity}.");
 
+                    if (item.ReceivedQty < deliveryItem.Quantity)
+                        allReceivedInFull = false;
+
                     requestItem.ReceivedQty = item.ReceivedQty;
                     requestItem.ItemStatus =
-                        item.ReceivedQty == 0
-                            ? "NOT RECEIVED"
-                            : (item.ReceivedQty >= requestItem.RequestedQty ? "COMPLETE" : "PARTIAL");
+                        item.ReceivedQty == 0 ? "NOT RECEIVED"
+                        : item.ReceivedQty >= requestItem.RequestedQty ? "COMPLETE" : "PARTIAL";
                     requestItem.Remarks = item.Remarks;
 
                     deliveryItem.Status = item.ReceivedQty == 0 ? "NOT RECEIVED" : "RECEIVED";
 
-                    var inventory = await dbContext.Inventories
-                        .FirstOrDefaultAsync(i =>
-                            i.ProductId == requestItem.ProductId &&
-                            i.BranchId == branchId);
-
-                    if (inventory == null)
+                    if (item.ReceivedQty > 0)
                     {
-                        inventory = new Inventory
+                        var inventory = await dbContext.Inventories
+                            .FirstOrDefaultAsync(i =>
+                                i.ProductId == requestItem.ProductId &&
+                                i.BranchId == branchId);
+
+                        if (inventory == null)
                         {
+                            dbContext.Inventories.Add(new Inventory
+                            {
+                                ProductId = requestItem.ProductId,
+                                BranchId = branchId
+                            });
+                        }
+
+                        dbContext.InventoryBatchItems.Add(new InventoryBatchItems
+                        {
+                            BatchId = batch!.BatchId,
                             ProductId = requestItem.ProductId,
-                            BranchId = branchId
-                        };
-
-                        dbContext.Inventories.Add(inventory);
+                            Quantity = item.ReceivedQty,
+                            CreatedAt = DateTime.UtcNow
+                        });
                     }
-
-                    dbContext.InventoryBatchItems.Add(new InventoryBatchItems
-                    {
-                        BatchId = batch.BatchId,
-                        ProductId = requestItem.ProductId,
-                        Quantity = item.ReceivedQty,
-                        CreatedAt = DateTime.UtcNow
-                    });
                 }
 
                 var totalReceived = dto.Items.Sum(i => i.ReceivedQty);
-                var totalExpected = delivery.DeliveryItems.Sum(d => d.Quantity);
 
                 if (totalReceived == 0)
                 {
                     delivery.Request.RequestStatus = "NOT RECEIVED";
                     delivery.DeliveryStatus = "NOT RECEIVED";
                 }
-                else if (totalReceived < totalExpected)
+                else if (allReceivedInFull)
                 {
-                    delivery.Request.RequestStatus = "PARTIAL";
-                    delivery.DeliveryStatus = "PARTIAL";
+                    delivery.DeliveryStatus = "COMPLETED";
+                    delivery.Request.RequestStatus = "COMPLETED";
                 }
                 else
                 {
-                    delivery.Request.RequestStatus = "COMPLETED";
-                    delivery.DeliveryStatus = "COMPLETED";
+                    delivery.DeliveryStatus = "PARTIAL";
+                    delivery.Request.RequestStatus = "PARTIAL";
                 }
 
                 currentStage.Status = "RECEIVED";
                 currentStage.ApproverId = int.Parse(claims.EmployeeId);
                 currentStage.ApprovedAt = DateTime.UtcNow;
-                currentStage.Remarks = "Delivery received";
+                currentStage.Remarks = totalReceived == 0 ? "Delivery not received" : "Delivery received";
                 currentStage.ApproverName = claims.EmployeeName;
 
                 dbContext.AuditLogs.Add(new AuditLogs
@@ -177,15 +186,19 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     EmployeeDisplayId = claims.EmployeeDisplayId,
                     EmployeeName = claims.EmployeeName,
                     BranchLocation = claims.BranchLocation,
-                    LogAction = $"Received Delivery ({delivery.DeliveryDisplayId})",
+                    LogAction = totalReceived == 0
+                           ? $"Marked Delivery as Not Received ({delivery.DeliveryDisplayId})"
+                           : $"Received Delivery ({delivery.DeliveryDisplayId})",
                     LogModule = "Delivery",
                     LogTimestamp = DateTime.UtcNow
                 });
 
                 await notificationService.NotifyBranch(
                     delivery.FromBranchId,
-                    "Delivery Received",
-                    $"Delivery {delivery.DeliveryDisplayId} has been received.",
+                    totalReceived == 0 ? "Delivery Not Received" : "Delivery Received",
+                    totalReceived == 0
+                        ? $"Delivery {delivery.DeliveryDisplayId} was not received by {claims.BranchLocation}."
+                        : $"Delivery {delivery.DeliveryDisplayId} has been received.",
                     "DELIVERY",
                     delivery.DeliveryId.ToString()
                 );
@@ -198,8 +211,8 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     delivery.DeliveryId,
                     delivery.DeliveryDisplayId,
                     delivery.DeliveryStatus,
-                    batch.BatchId,
-                    batch.BatchDisplayId,
+                    BatchId = batch?.BatchId,
+                    BatchDisplayId = batch?.BatchDisplayId,
                     Items = delivery.Request.RequestItems.Select(r => new
                     {
                         r.RequestItemId,

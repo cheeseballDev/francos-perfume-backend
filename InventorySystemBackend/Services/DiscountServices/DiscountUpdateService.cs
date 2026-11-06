@@ -27,6 +27,18 @@ namespace InventorySystemBackend.Services.DiscountServices
                 if(discount == null)
                     return ServiceResult.Fail("Discount not found.");
 
+                var nameTaken = await dbContext.Discounts.AnyAsync(d =>
+                    d.DiscountId != discountId && d.DiscountName.ToLower() == dto.DiscountName.ToLower());
+
+                if (nameTaken)
+                    return ServiceResult.Fail("A discount with this name already exists.");
+
+                var prefixTaken = await dbContext.Discounts.AnyAsync(d =>
+                    d.DiscountId != discountId && d.DiscountPrefix == dto.DiscountPrefix);
+
+                if (prefixTaken)
+                    return ServiceResult.Fail("A discount with this prefix already exists.");
+
                 if (dto.DiscountAmount < 0 || dto.DiscountPercent < 0)
                     return ServiceResult.Fail("Discount cannot be set to negative.");
 
@@ -41,7 +53,9 @@ namespace InventorySystemBackend.Services.DiscountServices
                 decimal percentageValue = discountType == "PERCENTAGE" ? Math.Abs(dto.DiscountPercent) : 0;
                 decimal fixedValue = discountType == "FIXED" ? Math.Abs(dto.DiscountAmount) : 0;
 
-                decimal finalPercent = percentageValue > 1 ? percentageValue / 100m : percentageValue;
+                if (string.Equals(dto.DiscountType, "FIXED", StringComparison.OrdinalIgnoreCase) && dto.DiscountAmount <= 0)
+                    return ServiceResult.Fail("Fixed discounts must be higher than ₱0.");
+
 
                 discount.DiscountName = dto.DiscountName;
                 discount.DiscountAmount = fixedValue;
@@ -68,7 +82,7 @@ namespace InventorySystemBackend.Services.DiscountServices
             catch (Exception ex)
             {
                 await transaction.RollbackAsync();
-                return ServiceResult.Fail(ex.ToString());
+                return ServiceResult.Fail(ex.InnerException?.Message ?? ex.Message);
             }
         }
 
@@ -84,10 +98,10 @@ namespace InventorySystemBackend.Services.DiscountServices
                 var discount = await dbContext.Discounts
                     .FirstOrDefaultAsync(x => x.DiscountId == id);
 
-                var discountStatus = discount.DiscountStatus;
-
                 if (discount == null)
                     return ServiceResult.Fail("Discount record not found");
+
+                var discountStatus = discount.DiscountStatus;
 
                 var logAction = "";
                 var message = "";
@@ -106,13 +120,10 @@ namespace InventorySystemBackend.Services.DiscountServices
                 }
                 else
                 {
-                    return ServiceResult.Fail($"Cannot toggle status for account in state '{discount.DiscountStatus}'.");
+                    return ServiceResult.Fail($"Cannot toggle status for discount in state '{discount.DiscountStatus}'.");
                 }
 
-                await dbContext.SaveChangesAsync();
-                await transaction.CommitAsync();
-
-                var audit = new AuditLogs
+                dbContext.AuditLogs.Add(new AuditLogs
                 {
                     EmployeeDisplayId = user,
                     EmployeeName = claims.EmployeeName,
@@ -120,17 +131,17 @@ namespace InventorySystemBackend.Services.DiscountServices
                     LogAction = logAction,
                     LogModule = "Discount Management",
                     LogTimestamp = DateTime.UtcNow
-                };
+                });
 
-                dbContext.AuditLogs.Add(audit);
                 await dbContext.SaveChangesAsync();
+                await transaction.CommitAsync();
 
                 return ServiceResult.Ok(new { message });
             }
             catch (Exception ex)
             {
                 await transaction.RollbackAsync();
-                return ServiceResult.Fail(ex.ToString());
+                return ServiceResult.Fail(ex.InnerException?.Message ?? ex.Message);
             }
         }
     }
