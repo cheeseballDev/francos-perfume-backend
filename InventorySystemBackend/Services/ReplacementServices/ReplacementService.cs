@@ -1,4 +1,5 @@
 using InventorySystemBackend.Data;
+using InventorySystemBackend.DTOs.FilterDTOs;
 using InventorySystemBackend.DTOs.POSDTOs;
 using InventorySystemBackend.DTOs.ReplacementDTOs;
 using InventorySystemBackend.Models.Entities;

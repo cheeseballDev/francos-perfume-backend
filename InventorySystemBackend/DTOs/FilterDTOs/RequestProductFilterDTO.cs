@@ -1,4 +1,4 @@
-﻿namespace InventorySystemBackend.DTOs.RequestDTOs
+﻿namespace InventorySystemBackend.DTOs.FilterDTOs
 {
     public class RequestProductFilterDTO
     {

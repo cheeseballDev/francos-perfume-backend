@@ -1,4 +1,4 @@
-namespace InventorySystemBackend.DTOs.ReplacementDTOs
+namespace InventorySystemBackend.DTOs.FilterDTOs
 {
     public class ReplacementFilterDTO
     {

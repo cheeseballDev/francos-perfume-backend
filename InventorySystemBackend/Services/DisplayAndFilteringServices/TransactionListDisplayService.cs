@@ -1,4 +1,4 @@
-﻿using ClosedXML.Excel;
+using ClosedXML.Excel;
 using DocumentFormat.OpenXml.Spreadsheet;
 using InventorySystemBackend.Data;
 using InventorySystemBackend.DTOs.FilterDTOs;
@@ -113,6 +113,25 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                     .Contains(filter.PaymentMethods));
             }
 
+            if (!string.IsNullOrEmpty(filter.TransactionTypes))
+            {
+                var type = filter.TransactionTypes.Trim().ToUpper();
+
+                if (type == "REPLACED")
+                {
+                    query = query.Where(i => dbContext.ProductReplacements.Any(r => r.SalesOrderId == i.SalesOrderId));
+                }
+                else if (type == "NOT REPLACED")
+                {
+                    query = query.Where(i => i.ReplacementsSalesOrderId == null
+                        && !dbContext.ProductReplacements.Any(r => r.SalesOrderId == i.SalesOrderId));
+                }
+                else if (type == "UPGRADE PAYMENT")
+                {
+                    query = query.Where(i => i.ReplacementsSalesOrderId != null);
+                }
+            }
+
             var totalTransactions = await query.CountAsync();
             var totalTransactionPages = (int)Math.Ceiling(totalTransactions / (double)filter.PageSize);
 
@@ -122,11 +141,29 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 .Take(filter.PageSize)
                 .ToListAsync();
 
+            var pageIds = transactions.Select(t => t.SalesOrderId).ToList();
+
+            var replacedIds = (await dbContext.ProductReplacements
+                .Where(r => pageIds.Contains(r.SalesOrderId))
+                .Select(r => r.SalesOrderId)
+                .Distinct()
+                .ToListAsync()).ToHashSet();
+
+            var parentIds = transactions
+                .Where(t => t.ReplacementsSalesOrderId != null)
+                .Select(t => t.ReplacementsSalesOrderId!.Value)
+                .Distinct()
+                .ToList();
+
+            var parentDisplayIds = await dbContext.SalesOrders
+                .Where(s => parentIds.Contains(s.SalesOrderId))
+                .ToDictionaryAsync(s => s.SalesOrderId, s => s.SalesOrderDisplayId ?? "");
+
             var data = transactions.Select(i => new DisplayTransactionDTO
             {
                 SalesOrderId = i.SalesOrderId,
                 SalesOrderDisplayId = i.SalesOrderDisplayId ?? "Unknown",
-                ProcessedBy = String.Concat(i.Employee.LastName, ", ", i.Employee.LastName) ?? "Unknown",
+                ProcessedBy = String.Concat(i.Employee.LastName, ", ", i.Employee.FirstName) ?? "Unknown",
                 TransactionDate = i.SalesTimestamp,
                 Amount = i.TotalAmount,
                 PaymentMethod = dbContext.Payments
@@ -145,7 +182,13 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 {
                     ProductName = item.Products?.ProductName ?? "Unknown",
                     Qty = item.Quantity
-                }).ToList()
+                }).ToList(),
+                TransactionType = i.ReplacementsSalesOrderId != null
+                    ? "UPGRADE PAYMENT"
+                    : replacedIds.Contains(i.SalesOrderId) ? "REPLACED" : "NOT REPLACED",
+                ReplacementsSalesOrderDisplayId = i.ReplacementsSalesOrderId != null
+                    ? parentDisplayIds.GetValueOrDefault(i.ReplacementsSalesOrderId.Value)
+                    : null
             }).ToList();
 
             return ServiceResult.Ok(new
@@ -178,6 +221,30 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             if (transaction == null)
                 return ServiceResult.Fail("Transaction not found");
 
+            var replacements = await dbContext.ProductReplacements
+                .Where(r => r.SalesOrderId == transaction.SalesOrderId)
+                .OrderBy(r => r.ReplacedAt)
+                .Select(r => new TransactionReplacementDTO
+                {
+                    ReplacementDisplayId = r.ReplacementDisplayId ?? "",
+                    OriginalProductName = r.OriginalProduct != null ? r.OriginalProduct.ProductName : "Unknown",
+                    ReplacementProductName = r.ReplacementProduct != null ? r.ReplacementProduct.ProductName : "Unknown",
+                    Quantity = r.Quantity,
+                    PriceDifference = r.PriceDifference,
+                    UpgradeSalesOrderDisplayId = r.UpgradeSalesOrder != null ? r.UpgradeSalesOrder.SalesOrderDisplayId : null,
+                    Reason = r.Reason,
+                    ReturnedItemAction = r.ReturnedItemAction,
+                    ReplacedAt = r.ReplacedAt
+                })
+                .ToListAsync();
+
+            var parentDisplayId = transaction.ReplacementsSalesOrderId == null
+                ? null
+                : await dbContext.SalesOrders
+                    .Where(s => s.SalesOrderId == transaction.ReplacementsSalesOrderId)
+                    .Select(s => s.SalesOrderDisplayId)
+                    .FirstOrDefaultAsync();
+
             var data = new DisplayTransactionDTO
             {
                 SalesOrderId = transaction.SalesOrderId,
@@ -205,7 +272,12 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 {
                     ProductName = item.Products?.ProductName ?? "Unknown",
                     Qty = item.Quantity
-                }).ToList()
+                }).ToList(),
+                TransactionType = transaction.ReplacementsSalesOrderId != null
+                    ? "UPGRADE PAYMENT"
+                    : replacements.Count > 0 ? "REPLACED" : "NOT REPLACED",
+                ReplacementsSalesOrderDisplayId = parentDisplayId,
+                Replacements = replacements
             };
 
             return ServiceResult.Ok(data);
@@ -260,7 +332,8 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 Employees = employees,
                 PaymentMethods = paymentMethods,
                 Branches = branches,
-                Discounts = discounts
+                Discounts = discounts,
+                TransactionTypes = new[] { "REPLACED", "NOT REPLACED", "UPGRADE PAYMENT" }
             });
         }
     }
