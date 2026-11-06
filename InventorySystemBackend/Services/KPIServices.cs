@@ -18,6 +18,7 @@ namespace InventorySystemBackend.Services
         public async Task<ServiceResult> GetLowStockKPI(ClaimsGetter claims)
         { 
             var query = dbContext.Inventories
+                .Where(i => i.Products.ProductStatus == null || i.Products.ProductStatus.ToLower() != "archived")
                 .AsQueryable();
 
             if (claims.Role.ToUpper() != "OWNER")
@@ -216,7 +217,8 @@ namespace InventorySystemBackend.Services
                     s.SalesOrderId,
                     s.SalesTimestamp,
                     s.TotalAmount,
-                    s.BranchId
+                    s.BranchId,
+                    TotalItemsCount = s.Items.Sum(i => (int?)i.Quantity) ?? 0
                 })
                 .ToListAsync();
 

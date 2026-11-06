@@ -460,6 +460,17 @@ namespace InventorySystemBackend.Services.RequestServices
                 request.RequestStatus = "REJECTED";
                 request.RequestComment = remarks;
 
+                await notificationService.NotifyEmployee(
+                        request.RequestorEmployeeId,
+                        request.ToBranchId,
+                        "Request Rejected",
+                        $"Request {request.RequestDisplayId} has been rejected.",
+                        "REQUEST",
+                        request.RequestId.ToString()
+                    );
+
+                await dbContext.SaveChangesAsync();
+
                 dbContext.AuditLogs.Add(new AuditLogs
                 {
                     EmployeeDisplayId = claims.EmployeeDisplayId,

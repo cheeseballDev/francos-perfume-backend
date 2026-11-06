@@ -23,6 +23,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
         public async Task<ServiceResult> DisplayTransactions(TransactionFilterDTO filter, ClaimsGetter claims)
         {
             var query = dbContext.SalesOrders
+                .AsNoTracking()
                 .Include(i => i.Employee)
                 .Include(i => i.Items)
                     .ThenInclude(i => i.Products)
