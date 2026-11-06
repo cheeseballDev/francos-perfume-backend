@@ -183,6 +183,10 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                             RequestItemId = delivery.Request?.RequestItems != null ? delivery.Request.RequestItems
                                     .Where(ri => ri.ProductId == i.ProductId)
                                     .Select(ri => ri.RequestItemId)
+                                    .FirstOrDefault() : 0,
+                            RequestedQty = delivery.Request?.RequestItems != null ? delivery.Request.RequestItems
+                                    .Where(ri => ri.ProductId == i.ProductId)
+                                    .Select(ri => ri.RequestedQty)
                                     .FirstOrDefault() : 0
                         })
                         .ToList()
