@@ -184,9 +184,9 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                                     .Where(ri => ri.ProductId == i.ProductId)
                                     .Select(ri => ri.RequestItemId)
                                     .FirstOrDefault() : 0,
-                            RequestedQty = delivery.Request?.RequestItems != null ? delivery.Request.RequestItems
+                            ReceivedQty = delivery.Request?.RequestItems != null ? delivery.Request.RequestItems
                                     .Where(ri => ri.ProductId == i.ProductId)
-                                    .Select(ri => ri.RequestedQty)
+                                    .Select(ri => ri.ReceivedQty)
                                     .FirstOrDefault() : 0
                         })
                         .ToList()
