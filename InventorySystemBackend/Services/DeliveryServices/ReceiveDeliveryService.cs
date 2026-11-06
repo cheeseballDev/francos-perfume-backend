@@ -150,7 +150,12 @@ namespace InventorySystemBackend.Services.DeliveryServices
                 var totalReceived = dto.Items.Sum(i => i.ReceivedQty);
                 var totalExpected = delivery.DeliveryItems.Sum(d => d.Quantity);
 
-                if (totalReceived < totalExpected)
+                if (totalReceived == 0)
+                {
+                    delivery.Request.RequestStatus = "NOT RECEIVED";
+                    delivery.DeliveryStatus = "NOT RECEIVED";
+                }
+                else if (totalReceived < totalExpected)
                 {
                     delivery.Request.RequestStatus = "PARTIAL";
                     delivery.DeliveryStatus = "PARTIAL";
