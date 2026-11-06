@@ -26,7 +26,8 @@ namespace InventorySystemBackend.Controllers
         [HttpGet("")]
         public async Task<IActionResult> DisplayAuditLogs([FromQuery] AuditLogFilterDTO filter)
         {
-            var result = await auditLogDisplayService.DisplayAuditLog(filter);
+            ClaimsGetter claims = new ClaimsGetter(User);
+            var result = await auditLogDisplayService.DisplayAuditLog(filter, claims);
             if (!result.Success)
                 return BadRequest(new { message = result.Message });
             return Ok(result.Data);

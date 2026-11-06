@@ -3,6 +3,7 @@ using InventorySystemBackend.DTOs.ArchiveDisplayDTOs;
 using InventorySystemBackend.DTOs.AuditLogDTOs;
 using InventorySystemBackend.DTOs.FilterDTOs;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 {
@@ -16,9 +17,14 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
         }
 
 
-        public async Task<ServiceResult> DisplayAuditLog(AuditLogFilterDTO filter)
+        public async Task<ServiceResult> DisplayAuditLog(AuditLogFilterDTO filter, ClaimsGetter claims)
         {
             var query = dbContext.AuditLogs.AsQueryable();
+
+            if (claims.Role.ToUpper() != "OWNER")
+            {
+                query = query.Where(d => d.BranchLocation == claims.BranchLocation);
+            }
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
