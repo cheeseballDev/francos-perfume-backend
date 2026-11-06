@@ -13,5 +13,6 @@
         public List<string>? Employees { get; set; }
         public string? Discounts { get; set; }
         public string? PaymentMethods { get; set; }
+        public string? TransactionTypes { get; set; }
     }
 }

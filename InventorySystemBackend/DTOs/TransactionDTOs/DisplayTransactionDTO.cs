@@ -12,5 +12,8 @@
         public string? PaymentMethod { get; set; }
         public string? ReferenceNumber { get; set; }
         public string BranchLocation { get; set; } = string.Empty;
+        public string TransactionType { get; set; } = "NOT REPLACED";
+        public string? ReplacementsSalesOrderDisplayId { get; set; }
+        public List<TransactionReplacementDTO> Replacements { get; set; } = new List<TransactionReplacementDTO>();
     }
 }
