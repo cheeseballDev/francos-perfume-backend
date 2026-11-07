@@ -49,6 +49,9 @@ namespace InventorySystemBackend.Services.DiscountServices
                 decimal percentageValue = discountType == "PERCENTAGE" ? Math.Abs(dto.DiscountPercent) : 0;
                 decimal fixedValue = discountType == "FIXED" ? Math.Abs(dto.DiscountAmount) : 0;
 
+                if (string.Equals(dto.DiscountType, "FIXED", StringComparison.OrdinalIgnoreCase) && dto.DiscountAmount <= 0)
+                    return ServiceResult.Fail("Fixed discounts must be higher than ₱0.");
+
                 var discount = new Discounts
                 {
                     DiscountName = dto.DiscountName,
