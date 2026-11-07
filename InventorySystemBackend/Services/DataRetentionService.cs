@@ -22,7 +22,7 @@ namespace InventorySystemBackend.Services
             {
                 try
                 {
-                    await ApplyDataRetentionPoliciesAsync();
+                    await ApplyDataRetentionPoliciesAsync(stoppingToken);
                 }
                 catch (Exception ex)
                 {
@@ -35,7 +35,7 @@ namespace InventorySystemBackend.Services
             logger.LogInformation("Data Retention & Cleanup Service is stopping.");
         }
 
-        private async Task ApplyDataRetentionPoliciesAsync()
+        private async Task ApplyDataRetentionPoliciesAsync(CancellationToken stoppingToken)
         {
             using var scope = serviceProvider.CreateScope();
             var dbContext = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
@@ -44,7 +44,7 @@ namespace InventorySystemBackend.Services
 
             int deletedOtps = await dbContext.OTP
                 .Where(o => o.Expiry <= utcNow || o.IsUsed)
-                .ExecuteDeleteAsync();
+                .ExecuteDeleteAsync(stoppingToken);
 
             if (deletedOtps > 0)
             {
@@ -54,7 +54,7 @@ namespace InventorySystemBackend.Services
             var notificationCutoff = utcNow.Subtract(TimeSpan.FromDays(7));
             int deletedNotifications = await dbContext.Notifications
                 .Where(n => n.CreatedAt < notificationCutoff)
-                .ExecuteDeleteAsync();
+                .ExecuteDeleteAsync(stoppingToken);
 
             if (deletedNotifications > 0)
             {
@@ -64,11 +64,30 @@ namespace InventorySystemBackend.Services
             var auditCutoff = utcNow.Subtract(TimeSpan.FromDays(365));
             int deletedAudits = await dbContext.AuditLogs
                 .Where(a => a.LogTimestamp < auditCutoff)
-                .ExecuteDeleteAsync();
+                .ExecuteDeleteAsync(stoppingToken);
 
             if (deletedAudits > 0)
             {
                 logger.LogInformation($"Successfully purged {deletedAudits} audit log records older than 365 days.");
+            }
+
+            var archiveCutoff = utcNow.AddDays(-30);
+
+            var oldProducts = await dbContext.ArchivedProducts
+                .Where(a => a.DateArchived < archiveCutoff)
+                .ToListAsync(stoppingToken);
+
+            var oldAccounts = await dbContext.ArchivedAccounts
+                .Where(a => a.DateArchived < archiveCutoff)
+                .ToListAsync(stoppingToken);
+
+            if (oldProducts.Count > 0 || oldAccounts.Count > 0)
+            {
+                dbContext.ArchivedProducts.RemoveRange(oldProducts);
+                dbContext.ArchivedAccounts.RemoveRange(oldAccounts);
+                await dbContext.SaveChangesAsync(stoppingToken);
+
+                logger.LogInformation("Archive cleanup removed {Products} products and {Accounts} accounts.", oldProducts.Count, oldAccounts.Count);
             }
         }
     }

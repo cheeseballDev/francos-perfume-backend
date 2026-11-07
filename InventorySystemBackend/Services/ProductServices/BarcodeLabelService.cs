@@ -5,6 +5,7 @@ using QuestPDF.Infrastructure;
 using System.Text;
 using ZXing;
 using ZXing.Common;
+using Microsoft.EntityFrameworkCore;
 
 namespace InventorySystemBackend.Services
 {
@@ -24,9 +25,14 @@ namespace InventorySystemBackend.Services
                     "Barcode is required.",
                     nameof(barcode));
 
+            var productName = await dbContext.Products
+                .Where(p => p.ProductBarcode == barcode)
+                .Select(p => p.ProductName)
+                .FirstOrDefaultAsync();
+
             var labels = new List<BarcodeLabel>
             {
-                CreateBarcodeLabel(barcode)
+                CreateBarcodeLabel(barcode, productName)
             };
 
             var document = new BarcodeDocument(labels);

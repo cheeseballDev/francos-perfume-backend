@@ -460,14 +460,14 @@ namespace InventorySystemBackend.Services.RequestServices
                 request.RequestStatus = "REJECTED";
                 request.RequestComment = remarks;
 
-                await notificationService.NotifyEmployee(
-                        request.RequestorEmployeeId,
-                        request.ToBranchId,
-                        "Request Rejected",
-                        $"Request {request.RequestDisplayId} has been rejected.",
-                        "REQUEST",
-                        request.RequestId.ToString()
-                    );
+                await notificationService.NotifyBranch(
+                    request.FromBranchId,
+                    "Request Cancelled",
+                    $"Request {request.RequestDisplayId} has been cancelled.",
+                    "REQUEST",
+                    request.RequestId.ToString(),
+                    excludeEmployeeId: int.Parse(claims.EmployeeId)
+                );
 
                 await dbContext.SaveChangesAsync();
 

@@ -23,44 +23,18 @@ namespace InventorySystemBackend.Services.TransactionServices
             var role = claims.Role;
             var userBranchId = int.Parse(claims.BranchId);
             var query = dbContext.SalesOrders
+                .AsNoTracking()
                 .Include(i => i.Employee)
                 .Include(i => i.Payments)
                 .Include(i => i.Items)
                     .ThenInclude(i => i.Products)
                 .AsQueryable();
 
-            if (filter != null)
-            {
-                if (filter.FromDate.HasValue)
-                {
-                    var cleanFromDate = filter.FromDate.Value.Date;
-                    var fromDate = FilipinoTime.StartOfDayUtc(cleanFromDate);
-                    query = query.Where(i => i.SalesTimestamp >= fromDate);
-                }
+            query = ApplyExportFilters(query, claims, filter);
 
-                if (filter.ToDate.HasValue)
-                {
-                    var cleanToDate = filter.ToDate.Value.Date;
-                    var toDate = FilipinoTime.EndOfDayUtc(cleanToDate);
-                    query = query.Where(i => i.SalesTimestamp <= toDate);
-                }
-
-                if (!string.IsNullOrEmpty(filter.PaymentMethods)){
-                    query = query.Where(i => i.Payments.Any(p => p.PaymentMethod == filter.PaymentMethods));
-                }
-
-                if (filter.Employees?.Any() == true)
-                {
-                    query = query.Where(i => filter.Employees.Contains(String.Concat(i.Employee.LastName, ", ", i.Employee.FirstName)));
-                }
-            }
-
-            query = query.OrderByDescending(so => so.SalesTimestamp);
-
-            if (!role.Equals("admin", StringComparison.OrdinalIgnoreCase) && !role.Equals("owner", StringComparison.OrdinalIgnoreCase))
-            {
-                query = query.Where(so => so.BranchId == userBranchId);
-            }
+            var transactions = await query
+                .OrderByDescending(so => so.SalesTimestamp)
+                .ToListAsync();
 
             if (role.Equals("staff", StringComparison.OrdinalIgnoreCase))
             {
@@ -106,25 +80,18 @@ namespace InventorySystemBackend.Services.TransactionServices
         public async Task<byte[]> GenerateTransactionXlsx(ClaimsGetter claims, TransactionFilterDTO? filter = null)
         {
             var query = dbContext.SalesOrders
+                .AsNoTracking()
                 .Include(i => i.Employee)
                 .Include(i => i.Payments)
                 .Include(i => i.Items)
                     .ThenInclude(i => i.Products)
                 .AsQueryable();
 
-            if (filter != null)
-            {
-                if (filter.FromDate.HasValue)
-                {
-                    var fromDate = FilipinoTime.StartOfDayUtc(filter.FromDate.Value.Date);
-                    query = query.Where(i => i.SalesTimestamp >= fromDate);
-                }
+            query = ApplyExportFilters(query, claims, filter);
 
-                if (filter.ToDate.HasValue)
-                {
-                    var toDate = FilipinoTime.EndOfDayUtc(filter.ToDate.Value.Date);
-                    query = query.Where(i => i.SalesTimestamp <= toDate);
-                }
+            var transactions = await query
+                .OrderByDescending(so => so.SalesTimestamp)
+                .ToListAsync();
 
                 if (!string.IsNullOrEmpty(filter.PaymentMethods))
                 {
@@ -300,6 +267,83 @@ namespace InventorySystemBackend.Services.TransactionServices
 
                 return stream.ToArray();
             }
+        }
+
+        private IQueryable<SalesOrder> ApplyExportFilters(IQueryable<SalesOrder> query, ClaimsGetter claims, TransactionFilterDTO? filter)
+        {
+            var role = (claims.Role ?? string.Empty).ToUpper();
+            if (role != "OWNER" && role != "ADMIN")
+            {
+                var userBranchId = Convert.ToInt32(claims.BranchId);
+                query = query.Where(so => so.BranchId == userBranchId);
+            }
+
+            if (filter == null)
+                return query;
+
+            if (filter.FromDate.HasValue)
+            {
+                var fromDate = FilipinoTime.StartOfDayUtc(filter.FromDate.Value.Date);
+                query = query.Where(i => i.SalesTimestamp >= fromDate);
+            }
+
+            if (filter.ToDate.HasValue)
+            {
+                var toDate = FilipinoTime.EndOfDayUtc(filter.ToDate.Value.Date);
+                query = query.Where(i => i.SalesTimestamp <= toDate);
+            }
+
+            if (!string.IsNullOrEmpty(filter.Search))
+            {
+                query = query.Where(i => EF.Functions.ILike(i.SalesOrderDisplayId, $"%{filter.Search}%"));
+            }
+
+            if (!string.IsNullOrEmpty(filter.Branches))
+            {
+                query = query.Where(i => dbContext.Branches
+                    .Where(b => b.BranchLocation == filter.Branches)
+                    .Select(b => b.BranchId)
+                    .Contains(i.BranchId));
+            }
+
+            if (!string.IsNullOrEmpty(filter.PaymentMethods))
+            {
+                query = query.Where(i => dbContext.Payments
+                    .Where(p => p.SalesOrderId == i.SalesOrderId)
+                    .Select(p => p.PaymentMethod)
+                    .Contains(filter.PaymentMethods));
+            }
+
+            if (!string.IsNullOrEmpty(filter.Discounts))
+            {
+                query = query.Where(i => dbContext.Payments
+                    .Where(p => p.SalesOrderId == i.SalesOrderId)
+                    .Select(p => p.DiscountName)
+                    .Contains(filter.Discounts));
+            }
+
+            if (!string.IsNullOrEmpty(filter.Products))
+            {
+                query = query.Where(i => i.Items.Any(item => item.Products != null && item.Products.ProductName == filter.Products));
+            }
+
+            if (filter.Employees?.Any() == true)
+            {
+                query = query.Where(i => filter.Employees.Contains(String.Concat(i.Employee.LastName, ", ", i.Employee.FirstName)));
+            }
+
+            if (!string.IsNullOrEmpty(filter.TransactionTypes))
+            {
+                var type = filter.TransactionTypes.Trim().ToUpper();
+                if (type == "REPLACED")
+                    query = query.Where(i => dbContext.ProductReplacements.Any(r => r.SalesOrderId == i.SalesOrderId));
+                else if (type == "NOT REPLACED")
+                    query = query.Where(i => i.ReplacementsSalesOrderId == null && !dbContext.ProductReplacements.Any(r => r.SalesOrderId == i.SalesOrderId));
+                else if (type == "UPGRADE PAYMENT")
+                    query = query.Where(i => i.ReplacementsSalesOrderId != null);
+            }
+
+            return query;
         }
     }
 }
