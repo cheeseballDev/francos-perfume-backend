@@ -123,9 +123,18 @@ namespace InventorySystemBackend.Services
 
             var upcomingDeliveriesCount = await query.CountAsync();
             var upcomingDeliveriesList = await query
-               .OrderByDescending(d => d.CreatedAt)
-               .Take(5)
-               .ToListAsync();
+                .OrderByDescending(d => d.CreatedAt)
+                .Take(5)
+                .Select(d => new
+                {
+                    d.DeliveryId,
+                    d.DeliveryDisplayId,
+                    d.DeliveryStatus,
+                    d.CreatedAt,
+                    FromBranch = d.FromBranch ?? dbContext.Branches.Where(b => b.BranchId == d.FromBranchId).Select(b => b.BranchLocation).FirstOrDefault(),
+                    ToBranch = d.ToBranch ?? dbContext.Branches.Where(b => b.BranchId == d.ToBranchId).Select(b => b.BranchLocation).FirstOrDefault()
+                })
+                .ToListAsync();
 
             return ServiceResult.Ok(new
             {

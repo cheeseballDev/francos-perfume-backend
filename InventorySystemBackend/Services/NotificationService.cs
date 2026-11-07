@@ -14,14 +14,16 @@ namespace InventorySystemBackend.Services
             this.dbContext = dbContext;
         }
 
-        public async Task NotifyBranch(int branchId, string title, string message, string type, string? referenceId = null)
+        public async Task NotifyBranch(int branchId, string title, string message, string type, string? referenceId = null, int? excludeEmployeeId = null)
         {
             var branchPeople = await dbContext.EmployeeAuths
                 .Join(dbContext.EmployeeProfiles,
                         auth => auth.EmployeeId,
                         profile => profile.EmployeeId,
-                        (auth, profile) => new { auth.EmployeeId, profile.BranchId, auth.FcmToken })
-                .Where(x => x.BranchId == branchId)
+                        (auth, profile) => new { auth.EmployeeId, profile.BranchId, auth.FcmToken, auth.EmployeeRole })
+                .Where(x => x.BranchId == branchId
+                            && x.EmployeeRole != "ADMIN"
+                            && (excludeEmployeeId == null || x.EmployeeId != excludeEmployeeId))
                 .Select(x => new { x.EmployeeId, x.FcmToken })
                 .ToListAsync();
 

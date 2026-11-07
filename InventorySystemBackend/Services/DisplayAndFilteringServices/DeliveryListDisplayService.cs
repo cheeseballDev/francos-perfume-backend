@@ -115,6 +115,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                         {
                             DeliveryItemId = i.DeliveryitemId,
                             ProductId = i.ProductId,
+                            ProductDisplayId = i.Product != null ? i.Product.ProductDisplayId ?? string.Empty : string.Empty,
                             ProductName = i.Product != null ? i.Product.ProductName : "Unknown",
                             Quantity = i.Quantity,
                             Status = i.Status ?? string.Empty
@@ -177,6 +178,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                         {
                             DeliveryItemId = i.DeliveryitemId,
                             ProductId = i.ProductId,
+                            ProductDisplayId = i.Product != null ? i.Product.ProductDisplayId ?? string.Empty : string.Empty,
                             ProductName = i.Product != null ? i.Product.ProductName : "Unknown",
                             Quantity = i.Quantity,
                             Status = i.Status,
