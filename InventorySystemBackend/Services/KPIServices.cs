@@ -189,34 +189,47 @@ namespace InventorySystemBackend.Services
             var userRole = claims.Role.ToUpper();
             var userBranchId = int.Parse(claims.BranchId);
 
-            var query = dbContext.SalesOrders.AsQueryable();
+            var branchQuery = dbContext.SalesOrders.AsQueryable();
 
             if (userRole != "OWNER")
             {
-                query = query.Where(s => s.BranchId == userBranchId);
+                branchQuery = branchQuery.Where(s => s.BranchId == userBranchId);
             }
-            else
+
+            var countQuery = branchQuery;
+
+            if (fromDate.HasValue)
             {
-                query = query.Where(s => dbContext.Branches.Any(b => b.BranchId == s.BranchId));
+                var from = FilipinoTime.StartOfDayUtc(fromDate.Value);
+                countQuery = countQuery.Where(s => s.SalesTimestamp >= from);
             }
 
-            var effectiveFromDate = fromDate ?? new DateTime(DateTime.UtcNow.Year, 1, 1);
-            var effectiveToDate = toDate ?? DateTime.UtcNow;
+            if (toDate.HasValue)
+            {
+                var to = FilipinoTime.EndOfDayUtc(toDate.Value);
+                countQuery = countQuery.Where(s => s.SalesTimestamp <= to);
+            }
 
-            query = query.Where(s => s.SalesTimestamp >= FilipinoTime.StartOfDayUtc(effectiveFromDate) && s.SalesTimestamp <= FilipinoTime.EndOfDayUtc(effectiveToDate));
+            var totalTransactionsCount = await countQuery.CountAsync();
 
-            var totalTransactionsCount = await query.CountAsync();
+            var listQuery = branchQuery;
 
-            var recentTransactionsList = await query
-                .OrderByDescending(s => s.SalesTimestamp)
+            if (userRole == "STAFF")
+            {
+                var todayStart = FilipinoTime.StartOfDayUtc(FilipinoTime.NowPh);
+                var todayEnd = FilipinoTime.EndOfDayUtc(FilipinoTime.NowPh);
+                listQuery = listQuery.Where(s => s.SalesTimestamp >= todayStart && s.SalesTimestamp <= todayEnd);
+            }
+
+            var recentTransactionsList = await listQuery
+                .OrderByDescending(s => s.SalesOrderId)
                 .Take(5)
                 .Select(s => new
                 {
                     s.SalesOrderId,
                     s.SalesTimestamp,
                     s.TotalAmount,
-                    s.BranchId,
-                    TotalItemsCount = s.Items.Sum(i => (int?)i.Quantity) ?? 0
+                    s.BranchId
                 })
                 .ToListAsync();
 

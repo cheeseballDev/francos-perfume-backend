@@ -62,6 +62,13 @@ namespace InventorySystemBackend.Services.TransactionServices
                 query = query.Where(so => so.BranchId == userBranchId);
             }
 
+            if (role.Equals("staff", StringComparison.OrdinalIgnoreCase))
+            {
+                var todayStart = FilipinoTime.StartOfDayUtc(FilipinoTime.NowPh);
+                var todayEnd = FilipinoTime.EndOfDayUtc(FilipinoTime.NowPh);
+                query = query.Where(so => so.SalesTimestamp >= todayStart && so.SalesTimestamp <= todayEnd);
+            }
+
             var transactions = await query.ToListAsync();
 
             var data = transactions.Select(i => new DisplayTransactionDTO
@@ -128,6 +135,13 @@ namespace InventorySystemBackend.Services.TransactionServices
             if (!TransactionWorkbook.CanSeeAllBranches(claims) && int.TryParse(claims.BranchId, out var userBranchId))
             {
                 query = query.Where(so => so.BranchId == userBranchId);
+            }
+
+            if (string.Equals(claims.Role, "staff", StringComparison.OrdinalIgnoreCase))
+            {
+                var todayStart = FilipinoTime.StartOfDayUtc(FilipinoTime.NowPh);
+                var todayEnd = FilipinoTime.EndOfDayUtc(FilipinoTime.NowPh);
+                query = query.Where(so => so.SalesTimestamp >= todayStart && so.SalesTimestamp <= todayEnd);
             }
 
             var transactions = await query.OrderByDescending(so => so.SalesTimestamp).ToListAsync();
