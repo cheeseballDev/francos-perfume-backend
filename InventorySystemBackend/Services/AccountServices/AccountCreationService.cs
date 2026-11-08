@@ -57,11 +57,15 @@ namespace InventorySystemBackend.Services.EmployeeServices
                 var hasher = new PasswordHasher<object>();
                 var phUser = new object();
                 var hashedPassword = hasher.HashPassword(phUser, tempPassword);
+                var email = (dto.Email ?? string.Empty).Trim();
+
+                if (!email.EndsWith("@francosperfume.shop", StringComparison.OrdinalIgnoreCase))
+                    return ServiceResult.Fail("Email must end in @francosperfume.shop.");
 
                 var auth = new EmployeeAuths
                 {
                     EmployeeId = employee.EmployeeId,
-                    Email = dto.Email,
+                    Email = email,
                     PasswordHash = hashedPassword,
                     PasswordStatus = "TEMPORARY",
                     EmployeeRole = dto.EmployeeRole,
