@@ -36,6 +36,15 @@ namespace InventorySystemBackend.Services.TransactionServices
                 .OrderByDescending(so => so.SalesTimestamp)
                 .ToListAsync();
 
+            if (role.Equals("staff", StringComparison.OrdinalIgnoreCase))
+            {
+                var todayStart = FilipinoTime.StartOfDayUtc(FilipinoTime.NowPh);
+                var todayEnd = FilipinoTime.EndOfDayUtc(FilipinoTime.NowPh);
+                query = query.Where(so => so.SalesTimestamp >= todayStart && so.SalesTimestamp <= todayEnd);
+            }
+
+            var transactions = await query.ToListAsync();
+
             var data = transactions.Select(i => new DisplayTransactionDTO
             {
                 SalesOrderId = i.SalesOrderId,
@@ -83,6 +92,26 @@ namespace InventorySystemBackend.Services.TransactionServices
             var transactions = await query
                 .OrderByDescending(so => so.SalesTimestamp)
                 .ToListAsync();
+
+                if (!string.IsNullOrEmpty(filter.PaymentMethods))
+                {
+                    query = query.Where(i => i.Payments.Any(p => p.PaymentMethod == filter.PaymentMethods));
+                }
+            }
+
+            if (!TransactionWorkbook.CanSeeAllBranches(claims) && int.TryParse(claims.BranchId, out var userBranchId))
+            {
+                query = query.Where(so => so.BranchId == userBranchId);
+            }
+
+            if (string.Equals(claims.Role, "staff", StringComparison.OrdinalIgnoreCase))
+            {
+                var todayStart = FilipinoTime.StartOfDayUtc(FilipinoTime.NowPh);
+                var todayEnd = FilipinoTime.EndOfDayUtc(FilipinoTime.NowPh);
+                query = query.Where(so => so.SalesTimestamp >= todayStart && so.SalesTimestamp <= todayEnd);
+            }
+
+            var transactions = await query.OrderByDescending(so => so.SalesTimestamp).ToListAsync();
 
             var rows = transactions.Select(i =>
             {

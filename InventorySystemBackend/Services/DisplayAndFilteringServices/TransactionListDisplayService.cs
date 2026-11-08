@@ -34,6 +34,13 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 query = query.Where(i => i.BranchId == Convert.ToInt32(claims.BranchId));
             }
 
+            if (claims.Role.ToUpper() == "STAFF")
+            {
+                var todayStart = FilipinoTime.StartOfDayUtc(FilipinoTime.NowPh);
+                var todayEnd = FilipinoTime.EndOfDayUtc(FilipinoTime.NowPh);
+                query = query.Where(i => i.SalesTimestamp >= todayStart && i.SalesTimestamp <= todayEnd);
+            }
+
             if (!string.IsNullOrEmpty(filter.Search))
             {
                 query = query.Where(i =>
@@ -213,6 +220,13 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             if (claims.Role.ToUpper() != "ADMIN" && claims.Role.ToUpper() != "OWNER")
             {
                 query = query.Where(i => i.BranchId == Convert.ToInt32(claims.BranchId));
+            }
+
+            if (claims.Role.ToUpper() == "STAFF")
+            {
+                var todayStart = FilipinoTime.StartOfDayUtc(FilipinoTime.NowPh);
+                var todayEnd = FilipinoTime.EndOfDayUtc(FilipinoTime.NowPh);
+                query = query.Where(i => i.SalesTimestamp >= todayStart && i.SalesTimestamp <= todayEnd);
             }
 
             query = query.Where(i => i.SalesOrderId == id);
