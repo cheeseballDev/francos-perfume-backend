@@ -73,21 +73,79 @@ namespace InventorySystemBackend.Services
 
             var archiveCutoff = utcNow.AddDays(-30);
 
-            var oldProducts = await dbContext.ArchivedProducts
+            var oldArchivedProducts = await dbContext.ArchivedProducts
                 .Where(a => a.DateArchived < archiveCutoff)
                 .ToListAsync(stoppingToken);
 
-            var oldAccounts = await dbContext.ArchivedAccounts
-                .Where(a => a.DateArchived < archiveCutoff)
+            var statusArchivedProducts = await dbContext.Products
+                .Where(p => p.ProductStatus == "ARCHIVED")
                 .ToListAsync(stoppingToken);
 
-            if (oldProducts.Count > 0 || oldAccounts.Count > 0)
+            var productIdsToDelete = oldArchivedProducts.Select(p => p.ProductId)
+                .Concat(statusArchivedProducts.Select(p => p.ProductId))
+                .Distinct()
+                .ToList();
+
+            if (productIdsToDelete.Count > 0)
             {
-                dbContext.ArchivedProducts.RemoveRange(oldProducts);
-                dbContext.ArchivedAccounts.RemoveRange(oldAccounts);
-                await dbContext.SaveChangesAsync(stoppingToken);
+                var mainProductsToDelete = await dbContext.Products
+                    .Where(p => productIdsToDelete.Contains(p.ProductId))
+                    .ToListAsync(stoppingToken);
 
-                logger.LogInformation("Archive cleanup removed {Products} products and {Accounts} accounts.", oldProducts.Count, oldAccounts.Count);
+                if (mainProductsToDelete.Count > 0)
+                {
+                    dbContext.Products.RemoveRange(mainProductsToDelete);
+                }
+
+                if (oldArchivedProducts.Count > 0)
+                {
+                    dbContext.ArchivedProducts.RemoveRange(oldArchivedProducts);
+                }
+
+                await dbContext.SaveChangesAsync(stoppingToken);
+                logger.LogInformation("Permanently removed {Count} archived products and their records.", productIdsToDelete.Count);
+            }
+
+            var oldArchivedAccounts = await dbContext.ArchivedAccounts
+                .Where(a => a.DateArchived < archiveCutoff)
+                .ToListAsync(stoppingToken);
+
+            var statusArchivedAuths = await dbContext.EmployeeAuths
+                .Where(e => e.AccountStatus == "ARCHIVED")
+                .ToListAsync(stoppingToken);
+
+            var employeeIdsToDelete = oldArchivedAccounts.Select(a => a.EmployeeId)
+                .Concat(statusArchivedAuths.Select(e => e.EmployeeId))
+                .Distinct()
+                .ToList();
+
+            if (employeeIdsToDelete.Count > 0)
+            {
+                var authsToDelete = await dbContext.EmployeeAuths
+                    .Where(e => employeeIdsToDelete.Contains(e.EmployeeId))
+                    .ToListAsync(stoppingToken);
+
+                var profilesToDelete = await dbContext.EmployeeProfiles
+                    .Where(p => employeeIdsToDelete.Contains(p.EmployeeId))
+                    .ToListAsync(stoppingToken);
+
+                if (authsToDelete.Count > 0)
+                {
+                    dbContext.EmployeeAuths.RemoveRange(authsToDelete);
+                }
+
+                if (profilesToDelete.Count > 0)
+                {
+                    dbContext.EmployeeProfiles.RemoveRange(profilesToDelete);
+                }
+
+                if (oldArchivedAccounts.Count > 0)
+                {
+                    dbContext.ArchivedAccounts.RemoveRange(oldArchivedAccounts);
+                }
+
+                await dbContext.SaveChangesAsync(stoppingToken);
+                logger.LogInformation("Permanently removed {Count} archived accounts/profiles and their records.", employeeIdsToDelete.Count);
             }
         }
     }
