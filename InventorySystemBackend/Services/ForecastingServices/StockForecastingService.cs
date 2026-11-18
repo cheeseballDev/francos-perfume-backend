@@ -22,6 +22,7 @@ namespace InventorySystemBackend.Services.ForecastingServices
             var holidays = new List<DateTime>
             {
                 new DateTime(date.Year, 1, 1),
+                new DateTime(date.Year, 2, 14),
                 new DateTime(date.Year, 2, 25),
                 new DateTime(date.Year, 4, 9),
                 new DateTime(date.Year, 5, 1),
@@ -30,6 +31,8 @@ namespace InventorySystemBackend.Services.ForecastingServices
                 new DateTime(date.Year, 11, 1),
                 new DateTime(date.Year, 11, 2),
                 new DateTime(date.Year, 11, 30),
+                new DateTime(date.Year, 12, 8),
+                new DateTime(date.Year, 12, 24),
                 new DateTime(date.Year, 12, 25),
                 new DateTime(date.Year, 12, 30),
                 new DateTime(date.Year, 12, 31)

@@ -394,6 +394,7 @@ namespace InventorySystemBackend.Services.ForecastingServices
             var holidays = new Dictionary<(int Month, int Day), string>
             {
                 [(1, 1)] = "New Year's Day",
+                [(2, 14)] = "Valentine's Day",
                 [(2, 25)] = "EDSA People Power Anniversary",
                 [(4, 9)] = "Araw ng Kagitingan",
                 [(5, 1)] = "Labor Day",
@@ -402,6 +403,8 @@ namespace InventorySystemBackend.Services.ForecastingServices
                 [(11, 1)] = "All Saints' Day",
                 [(11, 2)] = "All Souls' Day",
                 [(11, 30)] = "Bonifacio Day",
+                [(12, 8)] = "Feast of the Immaculate Conception",
+                [(12, 24)] = "Christmas Eve",
                 [(12, 25)] = "Christmas Day",
                 [(12, 30)] = "Rizal Day",
                 [(12, 31)] = "New Year's Eve"
