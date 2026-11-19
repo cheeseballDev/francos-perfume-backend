@@ -137,56 +137,63 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 query = query.Where(i => i.Products.ProductDateCreated <= toDate);
             }
 
-            var totalInventories = await query.CountAsync();
-
-            var totalInventoriesPages = (int)Math.Ceiling(
-                totalInventories / (double)filter.PageSize);
-
-            var PageData = await query
-                .OrderByDescending(i => i.Products.ProductDateCreated)
-                .Skip((filter.PageCount - 1) * filter.PageSize)
-                .Take(filter.PageSize)
-                .ToListAsync();
-
-            var totalStock = await dbContext.InventoryBatchItems
-                .GroupBy(x => new
-                {
-                    x.ProductId,
-                    x.InventoryBatch.BranchId
-                })
+            var stockByProductBranch = dbContext.InventoryBatchItems
+                .GroupBy(b => new { b.ProductId, b.InventoryBatch.BranchId })
                 .Select(g => new
                 {
                     g.Key.ProductId,
                     g.Key.BranchId,
-                    qty = g.Sum(x => x.Quantity)
-                })
-                .ToDictionaryAsync(
-                    x => (x.ProductId, x.BranchId),
-                    x => x.qty);
+                    Quantity = g.Sum(x => (int?)x.Quantity) ?? 0
+                });
 
+            var orderedQuery =
+                from i in query
+                join s in stockByProductBranch
+                    on new { i.ProductId, i.BranchId } equals new { s.ProductId, s.BranchId } into stockGroup
+                from s in stockGroup.DefaultIfEmpty()
+                let qty = s != null ? s.Quantity : 0
+                orderby qty descending, i.ProductId descending
+                select new { Inventory = i, Quantity = qty };
 
-            var data = PageData.Select(i => new DisplayInventoryDTO
+            var totalInventories = await orderedQuery.CountAsync(cancellationToken);
+
+            var totalInventoriesPages = (int)Math.Ceiling(
+                totalInventories / (double)filter.PageSize);
+
+            var pagedItems = await orderedQuery
+                .Skip((filter.PageCount - 1) * filter.PageSize)
+                .Take(filter.PageSize)
+                .ToListAsync(cancellationToken);
+
+            var data = pagedItems.Select(x =>
             {
-                ProductId = i.ProductId,
-                BranchId = i.BranchId,
-                BranchDisplayId = i.Branch.BranchDisplayId,
-                BranchName = i.Branch.BranchLocation,
-                ProductQuantity = totalStock.GetValueOrDefault((i.ProductId, i.BranchId), 0),
-                ProductBatchCount = dbContext.InventoryBatchItems
-                    .Where(b => b.ProductId == i.ProductId && b.InventoryBatch.BranchId == i.BranchId && b.Quantity > 0)
-                    .Count(),
-                ProductDisplayId = i.Products.ProductDisplayId,
-                ProductName = i.Products.ProductName,
-                ProductType = i.Products.ProductType,
-                ProductGender = i.Products.ProductGender,
-                ProductBarcode = i.Products.ProductBarcode,
-                ProductStatus = i.Products.ProductStatus,
-                ProductPrice = i.Products.ProductPrice,
-                ProductImageUrl = i.Products.ProductImageUrl,
-                ProductDateCreated = i.Products.ProductDateCreated,
-                StockWarning = dbContext.InventoryBatchItems.Any(b => b.ProductId == i.ProductId && b.InventoryBatch.BranchId == i.BranchId && b.InventoryBatch.ExpiryDate < FilipinoTime.TodayStartUtc) ? "Slow moving"
-                    : totalStock.GetValueOrDefault((i.ProductId, i.BranchId), 0) < 21 ? "Low" : totalStock.GetValueOrDefault((i.ProductId, i.BranchId), 0) < 51 ? "Medium" : "Good"
-            }).OrderByDescending(i => i.ProductQuantity).ToList();
+                var i = x.Inventory;
+                var qty = x.Quantity;
+
+                return new DisplayInventoryDTO
+                {
+                    ProductId = i.ProductId,
+                    BranchId = i.BranchId,
+                    BranchDisplayId = i.Branch.BranchDisplayId,
+                    BranchName = i.Branch.BranchLocation,
+                    ProductQuantity = qty,
+                    ProductBatchCount = dbContext.InventoryBatchItems
+                        .Where(b => b.ProductId == i.ProductId && b.InventoryBatch.BranchId == i.BranchId && b.Quantity > 0)
+                        .Count(),
+                    ProductDisplayId = i.Products.ProductDisplayId,
+                    ProductName = i.Products.ProductName,
+                    ProductType = i.Products.ProductType,
+                    ProductGender = i.Products.ProductGender,
+                    ProductBarcode = i.Products.ProductBarcode,
+                    ProductStatus = i.Products.ProductStatus,
+                    ProductPrice = i.Products.ProductPrice,
+                    ProductImageUrl = i.Products.ProductImageUrl,
+                    ProductDateCreated = i.Products.ProductDateCreated,
+                    StockWarning = dbContext.InventoryBatchItems.Any(b => b.ProductId == i.ProductId && b.InventoryBatch.BranchId == i.BranchId && b.InventoryBatch.ExpiryDate < FilipinoTime.TodayStartUtc)
+                        ? "Slow moving"
+                        : qty < 21 ? "Low" : qty < 51 ? "Medium" : "Good"
+                };
+            }).ToList();
 
             if (data.Count == 0)
                 return ServiceResult.Fail("No results found for the given filter criteria.");
