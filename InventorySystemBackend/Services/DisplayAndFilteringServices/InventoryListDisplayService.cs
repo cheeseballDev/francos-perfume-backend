@@ -137,38 +137,39 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 query = query.Where(i => i.Products.ProductDateCreated <= toDate);
             }
 
-            var stockByProductBranch = dbContext.InventoryBatchItems
-                .GroupBy(b => new { b.ProductId, b.InventoryBatch.BranchId })
-                .Select(g => new
-                {
-                    g.Key.ProductId,
-                    g.Key.BranchId,
-                    Quantity = g.Sum(x => (int?)x.Quantity) ?? 0
-                });
-
-            var orderedQuery =
-                from i in query
-                join s in stockByProductBranch
-                    on new { i.ProductId, i.BranchId } equals new { s.ProductId, s.BranchId } into stockGroup
-                from s in stockGroup.DefaultIfEmpty()
-                let qty = s != null ? s.Quantity : 0
-                orderby qty descending, i.ProductId descending
-                select new { Inventory = i, Quantity = qty };
+            var orderedQuery = query
+            .OrderByDescending(i => dbContext.InventoryBatchItems
+                .Where(b => b.ProductId == i.ProductId && b.InventoryBatch.BranchId == i.BranchId)
+                .Sum(b => (int?)b.Quantity) ?? 0)
+            .ThenByDescending(i => i.ProductId);
 
             var totalInventories = await orderedQuery.CountAsync(cancellationToken);
 
             var totalInventoriesPages = (int)Math.Ceiling(
                 totalInventories / (double)filter.PageSize);
 
-            var pagedItems = await orderedQuery
+            var pageData = await orderedQuery
                 .Skip((filter.PageCount - 1) * filter.PageSize)
                 .Take(filter.PageSize)
                 .ToListAsync(cancellationToken);
 
-            var data = pagedItems.Select(x =>
+            var pageProductIds = pageData.Select(i => i.ProductId).Distinct().ToList();
+            var pageBranchIds = pageData.Select(i => i.BranchId).Distinct().ToList();
+
+            var totalStock = await dbContext.InventoryBatchItems
+                .Where(b => pageProductIds.Contains(b.ProductId) && pageBranchIds.Contains(b.InventoryBatch.BranchId))
+                .GroupBy(b => new { b.ProductId, b.InventoryBatch.BranchId })
+                .Select(g => new
+                {
+                    g.Key.ProductId,
+                    g.Key.BranchId,
+                    Qty = g.Sum(x => (int?)x.Quantity) ?? 0
+                })
+                .ToDictionaryAsync(x => (x.ProductId, x.BranchId), x => x.Qty, cancellationToken);
+
+            var data = pageData.Select(i =>
             {
-                var i = x.Inventory;
-                var qty = x.Quantity;
+                var qty = totalStock.GetValueOrDefault((i.ProductId, i.BranchId), 0);
 
                 return new DisplayInventoryDTO
                 {
