@@ -69,7 +69,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             if (!string.IsNullOrWhiteSpace(filter.StockStatus))
             {
-                if(filter.StockStatus.ToUpper().Equals("SLOW MOVING"))
+                if (filter.StockStatus.ToUpper().Equals("SLOW MOVING"))
                 {
                     query = query.Where(i => dbContext.InventoryBatchItems
                         .Any(b => b.ProductId == i.ProductId && b.InventoryBatch.BranchId == i.BranchId && b.InventoryBatch.ExpiryDate < FilipinoTime.TodayStartUtc));
@@ -186,7 +186,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
                 ProductDateCreated = i.Products.ProductDateCreated,
                 StockWarning = dbContext.InventoryBatchItems.Any(b => b.ProductId == i.ProductId && b.InventoryBatch.BranchId == i.BranchId && b.InventoryBatch.ExpiryDate < FilipinoTime.TodayStartUtc) ? "Slow moving"
                     : totalStock.GetValueOrDefault((i.ProductId, i.BranchId), 0) < 21 ? "Low" : totalStock.GetValueOrDefault((i.ProductId, i.BranchId), 0) < 51 ? "Medium" : "Good"
-            }).ToList();
+            }).OrderByDescending(i => i.ProductQuantity).ToList();
 
             if (data.Count == 0)
                 return ServiceResult.Fail("No results found for the given filter criteria.");
