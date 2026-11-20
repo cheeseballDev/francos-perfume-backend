@@ -167,8 +167,8 @@ namespace InventorySystemBackend.Services
 
                                         labelColumn.Item()
                                             .AlignCenter()
-                                            .Width(300)
-                                            .Height(100)
+                                            .Width(260)
+                                            .Height(65)
                                             .Svg(label.Svg);
 
                                         labelColumn.Item()
