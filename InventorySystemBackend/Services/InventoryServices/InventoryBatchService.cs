@@ -19,7 +19,7 @@ namespace InventorySystemBackend.Services.InventoryServices
 
             var batchQuery = dbContext.InventoryBatchItems
                 .Include(b => b.InventoryBatch)
-                .Where(b => b.ProductId == dto.ProductId);
+                .Where(b => b.ProductId == dto.ProductId && b.Quantity > 0);
 
             if (claims.Role.ToUpper() != "OWNER" && claims.Role.ToUpper() != "MANAGER")
             {
