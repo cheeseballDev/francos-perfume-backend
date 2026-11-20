@@ -89,7 +89,7 @@ namespace InventorySystemBackend.Services
         }
 
 
-        private static string GenerateSvg(BitMatrix matrix, int barHeight = 100, int quietZone = 10)
+        private static string GenerateSvg(BitMatrix matrix, int barHeight = 55, int quietZone = 10)
         {
             var width = matrix.Width + quietZone * 2;
             var svg = new StringBuilder();
