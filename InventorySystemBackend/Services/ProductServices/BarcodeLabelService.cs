@@ -1,11 +1,11 @@
 using InventorySystemBackend.Data;
 using InventorySystemBackend.Models.Entities;
+using Microsoft.EntityFrameworkCore;
 using QuestPDF.Fluent;
 using QuestPDF.Infrastructure;
 using System.Text;
 using ZXing;
 using ZXing.Common;
-using Microsoft.EntityFrameworkCore;
 
 namespace InventorySystemBackend.Services
 {
@@ -53,13 +53,14 @@ namespace InventorySystemBackend.Services
             foreach (var product in products)
             {
                 if (string.IsNullOrWhiteSpace(product.ProductBarcode))
-                {
                     continue;
-                }
 
                 try
                 {
-                    labels.Add(CreateBarcodeLabel(product.ProductBarcode, product.ProductName));
+                    labels.Add(
+                        CreateBarcodeLabel(
+                            product.ProductBarcode,
+                            product.ProductName));
                 }
                 catch (Exception)
                 {
@@ -76,39 +77,79 @@ namespace InventorySystemBackend.Services
             return document.GeneratePdf();
         }
 
-        private static BarcodeLabel CreateBarcodeLabel(string barcode, string? productName = null)
+        private static BarcodeLabel CreateBarcodeLabel(
+            string barcode,
+            string? productName = null)
         {
-            var matrix = new ZXing.OneD.Code128Writer().encode(barcode, BarcodeFormat.CODE_128, 0, 0);
+            var writer = new BarcodeWriterPixelData
+            {
+                Format = BarcodeFormat.CODE_128,
+                Options = new EncodingOptions
+                {
+                    Width = 600,
+                    Height = 200,
+                    Margin = 10,
+                    PureBarcode = true
+                }
+            };
+
+            var pixelData = writer.Write(barcode);
+
+            var svg = GenerateSvg(
+                pixelData.Pixels,
+                pixelData.Width,
+                pixelData.Height);
 
             return new BarcodeLabel
             {
                 Barcode = barcode,
                 ProductName = productName,
-                Svg = GenerateSvg(matrix)
+                Svg = svg
             };
         }
 
-
-        private static string GenerateSvg(BitMatrix matrix, int barHeight = 55, int quietZone = 10)
+        private static string GenerateSvg(
+            byte[] pixels,
+            int width,
+            int height)
         {
-            var width = matrix.Width + quietZone * 2;
             var svg = new StringBuilder();
 
-            svg.Append($"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{width}\" height=\"{barHeight}\" viewBox=\"0 0 {width} {barHeight}\" shape-rendering=\"crispEdges\">");
-            svg.Append("<rect width=\"100%\" height=\"100%\" fill=\"white\"/>");
+            svg.Append($"""
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="{width}"
+                    height="{height}"
+                    viewBox="0 0 {width} {height}">
 
-            var x = 0;
-            while (x < matrix.Width)
+                    <rect
+                        width="100%"
+                        height="100%"
+                        fill="white"/>
+                """);
+
+            for (int y = 0; y < height; y++)
             {
-                if (!matrix[x, 0]) { x++; continue; }
+                for (int x = 0; x < width; x++)
+                {
+                    int index = (y * width + x) * 4;
 
-                var start = x;
-                while (x < matrix.Width && matrix[x, 0]) x++;
+                    byte red = pixels[index];
+                    byte green = pixels[index + 1];
+                    byte blue = pixels[index + 2];
 
-                svg.Append($"<rect x=\"{start + quietZone}\" y=\"0\" width=\"{x - start}\" height=\"{barHeight}\" fill=\"black\"/>");
+                    if (red < 128 &&
+                        green < 128 &&
+                        blue < 128)
+                    {
+                        svg.Append(
+                            $"""<rect x="{x}" y="{y}" width="1" height="1" fill="black"/>""");
+                    }
+                }
             }
 
             svg.Append("</svg>");
+
             return svg.ToString();
         }
 
@@ -132,7 +173,6 @@ namespace InventorySystemBackend.Services
 
             public DocumentMetadata GetMetadata()
                 => DocumentMetadata.Default;
-
 
             public void Compose(IDocumentContainer container)
             {
@@ -167,8 +207,8 @@ namespace InventorySystemBackend.Services
 
                                         labelColumn.Item()
                                             .AlignCenter()
-                                            .Width(260)
-                                            .Height(65)
+                                            .Width(300)
+                                            .Height(100)
                                             .Svg(label.Svg);
 
                                         labelColumn.Item()
