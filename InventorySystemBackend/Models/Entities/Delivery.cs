@@ -11,7 +11,7 @@ namespace InventorySystemBackend.Models.Entities
         public int DeliveryId { get; set; }
         [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
         public string? DeliveryDisplayId { get; set; }
-        public string? Comments { get; set; }
+        public string? Comment { get; set; }
         public int FromBranchId { get; set; }
         public int ToBranchId { get; set; }
         public string? FromBranch { get; set; }

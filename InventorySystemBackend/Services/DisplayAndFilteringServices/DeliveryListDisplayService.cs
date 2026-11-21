@@ -165,7 +165,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             var result = new DisplayDeliveryDetailsDTO
             {
                 DeliveryId = delivery.DeliveryId,
-                Commment = delivery.Comments,
+                Commment = delivery.Comment,
                 DeliveryDisplayId = delivery.DeliveryDisplayId,
                 DeliveryStatus = delivery.DeliveryStatus,
                 Direction = delivery.FromBranchId == Convert.ToInt32(claims.BranchId) ? "OUTBOUND" : "INBOUND",
