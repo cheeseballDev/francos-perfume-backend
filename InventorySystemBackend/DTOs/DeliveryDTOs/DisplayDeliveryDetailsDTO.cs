@@ -3,6 +3,7 @@
     public class DisplayDeliveryDetailsDTO
     {
         public int DeliveryId { get; set; }
+        public string? Commment { get; set; }
 
         public string DeliveryDisplayId { get; set; } = string.Empty;
 

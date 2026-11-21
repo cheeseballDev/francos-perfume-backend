@@ -175,6 +175,7 @@ namespace InventorySystemBackend.Services.DeliveryServices
                     delivery.Request.RequestStatus = "PARTIAL";
                 }
 
+                delivery.Comments = dto.Comments;
                 currentStage.Status = "RECEIVED";
                 currentStage.ApproverId = int.Parse(claims.EmployeeId);
                 currentStage.ApprovedAt = DateTime.UtcNow;

@@ -9,27 +9,21 @@ namespace InventorySystemBackend.Models.Entities
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int DeliveryId { get; set; }
-
         [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
         public string? DeliveryDisplayId { get; set; }
-
+        public string? Comments { get; set; }
         public int FromBranchId { get; set; }
         public int ToBranchId { get; set; }
         public string? FromBranch { get; set; }
         public string? ToBranch { get; set; }  
         public string? DeliveryStatus { get; set; }
-
         public DateTime CreatedAt { get; set; }
-
         public int RequestId { get; set; }
         public string? RequestMessage { get; set; }
-
         [ForeignKey("FromBranchId")]
         public virtual Branches? FromBranchForeign { get; set; }
-
         [ForeignKey("ToBranchId")]
         public virtual Branches? ToBranchForeign { get; set; }
-
         [ForeignKey("RequestId")]
         public virtual Requests? Request { get; set; }
         public virtual ICollection<DeliveryItems> DeliveryItems { get; set; } = new List<DeliveryItems>();
