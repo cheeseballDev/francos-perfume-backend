@@ -72,24 +72,17 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
 
             var totalProducts = await query.CountAsync();
 
-            var totalProductsPages = (int)Math.Ceiling(
-                totalProducts / (double)filter.PageSize);
-
             var data = await query
                 .OrderBy(x => x.ProductId)
-                .Skip((filter.PageCount - 1) * filter.PageSize)
-                .Take(filter.PageSize)
                 .ToListAsync();
 
             return ServiceResult.Ok(new
             {
                 totalProducts,
-                totalProductsPages,
-                filter.PageCount,
-                filter.PageSize,
                 data
             });
         }
+
         public async Task<ServiceResult> POSFilters()
         {
             var productTypes = await dbContext.Products
