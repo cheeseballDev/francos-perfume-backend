@@ -165,7 +165,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             var result = new DisplayDeliveryDetailsDTO
             {
                 DeliveryId = delivery.DeliveryId,
-                Commment = delivery.Comment,
+                Comment = delivery.Comment,
                 RequestMessage = delivery.RequestMessage,
                 DeliveryDisplayId = delivery.DeliveryDisplayId,
                 DeliveryStatus = delivery.DeliveryStatus,
