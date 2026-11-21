@@ -4,6 +4,7 @@
     {
         public int DeliveryId { get; set; }
         public string? Comment { get; set; }
+        public string? RequestRemarks { get; set; }
         public string? RequestMessage { get; set; }
 
         public string DeliveryDisplayId { get; set; } = string.Empty;

@@ -166,6 +166,7 @@ namespace InventorySystemBackend.Services.DisplayAndFilteringServices
             {
                 DeliveryId = delivery.DeliveryId,
                 Comment = delivery.Comment,
+                RequestRemarks = delivery.Request.RequestItems.FirstOrDefault()?.Remarks,
                 RequestMessage = delivery.RequestMessage,
                 DeliveryDisplayId = delivery.DeliveryDisplayId,
                 DeliveryStatus = delivery.DeliveryStatus,
