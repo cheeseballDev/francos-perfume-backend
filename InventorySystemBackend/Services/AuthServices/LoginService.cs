@@ -67,7 +67,7 @@ namespace InventorySystemBackend.Services.LoginServices
             if (employee == null)
                 return ServiceResult.Fail("Invalid credentials");
 
-            if (account.PasswordStatus == "TEMPORARY")
+            if (account.PasswordStatus.ToUpper() == "TEMPORARY")
             {
                 if (string.IsNullOrWhiteSpace(login.NewPassword))
                 {
