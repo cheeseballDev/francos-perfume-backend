@@ -362,3 +362,6 @@ MigrationBackup/
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
 /InventorySystemBackend/appsettings.json
+/InventorySystemBackend/appsettings.Development.json
+/InventorySystemBackend/InventorySystemBackend.http
+/InventorySystemBackend/onefranco-3000e-firebase-adminsdk-fbsvc-913cc9dc28.json
